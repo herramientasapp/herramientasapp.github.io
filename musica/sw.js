@@ -1,7 +1,7 @@
-/* Mi música · service worker (v10.0). Solo guarda la propia app para que abra sin conexión.
+/* Mi música · service worker (v11.0). Solo guarda la propia app para que abra sin conexión.
    NO toca YouTube, el puente de Google ni ningún otro sitio: todo lo externo va directo a la red.
    Solo atiende archivos de SU carpeta y solo usa SU caché (prefijo «musica-»): no toca las de otras apps. */
-const V='musica-v10-0';
+const V='musica-v11-0';
 const BASE=new URL('./',self.location).href;
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>0)))).then(()=>self.skipWaiting()))});
