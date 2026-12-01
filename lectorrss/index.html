@@ -99,10 +99,33 @@ main{flex:1;display:flex;overflow:hidden}
 .muted-note{padding:12px 14px;text-align:center}.dupb{background:var(--accent);color:#fff;border-radius:9px;padding:0 7px;font-weight:600;cursor:pointer}.sw.dup{margin-left:18px;border-left:3px solid var(--accent)}label.chk{display:flex;align-items:center;gap:8px;margin:12px 0 6px}label.chk input{width:auto;margin:0}.muted-note button{margin-left:8px;padding:3px 10px;font-size:12px}
 #ptr{position:fixed;top:60px;left:50%;transform:translate(-50%,-30px);width:36px;height:36px;border-radius:50%;background:var(--panel);border:1px solid var(--border);box-shadow:0 2px 8px #0003;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--accent);opacity:0;pointer-events:none;z-index:50}
 /* Barra de lectura en voz alta (6.2) */
-#ttsBar{position:sticky;bottom:0;margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--border);box-shadow:0 -2px 8px #0002;z-index:6}
+#ttsBar{position:sticky;bottom:0;margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--border);box-shadow:0 -2px 8px #0002;z-index:6}
+#ttsBar .r{display:flex;align-items:center;gap:6px;width:100%;max-width:640px;margin:0 auto}
+#ttsBar .r button{flex:1;min-width:0}
 #ttsBar input[type=range]{flex:1;margin:0;padding:0}
 #ttsBar .tv{min-width:42px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
-#ttsBar button{padding:6px 10px;font-size:16px}
+#ttsBar button{padding:6px 8px;font-size:16px}
+#ttsBar button.on{background:var(--accent);color:#fff}
+#ttsBar button:disabled{opacity:.35}
+/* Lectura rápida (6.3) */
+#rsvp .dh .muted{font-size:12px;white-space:nowrap}
+#rvProg{height:3px;background:var(--border);flex:none}#rvBar{height:100%;width:0;background:var(--accent);transition:width .2s}
+#rvStage{flex:none;padding:7vh 12px;cursor:pointer;user-select:none;-webkit-user-select:none;background:var(--panel);border-bottom:1px solid var(--border)}
+.rvTick{width:2px;height:14px;background:var(--danger);margin:0 auto;opacity:.55}
+#rvWord{min-height:1.4em;line-height:1.4;margin:8px 0;font-weight:500}
+#rvWord.one{display:grid;grid-template-columns:1fr auto 1fr}
+#rvWord.one span{overflow:hidden;white-space:nowrap;min-width:0}
+#rvWord.one span:first-child{text-align:right}
+#rvWord.one b{color:var(--danger);font-weight:700}
+#rvWord.grp{text-align:center;white-space:nowrap;overflow:hidden}
+#rvWord.fin{text-align:center;font-size:22px!important;white-space:normal}
+#rvCtx{flex:1;overflow-y:auto;padding:12px 16px;max-width:780px;width:100%;margin:0 auto;font-size:var(--rs);line-height:1.65}
+#rvCtx span{cursor:pointer;border-radius:3px}#rvCtx span.cur{background:#0a84ff40;outline:2px solid #0a84ff40}
+.rvCtl{flex:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--border)}
+.rvCtl>*{max-width:640px;margin-left:auto;margin-right:auto}
+.rvCtl .row{flex-wrap:nowrap;justify-content:center;align-items:center}
+.rvCtl .row button{font-size:18px;padding:8px 16px}
+.rvCtl select{width:auto;margin:0}.rvCtl input[type=range]{margin:4px 0 0;padding:0}
 </style>
 </head>
 <body>
@@ -127,6 +150,7 @@ main{flex:1;display:flex;overflow:hidden}
       <button class="ic" id="bArch" onclick="toggleArch(S.art.id)" title="Leer más tarde" aria-label="Leer más tarde"><svg id="bArchIc" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>
       <button class="ic" onclick="openTag()" title="Etiquetar">🏷️</button>
       <button class="ic" id="bSpeak" onclick="speakArt()" title="Leer en voz alta">🔊</button>
+      <button class="ic" id="bRsvp" onclick="rvOpen()" title="Lectura rápida">⏩</button>
       <button class="ic" onclick="openPrompts()" title="Profundizar con IA">✨</button>
       <button class="ic" id="bRead" onclick="toggleRead(S.art.id)" title="Marcar leído / no leído">↺</button>
       <a id="bOrig" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><button class="ic" title="Abrir original">↗</button></a>
@@ -145,7 +169,7 @@ main{flex:1;display:flex;overflow:hidden}
   <div id="srcList"></div>
 </aside>
 
-<div id="status"><div><span id="stText">Cargando…</span><button id="undoBtn" style="display:none" onclick="undo()">Deshacer</button></div><span>v6.2</span></div>
+<div id="status"><div><span id="stText">Cargando…</span><button id="undoBtn" style="display:none" onclick="undo()">Deshacer</button></div><span>v6.3</span></div>
 
 <!-- Ajustes -->
 <div class="page" id="settings">
@@ -162,12 +186,22 @@ main{flex:1;display:flex;overflow:hidden}
     <label class="chk"><input type="checkbox" id="cDup" onchange="saveCfg()"> Agrupar noticias repetidas</label>
     <p class="muted" style="margin-top:-4px">En «Todas» la misma noticia aparece una sola vez con «+N»: mismo enlace (aunque venga de otra sección o con códigos de seguimiento) o titular casi igual en las últimas 48 h. Al leerla se marcan como leídas todas sus copias. Dentro de cada fuente se ven todas. No borra nada.</p>
     <h4>Lectura en voz alta</h4>
-    <label>Idioma de la voz</label><select id="cVozIdi" onchange="saveCfg()"><option value="auto">Automático (detecta castellano o inglés)</option><option value="es">Siempre castellano</option><option value="en">Siempre inglés (EE. UU.)</option></select>
+    <label>Idioma de la voz</label><select id="cVozModo" onchange="saveCfg()"><option value="src">Según el idioma de cada fuente (recomendado)</option><option value="auto">Detectar en cada artículo</option><option value="es">Siempre castellano</option><option value="en">Siempre inglés (EE. UU.)</option></select>
+    <p class="muted" style="margin-top:-8px">Cada fuente es «Castellano» salvo que la cambies en ⚙️ al editarla (también puedes elegir «Inglés» o «Detectar»).</p>
+    <label>Voz en castellano</label><select id="cVozES" onchange="saveCfg()"></select>
     <label>Velocidad en castellano: <span id="velESv"></span></label><input type="range" id="cVelES" min="0.5" max="2" step="0.05" oninput="$('velESv').textContent=velTxt(this.value)" onchange="saveCfg()">
+    <label>Voz en inglés</label><select id="cVozEN" onchange="saveCfg()"></select>
     <label>Velocidad en inglés: <span id="velENv"></span></label><input type="range" id="cVelEN" min="0.5" max="2" step="0.05" oninput="$('velENv').textContent=velTxt(this.value)" onchange="saveCfg()">
     <div class="row" style="justify-content:flex-start"><button class="sec" onclick="ttsProbar('es-ES')">▶ Probar castellano</button><button class="sec" onclick="ttsProbar('en-US')">▶ Probar inglés</button></div>
     <p class="muted" id="vozInfo"></p>
+    <label class="chk"><input type="checkbox" id="cRadio" onchange="saveCfg()"> 📻 Modo radio: al terminar un artículo, leer el siguiente</label>
+    <p class="muted" style="margin-top:-4px">Sigue el orden de la lista desde la que abriste el artículo y se salta los ya leídos (en Archivados los lee todos). También se activa con 📻 en la barra de lectura. Mientras lee, la pantalla se mantiene encendida.</p>
     <p class="muted">Si la voz inglesa suena robótica o no existe: en Android, Ajustes → Texto a voz → motor de Google → instalar «Inglés (Estados Unidos)»; en iPhone, Ajustes → Accesibilidad → Contenido leído → Voces → English (US) → descargar una voz «Mejorada».</p>
+    <h4>Lectura rápida</h4>
+    <label>Qué mostrar cada vez</label><select id="cRvN" onchange="saveCfg()"><option value="1">1 palabra, con la letra de enfoque en rojo</option><option value="2">Grupos de hasta 2 palabras</option><option value="3">Grupos de hasta 3 palabras</option><option value="4">Grupos de hasta 4 palabras</option></select>
+    <label>Velocidad: <span id="cRvWpmV"></span></label><input type="range" id="cRvWpm" min="100" max="1000" step="25" oninput="$('cRvWpmV').textContent=this.value+' ppm'" onchange="saveCfg()">
+    <label class="chk"><input type="checkbox" id="cRvPausa" onchange="saveCfg()"> Pausa un poco más en comas, puntos y párrafos</label>
+    <p class="muted" style="margin-top:-4px">Se abre con ⏩ en el artículo. Toca la palabra para pausar o seguir; en pausa ves el párrafo y puedes tocar una palabra para seguir desde ahí. Los grupos nunca pasan de una frase a otra y se acortan si no caben en la pantalla. ppm = palabras por minuto (lectura normal: 200-250).</p>
     <h4>Prompts de IA</h4>
     <details class="fold" id="promptsDet"><summary>✨ Editar prompts (<span id="pCount">0</span>)</summary><div class="in">
       <p class="muted">El prompt marcado con ⚡ es el principal: aparece siempre el primero al pulsar ✨ en un artículo.</p>
@@ -206,6 +240,24 @@ main{flex:1;display:flex;overflow:hidden}
   </div>
 </div>
 
+<!-- Lectura rápida (6.3) -->
+<div class="page" id="rsvp">
+  <div class="dh"><button class="ic" onclick="rvClose()" title="Cerrar">←</button><h2>Lectura rápida</h2><span class="muted" id="rvInfo"></span></div>
+  <div id="rvProg"><div id="rvBar"></div></div>
+  <div id="rvStage" onclick="rvToggle()"><div class="rvTick"></div><div id="rvWord"></div><div class="rvTick"></div></div>
+  <div id="rvCtx"></div>
+  <div class="rvCtl">
+    <div class="row">
+      <button class="sec" onclick="rvSalto(-1)" title="Frase anterior">⏮</button>
+      <button id="rvPlay" onclick="rvToggle()" title="Empezar / pausa">▶</button>
+      <button class="sec" onclick="rvSalto(1)" title="Frase siguiente">⏭</button>
+      <select id="rvN" onchange="rvCambiaN(this.value)" title="Palabras cada vez"><option value="1">1 palabra</option><option value="2">2 palabras</option><option value="3">3 palabras</option><option value="4">4 palabras</option></select>
+    </div>
+    <label>Velocidad: <span id="rvWpmV"></span></label>
+    <input type="range" id="rvWpm" min="100" max="1000" step="25" oninput="S.cfg.rvWpm=+this.value;$('rvWpmV').textContent=this.value+' ppm';rvProgreso()" onchange="cfgSilencio();applyCfg()">
+  </div>
+</div>
+
 <div class="ov" id="sh"><div class="modal" id="shBody"></div></div>
 <input type="file" id="imp" accept=".json" hidden><input type="file" id="opml" accept=".opml,.xml" hidden>
 
@@ -215,6 +267,7 @@ main{flex:1;display:flex;overflow:hidden}
   <label>Dirección de la web o del feed</label><input id="sUrl" type="url" placeholder="https://ejemplo.com (busco el feed por ti)">
   <label>Título</label><input id="sTitle">
   <label>Categoría</label><input id="sCat" value="General">
+  <label>Idioma (para la lectura en voz alta)</label><select id="sLang"><option value="es">Castellano (España)</option><option value="en">Inglés (EE. UU.)</option><option value="auto">Detectar en cada artículo</option></select>
   <div class="row" style="justify-content:space-between">
     <button class="dan" id="sDel" onclick="delSrc()">Eliminar</button>
     <div class="row"><button class="sec" onclick="hide('srcModal')">Cancelar</button><button id="sSave" onclick="saveSrc()">Guardar</button></div></div>
@@ -222,7 +275,7 @@ main{flex:1;display:flex;overflow:hidden}
 
 <div class="ov" id="edModal"><div class="modal">
   <h3>Editor de feeds</h3>
-  <p class="muted">Una fuente por línea: <code>URL | Título | Categoría</code></p>
+  <p class="muted">Una fuente por línea: <code>URL | Título | Categoría | Idioma</code>. El idioma es opcional: <code>en</code> (inglés) o <code>auto</code> (detectar); si no se pone, castellano.</p>
   <textarea id="edText" rows="10" style="font-family:monospace;font-size:13px;white-space:pre;overflow-x:auto"></textarea>
   <div class="row"><button class="sec" onclick="copy($('edText').value);toast('Copiado')">📋 Copiar</button><button class="sec" onclick="hide('edModal')">Cancelar</button><button onclick="saveEditor()">Guardar</button></div>
 </div></div>
@@ -257,8 +310,8 @@ main{flex:1;display:flex;overflow:hidden}
 <script>
 const $=id=>document.getElementById(id[0]==='#'?id.slice(1):id); // admite 'id' y '#id' (el bloque SP usa '#id')
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* Mi Lector RSS · versión 6.2 · parámetros de «Seguridad solo para el puente» */
-const APP='Mi Lector RSS',VER='6.2.0',FN='mi_lector',APPS=['Mi Lector RSS'];
+/* Mi Lector RSS · versión 6.3 · parámetros de «Seguridad solo para el puente» */
+const APP='Mi Lector RSS',VER='6.3.0',FN='mi_lector',APPS=['Mi Lector RSS'];
 const K={read:'rss_read_v1',prompts2:'rss_prompts_v2',src:'rss_local_sources_v1',ideas:'rss_ideas_v1',prompts:'rss_prompts_v1',font:'rss_font_v1',cfg:'rss_settings_v1',mute:'rss_mute_v1',meta:'rss_meta_v1'};
 /* ---------- Almacenamiento: base IndexedDB «mi_lector_cfg» (fuentes, leídos, prompts, ideas, ajustes) ----------
    La primera vez copia lo que había en localStorage, lo vuelve a leer y lo compara. El original se conserva
@@ -293,19 +346,27 @@ const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Objec
 const L=[];let ign=0;
 function lpush(n){if(!L.includes(n)){L.push(n);history.pushState(null,'')}}
 function lpop(n){const i=L.indexOf(n);if(i<0)return;L.splice(i,1);ign++;history.back()}
-function closeLayer(n){if(n==='reader')closeReader();else if(n==='drawer')setDrawer(false);else $(n).classList.remove('show')}
+function closeLayer(n){if(n==='reader')closeReader();else if(n==='rsvp'){rvStop();$(n).classList.remove('show')}else if(n==='drawer')setDrawer(false);else $(n).classList.remove('show')}
 addEventListener('popstate',()=>{if(ign>0){ign--;return}const n=L.pop();if(n)closeLayer(n)});
 const show=id=>{$(id).classList.add('show');lpush(id)},hide=id=>{$(id).classList.remove('show');lpop(id)};
 
 let _c={};
 const S={sources:[],articles:[],read:new Set(),saved:new Map(),tags:new Set(),
   view:'all',onlyUnread:false,tag:null,search:'',art:null,undo:null,failed:new Map(),collapsed:new Set(),
-  cfg:{max:50,theme:'auto',font:16,dedup:true,velES:1.25,velEN:1,vozIdi:'auto'},mute:[],showMuted:false};
+  cfg:{max:50,theme:'auto',font:16,dedup:true},mute:[],showMuted:false};
 /* 6.2: velocidad de voz entre 0,5× y 2×; si el valor no es válido, el de por defecto */
 const clampVel=(v,df)=>{v=+v;return v>=0.5&&v<=2?Math.round(v*100)/100:df};
-/* guarda la velocidad elegida en la barra de lectura sin contar como cambio para la copia */
-function cfgVozGuardar(){LS.set(K.cfg,{...LS.get(K.cfg,{}),velES:S.cfg.velES,velEN:S.cfg.velEN})}
-function initState(){_c=LS.get(K.cfg,{});S.read=new Set(LS.get(K.read,[]));S.cfg={max:_c.maxArticles||50,theme:_c.theme||'auto',font:LS.get(K.font,16),dedup:_c.dedup!==false,velES:clampVel(_c.velES,1.25),velEN:clampVel(_c.velEN,1),vozIdi:['auto','es','en'].includes(_c.vozIdi)?_c.vozIdi:'auto'};S.prompts=loadPrompts();S.mute=LS.get(K.mute,[]);buildMute()}
+/* 6.3: ajustes de voz, modo radio y lectura rápida, validados (sirve para el arranque y para las copias).
+   vozModo: 'src' según la fuente (por defecto) · 'auto' detectar · 'es' · 'en'. El antiguo vozIdi 'auto' pasa a 'src'. */
+function cfgVoz(c){c=c||{};const str=x=>typeof x==='string'?x.slice(0,200):'',w=+c.rvWpm;return{velES:clampVel(c.velES,1.25),velEN:clampVel(c.velEN,1),
+  vozModo:['src','auto','es','en'].includes(c.vozModo)?c.vozModo:(c.vozIdi==='es'||c.vozIdi==='en')?c.vozIdi:'src',
+  vozES:str(c.vozES),vozEN:str(c.vozEN),radio:c.radio===true,
+  rvWpm:w>=100&&w<=1000?Math.round(w/25)*25:300,rvN:[1,2,3,4].includes(+c.rvN)?+c.rvN:1,rvPausa:c.rvPausa!==false}}
+S.cfg={...S.cfg,...cfgVoz({})};
+const cfgGuardable=c=>({maxArticles:c.max,theme:c.theme,dedup:c.dedup,velES:c.velES,velEN:c.velEN,vozModo:c.vozModo,vozES:c.vozES,vozEN:c.vozEN,radio:c.radio,rvWpm:c.rvWpm,rvN:c.rvN,rvPausa:c.rvPausa});
+/* guarda lo que se cambia desde la barra de lectura o la lectura rápida sin contar como cambio para la copia */
+function cfgSilencio(){LS.set(K.cfg,{...LS.get(K.cfg,{}),...cfgGuardable(S.cfg)})}
+function initState(){_c=LS.get(K.cfg,{});S.read=new Set(LS.get(K.read,[]));S.cfg={max:_c.maxArticles||50,theme:_c.theme||'auto',font:LS.get(K.font,16),dedup:_c.dedup!==false,...cfgVoz(_c)};S.prompts=loadPrompts();S.mute=LS.get(K.mute,[]);buildMute()}
 /* cambios que cuentan para el aviso de copia (no cuenta leer artículos) */
 const meta=()=>Object.assign({changes:0,lastBackup:null,bkM:1,bkC:1},LS.get(K.meta,{}));
 function bump(){const m=meta();m.changes=(m.changes||0)+1;LS.set(K.meta,m)}
@@ -339,6 +400,17 @@ const safeImg=u=>{u=(u||'').trim();if(u.startsWith('//'))u='https:'+u;return /^h
 const thumbFrom=html=>{const m=(html||'').match(/<img[^>]+src=["']([^"']+)["']/i);return m?safeImg(m[1]):''};
 function fmt(iso){const d=new Date(iso);if(isNaN(d))return'';const m=(Date.now()-d)/6e4;if(m<60)return`hace ${Math.max(1,Math.round(m))} min`;if(m<1440)return`hace ${Math.round(m/60)} h`;return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}
 const srcTitle=u=>S.sources.find(s=>s.url===u)?.title||u;
+/* 6.3: idioma de cada fuente para la voz ('es' por defecto, 'en' o 'auto') */
+const srcLangOk=x=>['es','en','auto'].includes(x)?x:'es';
+const srcLang=u=>srcLangOk(S.sources.find(s=>s.url===u)?.lang);
+/* 6.3: mantener la pantalla encendida mientras lee (voz o lectura rápida). Se vuelve a pedir al volver a la app */
+const WL={s:null,why:new Set(),busy:false,again:false,
+  on(k){this.why.add(k);this.sync()},off(k){this.why.delete(k);this.sync()},
+  async sync(){if(this.busy){this.again=true;return}this.busy=true;try{do{this.again=false;
+    if(this.why.size&&!this.s&&document.visibilityState==='visible'&&'wakeLock' in navigator){try{const s=await navigator.wakeLock.request('screen');s.addEventListener('release',()=>{if(this.s===s)this.s=null});this.s=s}catch{}}
+    else if(!this.why.size&&this.s){const s=this.s;this.s=null;try{await s.release()}catch{}}
+  }while(this.again)}finally{this.busy=false}}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')WL.sync();else if(typeof RV!=='undefined'&&RV&&RV.on)rvPause()});
 const tagsOf=a=>S.saved.get(a.id)?.tags||a.tags||[];
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch{const x=h('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove()}}
 
@@ -500,7 +572,7 @@ function renderSources(){
     if(col)return;
     ss.forEach(s=>{
       const un=S.articles.filter(a=>a.sourceUrl===s.url&&!S.read.has(a.id)&&!isMuted(a)).length,bad=S.failed.has(s.url);
-      const el=item('📡 '+(s.title||s.url),0,(S.view===s.url&&!S.tag?'active ':'')+(bad?'failed':''),()=>go(s.url),null);
+      const el=item('📡 '+(s.title||s.url)+(s.lang==='en'?' 🇺🇸':s.lang==='auto'?' 🌐':''),0,(S.view===s.url&&!S.tag?'active ':'')+(bad?'failed':''),()=>go(s.url),null);
       if(bad)el.append(h('span',{class:'count',style:'background:var(--danger)',text:'⚠️',onclick:e=>{e.stopPropagation();toast(`${s.title}: ${S.failed.get(s.url)}`)}}));
       else if(un)el.append(h('span',{class:'count',text:un}));
       el.append(h('button',{text:'⚙️',title:'Editar fuente',onclick:e=>{e.stopPropagation();show('srcModal',editSrc(s))}}));
@@ -647,48 +719,62 @@ const VOZ_PREF={'en-US':[/natural/i,/online/i,/aria|jenny|guy|ava|andrew|emma/i,
   'es-ES':[/natural/i,/online/i,/elvira|alvaro|álvaro/i,/google español$/i,/m[oó]nica|jorge/i]};
 let VOCES=[];
 const cargaVoces=()=>{try{VOCES=speechSynthesis.getVoices()||[]}catch{VOCES=[]}};
-if('speechSynthesis' in window){cargaVoces();try{speechSynthesis.addEventListener('voiceschanged',cargaVoces)}catch{}}
+if('speechSynthesis' in window){cargaVoces();try{speechSynthesis.addEventListener('voiceschanged',()=>{cargaVoces();fillVoces()})}catch{}}
 function vozPara(lang){
-  const n=l=>String(l||'').replace('_','-').toLowerCase(),ex=VOCES.filter(v=>n(v.lang)===lang.toLowerCase()),
+  const n=l=>String(l||'').replace('_','-').toLowerCase(),pick=lang==='en-US'?S.cfg.vozEN:S.cfg.vozES;
+  if(pick){const v=VOCES.find(x=>x.name===pick&&n(x.lang).startsWith(lang.slice(0,2)));if(v)return v} // 6.3: la voz elegida en Ajustes
+  const ex=VOCES.filter(v=>n(v.lang)===lang.toLowerCase()),
     cand=ex.length?ex:VOCES.filter(v=>n(v.lang).startsWith(lang.slice(0,2)));
   for(const re of VOZ_PREF[lang]||[]){const v=cand.find(x=>re.test(x.name));if(v)return v}
   return cand[0]||null}
 const W_EN=new Set('the and of to in is that for it with as was on are be by this have from or at not but they which you an were their has been will would more its can about there what when who also into than only other said after over new could people'.split(' '));
 const W_ES=new Set('el la de que y en los las del se por un una con no para es al lo como más pero sus le ya o este porque esta entre cuando muy sin sobre también fue hay donde desde todo nos durante ni contra eso según han ha'.split(' '));
-function idiomaDe(t){
-  if(S.cfg.vozIdi==='en')return'en-US';if(S.cfg.vozIdi==='es')return'es-ES';
+function idiomaDe(t,a){
+  const m=S.cfg.vozModo;if(m==='en')return'en-US';if(m==='es')return'es-ES';
+  if(m==='src'&&a){const l=srcLang(a.sourceUrl);if(l==='en')return'en-US';if(l==='es')return'es-ES'}
   let en=0,es=0;(t.toLowerCase().match(/[a-záéíóúñü']+/g)||[]).slice(0,400).forEach(p=>{if(W_EN.has(p))en++;if(W_ES.has(p))es++});
   if(/[ñ¿¡]/.test(t))es+=3;return en>es?'en-US':'es-ES'}
 const velTxt=v=>(+v).toFixed(2).replace('.',',')+'×';
 const velDe=lang=>lang==='en-US'?S.cfg.velEN:S.cfg.velES;
 let tts=null; // {ch:[frases],i,lang,v:voz,turn,paused}
-function ttsStop(){if(tts){tts.turn++;clearTimeout(tts.tm)}tts=null;try{speechSynthesis.cancel()}catch{}$('ttsBar')?.remove();const b=$('bSpeak');if(b){b.classList.remove('on');b.title='Leer en voz alta'}}
+function ttsStop(){if(tts){tts.turn++;clearTimeout(tts.tm)}tts=null;WL.off('tts');try{speechSynthesis.cancel()}catch{}$('ttsBar')?.remove();const b=$('bSpeak');if(b){b.classList.remove('on');b.title='Leer en voz alta'}}
 function ttsNext(){
-  const t=tts;if(!t)return;clearTimeout(t.tm);if(t.paused)return;if(t.i>=t.ch.length){ttsStop();return}
+  const t=tts;if(!t)return;clearTimeout(t.tm);if(t.paused)return;if(t.i>=t.ch.length){if(S.cfg.radio)radioNext();else ttsStop();return}
   const my=++t.turn,u=new SpeechSynthesisUtterance(t.ch[t.i]);
   u.lang=t.lang;if(t.v)u.voice=t.v;u.rate=velDe(t.lang);
   u.onend=()=>{if(tts!==t||my!==t.turn)return;t.i++;ttsNext()};
   u.onerror=e=>{if(tts!==t||my!==t.turn||/interrupted|canceled/.test(e.error||''))return;t.i++;ttsNext()};
   speechSynthesis.speak(u)}
 function ttsRelee(){if(!tts)return;tts.turn++;clearTimeout(tts.tm);try{speechSynthesis.cancel()}catch{}if(!tts.paused)tts.tm=setTimeout(ttsNext,60)} // un solo temporizador: cambios rápidos no duplican la frase
-function ttsPausa(){if(!tts)return;tts.paused=!tts.paused;clearTimeout(tts.tm);if(tts.paused){tts.turn++;try{speechSynthesis.cancel()}catch{}}else ttsNext();ttsBarPinta()}
+function ttsPausa(){if(!tts)return;tts.paused=!tts.paused;clearTimeout(tts.tm);if(tts.paused){tts.turn++;WL.off('tts');try{speechSynthesis.cancel()}catch{}}else{WL.on('tts');ttsNext()}ttsBarPinta()}
 function ttsIdioma(){if(!tts)return;tts.lang=tts.lang==='en-US'?'es-ES':'en-US';cargaVoces();tts.v=vozPara(tts.lang);avisoSinVoz(tts.lang,tts.v);ttsBarPinta();ttsRelee()}
 function avisoSinVoz(lang,v){if(lang==='en-US'&&(!v||!/^en/i.test(v.lang)))toast('No hay voz inglesa instalada en este dispositivo: mira Ajustes → Lectura en voz alta',5000)}
 function ttsBarPinta(){
-  const t=tts,bar=$('ttsBar');if(!t||!bar)return;const en=t.lang==='en-US',vel=velDe(t.lang);
+  const t=tts,bar=$('ttsBar');if(!t||!bar)return;const en=t.lang==='en-US',vel=velDe(t.lang),tv=h('span',{class:'tv',text:velTxt(vel)});
   bar.replaceChildren(
-    h('button',{class:'sec',title:'Cambiar idioma de la voz (solo este artículo)',text:en?'🇺🇸 EN':'🇪🇸 ES',onclick:ttsIdioma}),
-    h('input',{type:'range',min:'0.5',max:'2',step:'0.05',value:String(vel),'aria-label':'Velocidad',
-      oninput:e=>{const v=clampVel(e.target.value,vel);bar.querySelector('.tv').textContent=velTxt(v)},
-      onchange:e=>{const v=clampVel(e.target.value,vel);if(en)S.cfg.velEN=v;else S.cfg.velES=v;cfgVozGuardar();applyCfg();ttsRelee()}}),
-    h('span',{class:'tv',text:velTxt(vel)}),
-    h('button',{class:'sec',title:t.paused?'Continuar':'Pausa',text:t.paused?'▶':'⏸',onclick:ttsPausa}),
-    h('button',{class:'sec',title:'Parar',text:'⏹',onclick:ttsStop}))}
+    h('div',{class:'r'},
+      h('button',{class:'sec',title:'Cambiar idioma de la voz (solo este artículo)',text:en?'🇺🇸 EN':'🇪🇸 ES',onclick:ttsIdioma}),
+      h('button',{class:'sec',title:t.paused?'Continuar':'Pausa',text:t.paused?'▶':'⏸',onclick:ttsPausa}),
+      h('button',{class:'sec',title:'Parar',text:'⏹',onclick:ttsStop}),
+      h('button',{class:'sec',title:'Leer el siguiente artículo',text:'⏭',onclick:()=>radioNext(),...(sigArt()?{}:{disabled:''})}),
+      h('button',{class:'sec'+(S.cfg.radio?' on':''),title:'Modo radio: al terminar, leer el siguiente artículo',text:'📻',onclick:radioToggle})),
+    h('div',{class:'r'},
+      h('input',{type:'range',min:'0.5',max:'2',step:'0.05',value:String(vel),'aria-label':'Velocidad',
+        oninput:e=>{tv.textContent=velTxt(clampVel(e.target.value,vel))},
+        onchange:e=>{const v=clampVel(e.target.value,vel);if(en)S.cfg.velEN=v;else S.cfg.velES=v;cfgSilencio();applyCfg();ttsRelee()}}),
+      tv))}
+/* 6.3: siguiente artículo de la lista desde la que se abrió (se salta los leídos, salvo en Archivados) */
+function sigArt(){const nav=S.nav||[],i=nav.indexOf(S.art?.id);if(i<0)return null;
+  for(let j=i+1;j<nav.length;j++){const t=findArt(nav[j]);if(t&&(S.view==='saved'||!S.read.has(t.id)))return t}return null}
+let radioBusy=false;
+async function radioNext(){if(radioBusy)return;const t=sigArt();if(!t){ttsStop();toast('📻 No quedan artículos sin leer en esta lista');return}
+  radioBusy=true;WL.on('radio');try{await openArticle(t,true);if(S.art===t)speakArt()}finally{radioBusy=false;WL.off('radio')}}
+function radioToggle(){S.cfg.radio=!S.cfg.radio;cfgSilencio();applyCfg();ttsBarPinta();toast(S.cfg.radio?'📻 Modo radio: al terminar leerá el siguiente artículo':'📻 Modo radio desactivado')}
 function speakArt(){
   if(!('speechSynthesis' in window))return toast('Este navegador no puede leer en voz alta');if(tts){ttsStop();return}
-  const a=S.art;if(!a)return;const body=$('rc').querySelector('.rbody'),txt=(a.title+'. '+((body&&body.innerText)||a.snippet||'')).replace(/\s+/g,' ').trim();
+  const a=S.art;if(!a)return;const body=$('rc').querySelector('.rbody');if(body&&body.querySelector('.spin'))return toast('Espera a que se cargue el texto');const txt=(a.title+'. '+((body&&body.innerText)||a.snippet||'')).replace(/\s+/g,' ').trim();
   const parts=txt.match(/[^.!?;:]+[.!?;:]*\s*/g)||[txt],ch=[];let cur='';parts.forEach(p=>{if((cur+p).length>220&&cur){ch.push(cur);cur=p}else cur+=p});if(cur)ch.push(cur);
-  cargaVoces();const lang=idiomaDe(txt),v=vozPara(lang);
+  cargaVoces();const lang=idiomaDe(txt,a),v=vozPara(lang);WL.on('tts');
   tts={ch,i:0,lang,v,turn:0,paused:false};avisoSinVoz(lang,v);
   const b=$('bSpeak');b.classList.add('on');b.title='Parar la lectura';
   $('reader').append(h('div',{id:'ttsBar'}));ttsBarPinta();
@@ -699,6 +785,77 @@ function ttsProbar(lang){
   ttsStop();cargaVoces();const v=vozPara(lang),u=new SpeechSynthesisUtterance(lang==='en-US'?'Hello! This is how English articles will sound when I read them to you.':'Hola. Así sonarán los artículos en castellano.');
   u.lang=lang;if(v)u.voice=v;u.rate=velDe(lang);speechSynthesis.speak(u);avisoSinVoz(lang,v);
   const i=$('vozInfo');if(i)i.textContent='Voz usada: '+(v?`${v.name} (${v.lang})`:'la predeterminada del sistema')}
+/* 6.3: listas de voces del dispositivo en Ajustes (castellano de España e inglés de EE. UU. primero) */
+function fillVoces(){
+  const n=l=>String(l||'').replace('_','-').toLowerCase();
+  [['cVozES','es','es-es',S.cfg.vozES],['cVozEN','en','en-us',S.cfg.vozEN]].forEach(([id,p,top,cur])=>{const sel=$(id);if(!sel)return;
+    const vs=VOCES.filter(v=>n(v.lang).startsWith(p)).sort((a,b)=>(n(b.lang)===top)-(n(a.lang)===top)||a.name.localeCompare(b.name));
+    const o=[h('option',{value:'',text:'Automática (la mejor disponible)'}),...vs.map(v=>h('option',{value:v.name,text:`${v.name} (${v.lang})${v.localService===false?' · necesita conexión':''}`}))];
+    if(cur&&!vs.some(v=>v.name===cur))o.push(h('option',{value:cur,text:cur+' (no está en este dispositivo: se usa la automática)'}));
+    sel.replaceChildren(...o);sel.value=cur||''})}
+
+/* ---------- Lectura rápida (6.3) ----------
+   1 palabra: la letra de enfoque (algo a la izquierda del centro) va en rojo y siempre en el mismo sitio, para no mover los ojos.
+   2-4 palabras: grupos centrados que no cruzan de una frase a otra y se acortan si no caben en la pantalla. */
+let RV=null,rvAuto=0; // {w:[{t,e}],i,n,on,tm,ramp,act,t0}; e: 0 nada · 1 coma · 2 fin de frase · 3 fin de párrafo
+const rvFin=t=>/[.!?…]["'»”’)\]]*$/.test(t)?2:/[,;:—–]["'»”’)\]]*$/.test(t)?1:0;
+function rvPalabras(txt){const out=[];txt.split(/\n+/).forEach(p=>{const ws=p.trim().split(/\s+/).filter(Boolean);ws.forEach((t,k)=>out.push({t,e:k===ws.length-1?3:rvFin(t)}))});return out}
+function rvOrp(t){const m=(t.match(/^[^\p{L}\p{N}]*/u)||[''])[0].length,core=t.slice(m).replace(/[^\p{L}\p{N}]+$/u,'').length;
+  const k=core<=1?0:core<=5?1:core<=9?2:core<=13?3:4;return Math.max(0,Math.min(t.length-1,m+k))}
+function rvOpen(){
+  const a=S.art;if(!a)return;const body=$('rc').querySelector('.rbody');
+  if(!body||body.querySelector('.spin'))return toast('Espera a que se cargue el texto');
+  const w=rvPalabras(a.title+'\n'+(body.innerText||''));if(w.length<5)return toast('No hay texto suficiente para la lectura rápida');
+  ttsStop();rvStop();RV={w,i:0,n:1,on:false,tm:0,ramp:0,act:0,t0:0};
+  if(!$('rsvp').classList.contains('show'))show('rsvp');
+  applyCfg();rvShow();rvAuto=setTimeout(()=>{rvAuto=0;if(RV&&!RV.on&&RV.i===0)rvPlay()},700)}
+function rvShow(){
+  const R=RV;if(!R)return;const box=$('rvWord'),W=R.w,N=S.cfg.rvN,base=Math.min(56,Math.max(28,innerWidth*0.09));
+  rvProgreso();$('rvPlay').textContent=R.on?'⏸':'▶';
+  if(R.i>=W.length){box.className='fin';return}
+  box.className=N===1?'one':'grp';box.style.fontSize=(N===1?base:base*0.8)+'px';
+  const over=()=>N===1?[...box.children].some(c=>c.scrollWidth>c.clientWidth+1):box.scrollWidth>box.clientWidth+1;
+  if(N===1){const t=W[R.i].t,o=rvOrp(t);box.replaceChildren(h('span',{text:t.slice(0,o)}),h('b',{text:t[o]||''}),h('span',{text:t.slice(o+1)}));R.n=1}
+  else{let n=1;while(n<N&&R.i+n<W.length&&W[R.i+n-1].e<2)n++;
+    const set=k=>{box.textContent=W.slice(R.i,R.i+k).map(x=>x.t).join(' ')};set(n);
+    while(n>1&&over()){n--;set(n)}R.n=n}
+  let f=parseFloat(box.style.fontSize);for(let k=0;k<10&&over();k++){f*=0.88;box.style.fontSize=f+'px'}
+  rvCtx()}
+function rvProgreso(){const R=RV;if(!R)return;const L=R.w.length,i=Math.min(R.i,L),pct=Math.round(i/L*100),min=(L-i)/S.cfg.rvWpm;
+  $('rvBar').style.width=pct+'%';$('rvInfo').textContent=i>=L?'100 %':`${pct} % · ${min<1?'menos de 1 min':'~'+Math.round(min)+' min'}`}
+function rvDelay(){const R=RV,b=60000/S.cfg.rvWpm,last=R.w[R.i+R.n-1];let ms=b*R.n;
+  if(S.cfg.rvPausa){ms+=last.e===3?b*2:last.e===2?b*1.2:last.e===1?b*0.5:0;if(R.n===1&&last.t.length>9)ms+=b*0.3}
+  if(R.ramp>0){ms+=b*R.ramp*0.5;R.ramp--}return ms}
+function rvTick(){const R=RV;if(!R||!R.on)return;if(R.i>=R.w.length)return rvEnd();rvShow();
+  R.tm=setTimeout(()=>{if(RV!==R||!R.on)return;R.i+=R.n;rvTick()},rvDelay())}
+function rvPlay(){const R=RV;if(!R||R.on)return;clearTimeout(rvAuto);if(R.i>=R.w.length){R.i=0;R.act=0}
+  R.on=true;R.ramp=3;R.t0=Date.now();WL.on('rsvp');rvTick()}
+function rvPause(){const R=RV;if(!R||!R.on)return;R.on=false;clearTimeout(R.tm);R.act+=Date.now()-R.t0;WL.off('rsvp');rvShow()}
+function rvToggle(){if(!RV)return;clearTimeout(rvAuto);if(RV.on)rvPause();else if(RV.i>=RV.w.length)return;else rvPlay()}
+function rvStop(){clearTimeout(rvAuto);if(RV){clearTimeout(RV.tm);RV.on=false}RV=null;WL.off('rsvp')}
+function rvClose(){rvStop();hide('rsvp')}
+function rvEnd(){const R=RV;if(!R)return;if(R.on){R.on=false;R.act+=Date.now()-R.t0}clearTimeout(R.tm);WL.off('rsvp');
+  const box=$('rvWord'),L=R.w.length,s=Math.max(1,Math.round(R.act/1000)),ppm=Math.round(L/(s/60));
+  R.i=L;rvShow();box.replaceChildren('✓ Terminado');
+  const sig=sigArt();
+  $('rvCtx').replaceChildren(h('p',{class:'center',text:`${L} palabras en ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · ${ppm} ppm reales (con las pausas)`}),
+    h('div',{class:'row',style:'justify-content:center'},h('button',{class:'sec',text:'↺ Otra vez',onclick:()=>{R.i=0;R.act=0;rvPlay()}}),
+      sig?h('button',{text:'Siguiente artículo →',onclick:rvNextArt}):'',h('button',{class:'sec',text:'Cerrar',onclick:rvClose})))}
+async function rvNextArt(){const t=sigArt();if(!t)return toast('No quedan artículos sin leer en esta lista');
+  rvStop();$('rvWord').replaceChildren('Cargando…');$('rvCtx').replaceChildren();WL.on('radio');
+  try{await openArticle(t,true);if(S.art===t&&$('rsvp').classList.contains('show'))rvOpen()}finally{WL.off('radio')}}
+function rvCtx(){const R=RV,c=$('rvCtx');if(!R||R.on||R.i>=R.w.length){if(R&&R.on)c.replaceChildren();return}
+  const W=R.w,i=R.i;let a=i,b=i;while(a>0&&W[a-1].e!==3)a--;while(b<W.length-1&&W[b].e!==3)b++;
+  if(b-a>150){a=Math.max(a,i-60);b=Math.min(b,i+90)}
+  const out=[];for(let k=a;k<=b;k++)out.push(h('span',{class:k>=i&&k<i+R.n?'cur':'',text:W[k].t,onclick:()=>{R.i=k;rvShow()}}),' ');
+  c.replaceChildren(h('p',{class:'muted',text:R.i===0&&!R.act?'Toca la palabra grande (o ▶) para empezar.':'En pausa · toca una palabra para seguir desde ahí.'}),h('p',{},...out))}
+function rvIni(i){const W=RV.w;while(i>0&&W[i-1].e<2)i--;return i}
+function rvSalto(d){const R=RV;if(!R)return;const W=R.w;let i;clearTimeout(rvAuto);
+  if(d<0){i=rvIni(Math.min(R.i,W.length));if(R.i-i<3&&i>0)i=rvIni(i-1)}
+  else{if(R.i>=W.length)return;i=R.i;while(i<W.length-1&&W[i].e<2)i++;i++;if(i>=W.length)i=W.length-1}
+  R.i=i;R.ramp=2;clearTimeout(R.tm);if(R.on)rvTick();else rvShow()}
+function rvCambiaN(v){S.cfg.rvN=[1,2,3,4].includes(+v)?+v:1;cfgSilencio();applyCfg();if(RV&&!RV.on)rvShow()}
+addEventListener('resize',()=>{if(RV&&!RV.on)rvShow()});
 function closeReader(){ttsStop();if(!document.body.classList.contains('reading'))return;document.body.classList.remove('reading');$('list').scrollTop=listY}
 const closeArt=()=>{lpop('reader');closeReader()};
 function navBox(){
@@ -827,13 +984,13 @@ function restoreDefaultPrompts(){
 
 /* ---------- Fuentes: alta, edición, editor, OPML ---------- */
 let editing=null,origUrl='';
-function newSrc(){editing=null;origUrl='';$('srcH').textContent='Añadir fuente';$('sUrl').value='';$('sTitle').value='';$('sCat').value='General';$('sDel').style.display='none';return'srcModal'}
-function editSrc(s){editing=s;origUrl=s.url;$('srcH').textContent='Editar fuente';$('sUrl').value=s.url;$('sTitle').value=s.title;$('sCat').value=s.category||'General';$('sDel').style.display='';return'srcModal'}
+function newSrc(){editing=null;origUrl='';$('srcH').textContent='Añadir fuente';$('sUrl').value='';$('sTitle').value='';$('sCat').value='General';$('sLang').value='es';$('sDel').style.display='none';return'srcModal'}
+function editSrc(s){editing=s;origUrl=s.url;$('srcH').textContent='Editar fuente';$('sUrl').value=s.url;$('sTitle').value=s.title;$('sCat').value=s.category||'General';$('sLang').value=srcLangOk(s.lang);$('sDel').style.display='';return'srcModal'}
 let savingSrc=false;
 async function saveSrc(){
   if(savingSrc)return;
   let raw=$('sUrl').value.trim();if(raw&&!/^[a-z]+:\/\//i.test(raw))raw='https://'+raw;
-  let url=safeUrl(raw),title=$('sTitle').value.trim();const category=$('sCat').value.trim()||'General';
+  let url=safeUrl(raw),title=$('sTitle').value.trim();const category=$('sCat').value.trim()||'General',lang=srcLangOk($('sLang').value);
   if(!url)return toast('Escribe la dirección de la web o del feed');
   if(!editing||url!==origUrl){
     savingSrc=true;const b=$('sSave');b.disabled=true;b.textContent='Buscando feed…';
@@ -844,7 +1001,7 @@ async function saveSrc(){
   }
   if(S.sources.some(s=>s!==editing&&s.url===url))return toast('Esa fuente ya existe');
   let s=editing;
-  if(s)Object.assign(s,{url,title:title||url,category});else{s={url,title:title||url,category};S.sources.push(s)}
+  if(s)Object.assign(s,{url,title:title||url,category,lang});else{s={url,title:title||url,category,lang};S.sources.push(s)}
   if(editing&&S.view===origUrl)S.view=url;
   saveSources();hide('srcModal');updateTitle();renderSources();renderList();
   if(!editing||url!==origUrl)loadData([s]);
@@ -852,7 +1009,7 @@ async function saveSrc(){
 function exportOpml(){
   const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const cats={};S.sources.forEach(s=>(cats[s.category||'General']??=[]).push(s));
-  const body=Object.keys(cats).sort().map(c=>`    <outline text="${esc(c)}" title="${esc(c)}">\n${cats[c].map(s=>`      <outline type="rss" text="${esc(s.title)}" title="${esc(s.title)}" xmlUrl="${esc(s.url)}"/>`).join('\n')}\n    </outline>`).join('\n');
+  const body=Object.keys(cats).sort().map(c=>`    <outline text="${esc(c)}" title="${esc(c)}">\n${cats[c].map(s=>`      <outline type="rss" text="${esc(s.title)}" title="${esc(s.title)}" xmlUrl="${esc(s.url)}"${s.lang==='en'?' language="en-US"':''}/>`).join('\n')}\n    </outline>`).join('\n');
   const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head><title>Mi Lector RSS</title></head>\n  <body>\n${body}\n  </body>\n</opml>`;
   const url=URL.createObjectURL(new Blob([xml],{type:'text/x-opml'}));
   h('a',{href:url,download:`mi_lector_fuentes_${new Date().toISOString().slice(0,10)}.opml`}).click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -864,10 +1021,10 @@ function delSrc(){
   if(S.view===u)S.view='all';saveSources();hide('srcModal');updateTitle();renderSources();renderList();
   setStatus(`Fuente «${src.title}» eliminada.`,()=>{if(!S.sources.some(s=>s.url===u))S.sources.splice(Math.min(pos,S.sources.length),0,src);S.articles=[...S.articles,...arts].sort((a,b)=>new Date(b.date)-new Date(a.date));saveSources();renderSources();renderList();setStatus('Fuente recuperada.')});
 }
-function openEditor(){$('edText').value=S.sources.map(s=>`${s.url} | ${s.title} | ${s.category||'General'}`).join('\n');show('edModal')}
+function openEditor(){$('edText').value=S.sources.map(s=>`${s.url} | ${s.title} | ${s.category||'General'}${srcLangOk(s.lang)!=='es'?' | '+s.lang:''}`).join('\n');show('edModal')}
 async function saveEditor(){
   const ns=[],prev=S.sources.map(s=>({...s}));
-  $('edText').value.split('\n').forEach(l=>{if(!l.trim())return;const p=l.split('|').map(x=>x.trim()),u=safeUrl(p[0]);if(u&&!ns.some(s=>s.url===u))ns.push({url:u,title:p[1]||u,category:p[2]||'General'})});
+  $('edText').value.split('\n').forEach(l=>{if(!l.trim())return;const p=l.split('|').map(x=>x.trim()),u=safeUrl(p[0]);if(u&&!ns.some(s=>s.url===u))ns.push({url:u,title:p[1]||u,category:p[2]||'General',lang:/^en/i.test(p[3]||'')?'en':/^auto/i.test(p[3]||'')?'auto':'es'})});
   const gone=prev.filter(s=>!ns.some(n=>n.url===s.url)),nuevas=ns.filter(n=>!prev.some(s=>s.url===n.url)).length;
   if(gone.length&&!confirm(`Se quitarán ${gone.length} fuente${gone.length>1?'s':''}: ${gone.slice(0,5).map(s=>s.title).join(', ')}${gone.length>5?'…':''}. Podrás deshacerlo. ¿Continuar?`))return;
   S.sources=ns;saveSources();hide('edModal');S.view='all';updateTitle();renderSources();await loadData();
@@ -881,7 +1038,7 @@ $('opml').onchange=async e=>{
     const have=new Set(S.sources.map(s=>norm(s.url))),added=[];
     doc.querySelectorAll('outline[type="rss"], outline[xmlUrl]').forEach(o=>{
       const url=safeUrl(o.getAttribute('xmlUrl'));if(!url||have.has(norm(url)))return;
-      have.add(norm(url));added.push({url,title:o.getAttribute('title')||o.getAttribute('text')||url,category:o.parentElement?.getAttribute('text')||'General'});
+      have.add(norm(url));added.push({url,title:o.getAttribute('title')||o.getAttribute('text')||url,category:o.parentElement?.getAttribute('text')||'General',lang:/^en/i.test(o.getAttribute('language')||'')?'en':'es'});
     });
     S.sources.push(...added);saveSources();renderSources();setStatus(`Importadas ${added.length} fuentes nuevas desde OPML.`);
     if(added.length)loadData(added);
@@ -903,7 +1060,7 @@ $('imp').onchange=async e=>{
     const d=JSON.parse(await f.text()),arts=Array.isArray(d)?d:(d.articles||[]);
     for(const a of arts)if(a&&typeof a.id==='string'&&!S.saved.has(a.id))await dbPut(a);bump();
     if(!Array.isArray(d)&&d.version===2){
-      if(Array.isArray(d.sources)){const have=new Set(S.sources.map(s=>s.url));d.sources.forEach(s=>{const u=safeUrl(s?.url);if(u&&!have.has(u)){S.sources.push({url:u,title:String(s.title||u),category:String(s.category||'General')});have.add(u)}});saveSources()}
+      if(Array.isArray(d.sources)){const have=new Set(S.sources.map(s=>s.url));d.sources.forEach(s=>{const u=safeUrl(s?.url);if(u&&!have.has(u)){S.sources.push({url:u,title:String(s.title||u),category:String(s.category||'General'),lang:srcLangOk(s.lang)});have.add(u)}});saveSources()}
       if(Array.isArray(d.read))d.read.forEach(x=>S.read.add(x));
       persist();
       if(Array.isArray(d.prompts)){const have=new Set(S.prompts.list.map(p=>p.text));d.prompts.forEach(t=>{t=typeof t==='string'?t.trim():'';if(t&&!have.has(t)){have.add(t);S.prompts.list.push({id:uid(),text:t})}});if(!S.prompts.main&&S.prompts.list[0])S.prompts.main=S.prompts.list[0].id;savePrompts();renderPromptEd()}
@@ -920,15 +1077,18 @@ function applyCfg(){
   S.cfg.theme==='auto'?r.removeAttribute('data-theme'):r.dataset.theme=S.cfg.theme;
   r.style.setProperty('--rs',S.cfg.font+'px');
   $('cTheme').value=S.cfg.theme;$('cFont').value=S.cfg.font;$('fontVal').textContent=S.cfg.font+'px';$('cMax').value=S.cfg.max;$('cMute').value=(S.mute||[]).join('\n');$('cDup').checked=S.cfg.dedup!==false;
-  $('cVozIdi').value=S.cfg.vozIdi;$('cVelES').value=S.cfg.velES;$('cVelEN').value=S.cfg.velEN;
+  $('cVozModo').value=S.cfg.vozModo;fillVoces();$('cVelES').value=S.cfg.velES;$('cVelEN').value=S.cfg.velEN;$('cRadio').checked=S.cfg.radio;
+  $('cRvN').value=S.cfg.rvN;$('cRvWpm').value=S.cfg.rvWpm;$('cRvWpmV').textContent=S.cfg.rvWpm+' ppm';$('cRvPausa').checked=S.cfg.rvPausa;
+  $('rvN').value=S.cfg.rvN;$('rvWpm').value=S.cfg.rvWpm;$('rvWpmV').textContent=S.cfg.rvWpm+' ppm';
   $('velESv').textContent=velTxt(S.cfg.velES);$('velENv').textContent=velTxt(S.cfg.velEN);
 }
 function saveCfg(){
   S.cfg.theme=$('cTheme').value;S.cfg.font=+$('cFont').value||16;
   S.cfg.max=Math.min(200,Math.max(10,parseInt($('cMax').value)||50));
   S.cfg.dedup=$('cDup').checked;
-  S.cfg.vozIdi=$('cVozIdi').value;S.cfg.velES=clampVel($('cVelES').value,1.25);S.cfg.velEN=clampVel($('cVelEN').value,1);
-  LS.set(K.cfg,{maxArticles:S.cfg.max,theme:S.cfg.theme,dedup:S.cfg.dedup,velES:S.cfg.velES,velEN:S.cfg.velEN,vozIdi:S.cfg.vozIdi});LS.set(K.font,S.cfg.font);bump();applyCfg();refresh();
+  Object.assign(S.cfg,cfgVoz({vozModo:$('cVozModo').value,vozES:$('cVozES').value,vozEN:$('cVozEN').value,velES:$('cVelES').value,velEN:$('cVelEN').value,
+    radio:$('cRadio').checked,rvN:$('cRvN').value,rvWpm:$('cRvWpm').value,rvPausa:$('cRvPausa').checked}));
+  LS.set(K.cfg,{...LS.get(K.cfg,{}),...cfgGuardable(S.cfg)});LS.set(K.font,S.cfg.font);bump();applyCfg();refresh();
 }
 
 /* ---------- Ideas de mejora ---------- */
@@ -977,8 +1137,8 @@ function norm(d){const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);if(!is
   else if(Array.isArray(d.prompts)){const l=d.prompts.filter(t=>typeof t==='string'&&t.trim()).map(t=>({id:uid(),text:t.trim()}));prompts={list:l,main:l[0]?.id||null}}
   if(prompts&&!prompts.list.some(p=>p.id===prompts.main))prompts.main=prompts.list[0]?.id||null;
   const c=isO(d.cfg)?d.cfg:{};
-  return{sources:d.sources.filter(x=>safeUrl(x.url)).map(x=>({url:safeUrl(x.url),title:String(x.title||x.url),category:String(x.category||'General')})),read:Array.isArray(d.read)?d.read.filter(x=>typeof x==='string'):[],prompts,
-    ideas:Array.isArray(d.ideas)?d.ideas.filter(i=>isO(i)&&typeof i.text==='string'):[],cfg:{max:Math.min(200,Math.max(10,+c.max||+c.maxArticles||50)),theme:['auto','light','dark'].includes(c.theme)?c.theme:'auto',font:Math.min(26,Math.max(12,+c.font||16)),dedup:c.dedup!==false,velES:clampVel(c.velES,1.25),velEN:clampVel(c.velEN,1),vozIdi:['auto','es','en'].includes(c.vozIdi)?c.vozIdi:'auto'},
+  return{sources:d.sources.filter(x=>safeUrl(x.url)).map(x=>({url:safeUrl(x.url),title:String(x.title||x.url),category:String(x.category||'General'),lang:srcLangOk(x.lang)})),read:Array.isArray(d.read)?d.read.filter(x=>typeof x==='string'):[],prompts,
+    ideas:Array.isArray(d.ideas)?d.ideas.filter(i=>isO(i)&&typeof i.text==='string'):[],cfg:{max:Math.min(200,Math.max(10,+c.max||+c.maxArticles||50)),theme:['auto','light','dark'].includes(c.theme)?c.theme:'auto',font:Math.min(26,Math.max(12,+c.font||16)),dedup:c.dedup!==false,...cfgVoz(c)},
     mute:Array.isArray(d.mute)?d.mute.filter(x=>typeof x==='string'):[],saved}}
 async function spData(){let saved=[];try{saved=await dbAll()}catch{}return{app:APP,v:6,sources:S.sources,read:[...S.read],prompts:S.prompts,ideas:LS.get(K.ideas,[]),cfg:{...S.cfg},mute:S.mute,saved}}
 function spValid(d){return!!norm(d)}
@@ -986,7 +1146,7 @@ async function spHas(){return S.sources.length>0||S.saved.size>0||LS.get(K.ideas
 async function spApply(d){ /* solo tras leer, descifrar y validar la copia entera y descargar la copia previa */
   const n=norm(d);if(!n)throw new Error('copia no válida');
   if(db)await new Promise((ok,ko)=>{const t=db.transaction('guardados','readwrite'),st=t.objectStore('guardados');st.clear();n.saved.forEach(a=>st.put(a));t.oncomplete=ok;t.onerror=t.onabort=()=>ko(t.error)});
-  LS.set(K.src,n.sources);LS.set(K.read,n.read);if(n.prompts)LS.set(K.prompts2,n.prompts);LS.set(K.ideas,n.ideas);LS.set(K.cfg,{...LS.get(K.cfg,{}),maxArticles:n.cfg.max,theme:n.cfg.theme,dedup:n.cfg.dedup,velES:n.cfg.velES,velEN:n.cfg.velEN,vozIdi:n.cfg.vozIdi});LS.set(K.font,n.cfg.font);LS.set(K.mute,n.mute);bump();
+  LS.set(K.src,n.sources);LS.set(K.read,n.read);if(n.prompts)LS.set(K.prompts2,n.prompts);LS.set(K.ideas,n.ideas);LS.set(K.cfg,{...LS.get(K.cfg,{}),...cfgGuardable(n.cfg)});LS.set(K.font,n.cfg.font);LS.set(K.mute,n.mute);bump();
   if(await KV.flush()===false)throw new Error('No se pudo guardar');
   initState();S.sources=n.sources;S.saved=new Map(n.saved.map(x=>[x.id,x]));calcTags();const urls=new Set(S.sources.map(x=>x.url));S.articles=S.articles.filter(a=>urls.has(a.sourceUrl));
   applyCfg();renderIdeas();renderPromptEd();S.view='all';S.tag=null;updateTitle();renderSources();renderList(true);render();loadData()}
@@ -1089,6 +1249,8 @@ document.addEventListener('click',e=>{if(e.target.classList.contains('ov')){if(e
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sh').classList.contains('show')&&!document.querySelector('#p1,#a_u')){closeSh();e.stopImmediatePropagation()}},true);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(L.length)history.back();else closeArt();return}
+  if(RV&&$('rsvp').classList.contains('show')){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return; // lectura rápida: espacio, ← →
+    if(e.key===' '){e.preventDefault();rvToggle()}else if(e.key==='ArrowLeft')rvSalto(-1);else if(e.key==='ArrowRight')rvSalto(1);return}
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||!S.art)return;
   if(e.key==='j')step(1);else if(e.key==='k')step(-1);
 });
