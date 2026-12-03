@@ -1,1 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Crea tus apps con IA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#132a26;--muted:#5f7470;--line:#e1e8e6;--border:#c9d5d2;--pri:#0f766e;--pri-d:#0b4f4a;--pri-l:#e6f4f2;--ok:#15803d;--ok-l:#dcfce7;--warn:#b45309;--warn-l:#fef3c7;--err:#b91c1c;--fs:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs)}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.top{background:var(--pri-d);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.top h1{font-size:1.02rem;margin:0;flex:1;font-weight:750}
+.top small{opacity:.75}
+.top .bk{border:none;background:rgba(255,255,255,.15);color:#fff;border-radius:9px;padding:5px 10px;font-weight:700}
+main{max-width:780px;margin:0 auto;padding:12px}
+.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:11px}
+.card h3{margin:0 0 6px;font-size:1rem}
+.hint{color:var(--muted);font-size:.86rem;margin:4px 0 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{padding:8px 13px;border-radius:10px;border:1px solid var(--border);background:#fff;font:inherit;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.danger{color:var(--err);border-color:#fca5a5}
+.big{width:100%;padding:14px;border:none;border-radius:12px;background:var(--pri);color:#fff;font:inherit;font-size:1.02rem;font-weight:800;cursor:pointer;text-align:left}
+input[type=search],input[type=number],textarea,select{font:inherit;font-size:.95rem;padding:9px 10px;border:1px solid var(--border);border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.prog{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--ok)}
+/* niveles */
+.lv{cursor:pointer}
+.lv .hd{display:flex;gap:12px;align-items:center}
+.lv .ic{font-size:1.6rem;width:46px;height:46px;border-radius:13px;background:var(--pri-l);display:grid;place-items:center;flex:none}
+.lv .tt{flex:1;min-width:0}
+.lv .tt b{display:block}
+.lv .pc{font-weight:800;color:var(--pri);font-size:.9rem;white-space:nowrap}
+.lv.soon{opacity:.75}
+.ls{margin-top:10px;border-top:1px solid var(--line)}
+.li{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.li:last-child{border-bottom:none}
+.li .st{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;font-size:.8rem;font-weight:800;flex:none;color:var(--muted)}
+.li.done .st{background:var(--ok);border-color:var(--ok);color:#fff}
+.li .mn{margin-left:auto;color:var(--muted);font-size:.8rem;white-space:nowrap}
+.soonlist{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:.9rem}
+/* lección */
+.lesson h2{margin:0 0 2px;font-size:1.35rem;line-height:1.25}
+.lesson .meta{color:var(--muted);font-size:.85rem}
+.lesson .goal{background:var(--pri-l);border-radius:10px;padding:9px 12px;margin:10px 0;font-weight:600}
+.lesson h4{margin:18px 0 6px;font-size:1.05rem;color:var(--pri-d)}
+.lesson p{margin:8px 0}
+.lesson ul,.lesson ol{padding-left:22px;margin:8px 0}
+.lesson li{margin:5px 0}
+.lesson ol li::marker{font-weight:800;color:var(--pri)}
+code{background:#eef2f1;border-radius:5px;padding:1px 5px;font-size:.88em;font-family:ui-monospace,Consolas,monospace}
+pre{background:#10231f;color:#d1fae5;border-radius:10px;padding:12px;overflow-x:auto;font-size:.82rem;line-height:1.45;white-space:pre;font-family:ui-monospace,Consolas,monospace}
+.tip,.warn{border-radius:10px;padding:9px 12px;margin:10px 0;font-size:.93rem}
+.tip{background:var(--ok-l);border-left:4px solid var(--ok)}
+.warn{background:var(--warn-l);border-left:4px solid var(--warn)}
+.tip::before{content:"💡 "}.warn::before{content:"⚠️ "}
+.pr{border:1.5px solid var(--pri);border-radius:12px;margin:12px 0;overflow:hidden}
+.pr .ph{display:flex;align-items:center;gap:8px;background:var(--pri-l);padding:7px 10px;font-weight:800;font-size:.9rem}
+.pr .ph span{flex:1}
+.pr pre{margin:0;border-radius:0;background:#fff;color:var(--ink);white-space:pre-wrap;font-family:inherit;font-size:.88rem}
+a.g{color:var(--pri);font-weight:700;text-decoration:underline dotted;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--ok);flex:none}
+.nav2{display:flex;gap:8px;margin-top:10px}
+.nav2 .btn{flex:1;text-align:center;padding:12px}
+.donebar{background:var(--ok-l);color:#14532d;font-weight:800;border-radius:10px;padding:9px 12px;text-align:center}
+/* peticiones / glosario */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:6px 12px;border-radius:99px;border:1.5px solid var(--border);background:#fff;font:inherit;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer}
+.chip.on{background:var(--pri-l);border-color:var(--pri);color:var(--pri-d)}
+.gl{padding:9px 0;border-bottom:1px solid var(--line)}
+.gl:last-child{border-bottom:none}
+.gl b{color:var(--pri-d)}
+.res{padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.res:last-child{border-bottom:none}
+mark{background:#fde68a;border-radius:3px}
+.idea{border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:8px}
+.idea.done .txt{text-decoration:line-through;color:var(--muted)}
+.idea .txt{white-space:pre-wrap;margin:6px 0}
+.banner{background:var(--warn-l);border:1px solid #fcd34d;border-radius:12px;padding:10px 12px;margin-bottom:11px;font-size:.9rem}
+.banner .row{margin-top:8px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs button{flex:1;border:none;background:none;padding:8px 0 9px;font:inherit;font-size:.74rem;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+nav.tabs button span{font-size:1.25rem}
+nav.tabs button.on{color:var(--pri)}
+.ovl{position:fixed;inset:0;background:rgba(10,30,27,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{width:100%;max-width:440px;margin:0}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#132a26;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;font-weight:600;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+#print{display:none}
+@media print{
+  body{padding:0;background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-size:11.5pt;color:#000}
+  #print .lesson{page-break-after:always}
+  #print .lesson:last-child{page-break-after:auto}
+  pre{background:#f3f4f6!important;color:#000!important;white-space:pre-wrap;border:1px solid #ccc}
+  .pr{border-color:#999}
+  a.g{color:#000;text-decoration:none}
+  .tip,.warn{border:1px solid #bbb}
+}
+</style>
+</head>
+<body>
+<header class="top"><button class="bk hidden" id="backBtn">← Volver</button><h1 id="hdr">🛠️ Crea tus apps con IA</h1><small id="verTxt"></small></header>
+<main>
+<section id="v-ruta" class="view">
+  <div id="bkBanner" class="banner hidden"></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Tu progreso</h3><span class="hint" style="margin:0" id="pTxt"></span></div>
+    <div class="prog"><i id="pBar"></i></div>
+    <button class="big" id="btnCont" style="margin-top:6px"></button>
+  </div>
+  <input type="search" id="q" placeholder="🔎 Buscar en el curso (p. ej. JSON, GitHub, copia)…" style="margin-bottom:11px">
+  <div id="qRes" class="card hidden"></div>
+  <div id="levels"></div>
+</section>
 
+<section id="v-leccion" class="view hidden"><div class="card lesson" id="lesson"></div></section>
+
+<section id="v-peticiones" class="view hidden">
+  <div class="card"><h3>💬 Peticiones listas para copiar</h3><p class="hint">Cópialas, cambia lo que va entre [corchetes] y pégalas en tu IA.</p></div>
+  <div class="chips" id="pChips"></div>
+  <div id="pList"></div>
+</section>
+
+<section id="v-glosario" class="view hidden">
+  <input type="search" id="gq" placeholder="🔎 Buscar palabra…" style="margin-bottom:11px">
+  <div class="card" id="gList"></div>
+</section>
+
+<section id="v-mas" class="view hidden">
+  <div class="card">
+    <h3>🖨️ Imprimir o guardar en PDF</h3>
+    <p class="hint">Elige qué imprimir; en la ventana de impresión puedes elegir «Guardar como PDF».</p>
+    <div class="row" style="margin-top:8px"><select id="prSel" style="flex:1"></select><button class="btn pri" id="btnPrint">Imprimir</button></div>
+  </div>
+  <div class="card">
+    <h3>🔠 Tamaño de letra</h3>
+    <div class="row"><button class="btn" id="fsM">A−</button><button class="btn" id="fsP">A+</button><span class="hint" id="fsTxt"></span></div>
+  </div>
+  <div class="card">
+    <h3>💾 Copia de seguridad</h3>
+    <p class="hint" id="bkInfo"></p>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="btnExport">⬇ Exportar progreso y notas</button><button class="btn" id="btnImport">⬆ Restaurar</button><input type="file" id="fileImport" accept=".json,application/json" class="hidden"></div>
+    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><label class="hint" style="flex:1">Avisar si pasan (días)<input type="number" id="bkDays" min="1" max="365"></label><label class="hint" style="flex:1">…o hay datos nuevos (nº)<input type="number" id="bkNew" min="0" max="999"></label></div>
+  </div>
+  <div class="card"><button class="btn" id="btnIdeas" style="width:100%">💡 Ideas de mejora</button></div>
+  <div class="card">
+    <h3>Volver a empezar</h3>
+    <p class="hint">Borra solo las marcas de lecciones hechas (tus notas e ideas se conservan).</p>
+    <button class="btn danger" id="btnReset" style="margin-top:8px">Reiniciar progreso</button>
+  </div>
+  <div class="card"><p class="hint" id="about"></p></div>
+</section>
+
+<section id="v-ideas" class="view hidden">
+  <div class="card">
+    <h3>💡 Ideas de mejora</h3>
+    <textarea id="ideaTxt" placeholder="Escribe una idea para el curso (admite varias líneas)…"></textarea>
+    <button class="btn pri" id="btnAddIdea" style="margin-top:8px">Añadir idea</button>
+    <div id="ideasList"></div>
+  </div>
+</section>
+</main>
+<nav class="tabs">
+  <button data-go="ruta" class="on"><span>🧭</span>Ruta</button>
+  <button data-go="peticiones"><span>💬</span>Peticiones</button>
+  <button data-go="glosario"><span>📖</span>Glosario</button>
+  <button data-go="mas"><span>⚙️</span>Más</button>
+</nav>
+<div id="print"></div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+const VER='1.0.0';
+/* ================= CONTENIDOS DEL CURSO =================
+   Marcas dentro del texto: **negrita**, `código`, {{término}} o {{texto|término}} enlaza al glosario.
+   Bloques: {h}, {p}, {list}, {steps}, {tip}, {warn}, {prompt:{t,x}}, {code}.
+*/
+const LEVELS=[
+{n:0,t:'Las bases, sin miedo',icon:'🧱',d:'Qué es un archivo, un navegador y una página web. Lo justo para entender todo lo demás.',lessons:[
+ {id:'0-1',t:'Archivos, carpetas y extensiones',min:6,goal:'Saber dónde están tus archivos y reconocerlos por su extensión.',body:[
+  {h:'Qué es'},
+  {p:'Todo lo que guardas en un ordenador o en un móvil es un **archivo**: una foto, un documento, una canción… y también las apps que vamos a crear. Los archivos se ordenan en **carpetas**, como los papeles en archivadores.'},
+  {p:'El final del nombre de un archivo, después del punto, es la {{extensión}}: `foto.jpg`, `carta.docx`, `mi-app.html`. La extensión le dice al aparato qué tipo de archivo es y con qué programa abrirlo.'},
+  {h:'Por qué importa'},
+  {p:'En este curso vas a manejar archivos `.html`, `.json`, `.md`, `.js` y `.zip`. Si no ves la extensión, es fácil confundirse (por ejemplo, guardar `app.html.txt` sin darte cuenta y que no funcione).'},
+  {h:'Hazlo'},
+  {steps:[
+   '**Windows:** abre el Explorador de archivos › menú **Vista** › activa **Extensiones de nombre de archivo** (en Windows 11: Vista › Mostrar › Extensiones de nombre de archivo).',
+   '**Mac:** Finder › Ajustes › Avanzado › marca **Mostrar todas las extensiones de archivo**.',
+   'Crea una carpeta nueva llamada `MisApps` en Documentos. Ahí irá cada app en su propia subcarpeta: `MisApps/tareas`, `MisApps/viajes`…',
+   'Localiza tu carpeta **Descargas**: es donde aparece todo lo que bajas de internet o de la IA.'
+  ]},
+  {tip:'En el móvil los archivos también existen, pero el sistema los esconde más. Para este curso trabajarás sobre todo en el ordenador y usarás el móvil para probar e instalar las apps.'}
+ ],check:['Veo las extensiones de los archivos en mi ordenador','He creado la carpeta MisApps','Sé dónde está mi carpeta Descargas']},
+
+ {id:'0-2',t:'El navegador: tu motor de apps',min:5,goal:'Entender que el navegador es el programa que hace funcionar tus apps.',body:[
+  {h:'Qué es'},
+  {p:'El {{navegador}} es el programa con el que ves páginas web: Chrome, Edge, Safari, Firefox, Brave… Pero hace mucho más que mostrar páginas: **ejecuta aplicaciones**. Todas las apps de este curso funcionan dentro del navegador, en el ordenador y en el móvil.'},
+  {p:'Arriba está la **barra de direcciones**. Si empieza por `https://` estás viendo algo de internet. Si empieza por `file://` estás viendo un archivo de tu propio aparato.'},
+  {h:'Por qué importa'},
+  {list:['No necesitas instalar programas raros: el navegador ya sabe hacer funcionar tus apps.','Cada navegador guarda **sus propios datos**: lo que guardes en Chrome no aparece en Firefox (lo verás en el nivel 2).','Las apps se pueden «instalar» desde el navegador para que parezcan apps normales (nivel 4).']},
+  {h:'Hazlo'},
+  {steps:['Elige un navegador principal para tus apps y úsalo siempre (Chrome, Edge o Brave en Windows/Android; Safari o Chrome en Mac/iPhone).','Abre una pestaña nueva y escribe cualquier dirección: fíjate en el `https://`.','Arrastra cualquier archivo PDF de tu ordenador a una pestaña: verás que la dirección empieza por `file://`.']}
+ ],check:['Tengo un navegador principal elegido','Sé distinguir https:// de file://']},
+
+ {id:'0-3',t:'Qué es una página web por dentro',min:7,goal:'Conocer HTML, CSS y JavaScript sin necesidad de programar.',body:[
+  {h:'Qué es'},
+  {p:'Una página o app web está escrita en tres «idiomas» que el navegador entiende. Piensa en una casa:'},
+  {list:['**{{HTML}}** son los ladrillos: la estructura (títulos, botones, listas, casillas).','**{{CSS}}** es la pintura y la decoración: colores, tamaños, posiciones, si se ve bien en el móvil.','**{{JavaScript}}** es la instalación eléctrica: lo que pasa al pulsar un botón, los cálculos, guardar datos.']},
+  {p:'En las apps de este curso los tres van **juntos dentro de un único archivo** `index.html`. Por eso una app entera puede ser un solo archivo que mandas, guardas o subes a internet.'},
+  {h:'Por qué importa'},
+  {p:'Tú no vas a escribir este código: lo escribe la IA. Pero saber qué es cada parte te permite pedir mejor. «El botón está mal colocado» es CSS; «el botón no hace nada» es JavaScript; «falta un botón» es HTML. La IA lo entiende igual, pero tú entenderás lo que te responde.'},
+  {code:'<button>Guardar</button>          ← HTML: el botón existe\nbutton { color: white; }          ← CSS: el botón es blanco\nbutton.onclick = guardar;         ← JavaScript: al pulsarlo, guarda'},
+  {tip:'Un archivo `.html` es **texto normal**. Puedes abrirlo con el Bloc de notas y verás el código. No hay nada mágico ni oculto.'}
+ ],check:['Sé qué hace el HTML, el CSS y el JavaScript','Entiendo que una app puede ser un solo archivo index.html']},
+
+ {id:'0-4',t:'Tu primera página, hecha a mano en 2 minutos',min:5,goal:'Comprobar con tus propios ojos que una página web es solo texto.',body:[
+  {h:'Hazlo'},
+  {steps:[
+   '**Windows:** abre el **Bloc de notas**. **Mac:** abre **TextEdit** y en el menú Formato elige **Convertir a texto sin formato**.',
+   'Copia el texto de abajo y pégalo.',
+   'Guarda como `hola.html` en tu carpeta `MisApps` (en Windows, en «Tipo» elige **Todos los archivos** para que no lo llame `hola.html.txt`).',
+   'Haz doble clic en el archivo: se abrirá en el navegador. ¡Pulsa el botón!'
+  ]},
+  {code:'<!DOCTYPE html>\n<html lang="es">\n<head><meta charset="UTF-8"><title>Hola</title></head>\n<body style="font-family:sans-serif;text-align:center;padding:40px">\n  <h1>¡Mi primera página!</h1>\n  <button onclick="alert(\'¡Funciona!\')">Púlsame</button>\n</body>\n</html>'},
+  {h:'Qué has aprendido'},
+  {p:'Acabas de crear una «app» mínima sin instalar nada. Las apps de verdad son lo mismo, pero con miles de líneas que escribirá la IA por ti.'},
+  {warn:'Nunca abras ni edites código con **Word** o similares: añaden formato invisible y estropean el archivo. Usa el Bloc de notas, TextEdit en texto plano o, si quieres algo más cómodo, el editor gratuito **Visual Studio Code**.'}
+ ],check:['He creado hola.html y se abre en el navegador','El botón muestra el mensaje']},
+
+ {id:'0-5',t:'Los archivos que vas a ver: HTML, JS, JSON, MD, ZIP…',min:8,goal:'Reconocer cada tipo de archivo y para qué sirve.',body:[
+  {h:'La lista'},
+  {list:[
+   '`.html` — la app o página. El principal suele llamarse `index.html`.',
+   '`.css` y `.js` — estilos y programa cuando van en archivos aparte (en nuestras apps suelen ir dentro del html).',
+   '`.json` — **{{JSON}}**: datos ordenados en formato texto. Las copias de seguridad de tus apps son archivos JSON.',
+   '`.md` — **{{Markdown}}**: texto con formato sencillo (títulos con #, listas con -). Lo usaremos para darle contexto a la IA.',
+   '`.webmanifest` o `manifest.json` y `sw.js` — los archivos que convierten una app en instalable ({{PWA}}, nivel 4).',
+   '`.png`, `.svg`, `.jpg` — imágenes (iconos de la app).',
+   '`.zip` — una caja comprimida con varios archivos dentro. La IA suele entregar así las apps de varios archivos.',
+   '`.wav`, `.mp3` — sonidos (por ejemplo, un banco de sonidos de guitarra).'
+  ]},
+  {h:'Cómo abrir un ZIP'},
+  {steps:['**Windows:** clic derecho › **Extraer todo**. **Mac:** doble clic.','Comprueba que dentro hay un `index.html` y, si los hay, `sw.js`, `manifest.json` e iconos.','Mueve el contenido a la carpeta de esa app dentro de `MisApps`.']},
+  {tip:'Si no sabes qué es un archivo que te ha dado la IA, pregúntale: «¿Qué es este archivo y dónde lo pongo?». Es una pregunta perfectamente normal.'}
+ ],check:['Sé qué es un .html, un .json y un .md','Sé descomprimir un .zip']},
+
+ {id:'0-6',t:'JSON y Markdown de cerca',min:8,goal:'Leer sin miedo un JSON y un MD, los dos formatos de texto que más usarás.',body:[
+  {h:'JSON: datos que se pueden leer'},
+  {p:'Un {{JSON}} guarda datos con etiquetas. Es lo que contiene una copia de seguridad de una app. Ejemplo de una app de tareas:'},
+  {code:'{\n  "app": "tareas",\n  "fecha": "2026-12-03",\n  "tareas": [\n    { "nombre": "Cambiar sábanas", "cada": 7, "hecha": false },\n    { "nombre": "Regar plantas", "cada": 3, "hecha": true }\n  ]\n}'},
+  {list:['Las llaves `{ }` agrupan los datos de una cosa.','Los corchetes `[ ]` son listas.','Cada dato es `"nombre": valor`.']},
+  {warn:'Si editas un JSON a mano y te dejas una coma o unas comillas, la app no podrá leerlo. Mejor no tocarlo: es para guardar y restaurar.'},
+  {h:'Markdown (.md): texto con formato sencillo'},
+  {p:'El {{Markdown}} es texto normal con unos símbolos que indican formato. Las IAs lo entienden de maravilla, por eso es el formato ideal para **explicarle a la IA tu proyecto**: qué hace la app, qué versiones llevas, qué reglas sigues. A ese archivo lo llamaremos el **MD de contexto** (lo verás a fondo en el nivel 5).'},
+  {code:'# App de tareas del hogar\n\n## Qué hace\n- Lista de tareas con frecuencia\n- Quién la hizo y cuándo\n\n## Reglas\n- Datos solo en el móvil (IndexedDB)\n- Página de ideas de mejora en Ajustes\n\n## Versión actual: v7'},
+  {tip:'Muchas IAs te pueden generar el MD de tu proyecto si se lo pides: «Hazme un MD con todo el contexto de esta app para retomarla en otra conversación».'}
+ ],check:['Sé leer la estructura de un JSON','Sé para qué sirve un MD de contexto']}
+]},
+
+{n:1,t:'Tu primera app con IA',icon:'🤖',d:'Elegir la IA, pedir bien, recibir el archivo, probar y pedir cambios sin romper nada.',lessons:[
+ {id:'1-1',t:'Elegir tu IA',min:8,goal:'Saber qué IA usar y qué diferencia hay entre la versión gratuita y la de pago.',body:[
+  {h:'Las opciones'},
+  {p:'Hay muchas IAs que escriben código: **Claude** (de Anthropic), **ChatGPT** (OpenAI), **Gemini** (Google), **DeepSeek**, **Copilot** (Microsoft)… Todas pueden hacer apps sencillas.'},
+  {h:'La recomendación de este curso'},
+  {p:'Después de probar muchas, la que mejor programa con diferencia para este tipo de apps ha sido **Claude**. En la práctica se nota en que:'},
+  {list:['Escribe apps completas y largas en un solo archivo sin «olvidarse» de partes.','Da su **opinión sincera** antes de programar si se lo pides, y propone fases.','Entrega archivos descargables (html, zip, md) y puede **probar la app** antes de dártela.','Respeta muy bien reglas fijas (no tocar datos de otras apps, librerías en local…).']},
+  {p:'Cada cual puede elegir la que prefiera; todo lo que aprendas aquí sirve para cualquiera.'},
+  {h:'Gratis o de pago'},
+  {list:['**Gratis:** suficiente para probar y para apps pequeñas, pero con un límite de mensajes que se acaba pronto con proyectos grandes.','**De pago (plan Pro o superior):** mucho más uso, los modelos más capaces y herramientas extra (proyectos, archivos, pruebas). Para hacer varias apps en serio, compensa.']},
+  {tip:'Los planes y precios cambian. Consulta las condiciones actuales en la web oficial de cada IA antes de suscribirte (para Claude: claude.com/pricing).'},
+  {h:'Hazlo'},
+  {steps:['Crea una cuenta en la IA elegida (en el ordenador y la app del móvil con la misma cuenta).','Hazle una pregunta de prueba: «Explícame como a un principiante qué es un archivo HTML».','Si usas Claude, mira en ajustes si tienes activada la **memoria**: así recordará tus preferencias entre conversaciones.']}
+ ],check:['Tengo cuenta en una IA','Sé la diferencia entre la versión gratuita y la de pago']},
+
+ {id:'1-2',t:'Cómo pedir una app',min:10,goal:'Escribir la primera petición de forma que la IA te entienda a la primera.',body:[
+  {h:'La clave: cuenta el problema, no la solución'},
+  {p:'No hace falta saber cómo se programa. Lo importante es explicar **qué quieres resolver, para quién y cómo lo usarás**. La IA propone el resto.'},
+  {list:['**Qué problema** tienes («se me olvida cuándo cambié las sábanas»).','**Quién la usará** (tú, tu familia…) y en qué aparatos (móvil, ordenador).','**Qué datos** guardará.','**Qué NO quieres** (nada de registros, nada en la nube, sin anuncios…).','Si tienes una app o web de referencia, nómbrala o adjunta una captura de pantalla.']},
+  {h:'El truco que más ayuda'},
+  {p:'Pide **primero una opinión sincera y un plan**, y no código. Así la IA te avisa de problemas, te propone mejoras y divide el trabajo en fases. Cuando estés de acuerdo, le das el OK.'},
+  {prompt:{t:'Primera petición de una app',x:'Quiero crear una app para uso personal.\n\nProblema que quiero resolver: [explícalo]\nLa usaré en: [móvil / ordenador / ambos]\nDatos que guardará: [qué]\nNo quiero: [lo que no quieres]\n\nAntes de programar nada, dame tu opinión sincera: si merece la pena, qué quitarías, qué añadirías y cómo plantearías el desarrollo en pocas fases. Pregúntame lo que necesites.'}},
+  {tip:'Las capturas de pantalla valen oro: si una web hace algo parecido, haz una captura y adjúntala.'}
+ ],check:['He escrito mi primera petición con la plantilla','He pedido opinión antes de programar']},
+
+ {id:'1-3',t:'Recibir el archivo y probarlo',min:7,goal:'Pasar del chat a una app funcionando en tu ordenador y en tu móvil.',body:[
+  {h:'Hazlo'},
+  {steps:[
+   'Cuando la IA te dé el archivo, descárgalo (botón de descarga junto al archivo).',
+   'Muévelo de Descargas a su carpeta: `MisApps/nombre-de-la-app/`.',
+   'Si es un solo archivo, llámalo `index.html`. Si es un `.zip`, descomprímelo ahí.',
+   'Doble clic en `index.html`: se abre en el navegador. ¡Pruébala!',
+   'Para probarla en el móvil de verdad necesitarás publicarla (nivel 3). Mientras, puedes enviarte el archivo, pero algunas funciones (instalar, micrófono…) solo van bien publicada.'
+  ]},
+  {h:'Cómo probar'},
+  {list:['Haz lo que harías en el día a día, no solo pulsar botones al azar.','Apunta lo que falla y **cómo llegaste a ello** (qué pulsaste antes).','Haz capturas de pantalla de lo raro.','Prueba en el móvil y en el ordenador si la vas a usar en los dos.']},
+  {warn:'Antes de meter muchos datos «de verdad», prueba a hacer una copia de seguridad y restaurarla (nivel 2). Así sabes que no los perderás.'}
+ ],check:['Tengo mi app en su carpeta como index.html','La he probado y he apuntado lo que falla']},
+
+ {id:'1-4',t:'Pedir cambios sin romper nada',min:8,goal:'Corregir fallos y añadir cosas sin que la app se estropee.',body:[
+  {h:'Cómo contar un fallo'},
+  {list:['**Qué hiciste:** «En la pestaña Tareas pulsé Añadir».','**Qué esperabas:** «Que apareciera la tarea en la lista».','**Qué pasó:** «No aparece, pero al recargar sí».','**Dónde:** móvil o PC, navegador, versión de la app.','Adjunta captura si puedes.']},
+  {prompt:{t:'Informar de un fallo',x:'Estoy probando la versión [vX] de la app. He encontrado esto:\n\n1. Hice: …\n2. Esperaba: …\n3. Pasó: …\nAparato y navegador: …\n\nRevisa la causa a fondo (no solo el síntoma), corrígelo sin cambiar nada más, sube la versión y dime qué has cambiado.'}},
+  {h:'Reglas para no romper'},
+  {list:['**Siempre adjunta la última versión** del archivo cuando pidas cambios en una conversación nueva.','Pide que **suba el número de versión** en cada cambio.','Mejor varios cambios pequeños probados que un cambio gigante.','Pide que **no toque lo que funciona** y que te diga qué ha cambiado.','Guarda la versión anterior (lección 1-5) por si hay que volver atrás.']},
+  {tip:'Si la IA «no ve» el fallo, pídele que haga una **revisión profunda** del código buscando errores y pérdidas de datos. Funciona muy bien.'}
+ ],check:['Sé describir un fallo con pasos','Conservo la versión anterior antes de cambiar']},
+
+ {id:'1-5',t:'Versiones y orden',min:6,goal:'No perderte entre archivos y poder volver atrás siempre.',body:[
+  {h:'Numerar versiones'},
+  {p:'Cada app lleva un número de {{versión}} visible (por ejemplo, en Ajustes): **1.0.0**. El primer número sube con cambios grandes, el segundo con mejoras y el tercero con arreglos pequeños. No hace falta ser estricto: lo importante es que **siempre suba** y que sepas cuál tienes instalada.'},
+  {h:'Hazlo'},
+  {steps:['Dentro de la carpeta de cada app crea una subcarpeta `anteriores`.','Antes de poner una versión nueva, mueve la vieja ahí con su número: `anteriores/index_v1.2.html`.','Pide a la IA que incluya en la app una página de **ideas de mejora** (en Ajustes): ahí apuntas lo que se te ocurra mientras la usas, y lo marcas como hecho cuando llegue.']},
+  {tip:'Cuando publiques en GitHub (nivel 3), GitHub guarda **todo el historial** automáticamente y puedes recuperar cualquier versión anterior.'}
+ ],check:['Mi app muestra su número de versión','Guardo las versiones anteriores','Mi app tiene página de ideas de mejora']},
+
+ {id:'1-6',t:'Las reglas de la casa',min:10,goal:'Tener tu lista de requisitos fijos para que todas tus apps sigan el mismo estilo.',body:[
+  {h:'Qué es'},
+  {p:'Con el tiempo descubrirás cosas que quieres en **todas** tus apps. En lugar de repetirlas cada vez, tenlas escritas y pégalas al empezar un proyecto (o guárdalas en la memoria o en un proyecto de la IA).'},
+  {h:'Las reglas que han funcionado en este curso'},
+  {list:[
+   '**Datos solo en el aparato**, en {{IndexedDB}}, con nombres propios para no mezclarse con otras apps.',
+   '**Sin servidores ni registros**; todo funciona sin internet una vez abierta.',
+   '**Librerías en local**: nada de cargar código de otras webs (por seguridad).',
+   '**Mínima fricción**: pocos toques para lo habitual, pensada primero para el móvil.',
+   '**Página de ideas de mejora** en Ajustes (texto con varias líneas, marcar como hecha, editar, borrar).',
+   '**Aviso de copia de seguridad** al entrar si ha pasado un mes o hay datos nuevos (ambos configurables).',
+   '**Opinión sincera y fases** antes de programar; probar antes de entregar.'
+  ]},
+  {prompt:{t:'Mis requisitos de siempre',x:'Requisitos fijos para todas mis apps:\n- App web en un solo index.html (más sw.js y manifest si es PWA), para uso personal.\n- Datos solo en IndexedDB propia, con nombres únicos: nunca tocar ni borrar datos de otras apps del mismo dominio.\n- Sin dependencias externas: todas las librerías en local.\n- Mínima fricción y pensada para móvil y ordenador.\n- Página de ideas de mejora accesible desde Ajustes: notas con saltos de línea que se pueden marcar como implementadas, editar y borrar.\n- Al entrar, proponer copia de seguridad si ha pasado más de 1 mes o hay 1 dato nuevo (ambos valores configurables en Ajustes). Exportar e importar en JSON, con copia previa antes de restaurar.\n- Número de versión visible y que suba en cada cambio.\n- Antes de programar, opinión sincera y plan por fases; revisa el código buscando errores antes de entregar.'}}
+ ],check:['Tengo mis requisitos de siempre guardados','Los pego (o están en memoria) al empezar una app']}
+]},
+
+{n:2,t:'Tus datos',icon:'💾',d:'Dónde se guardan, por qué se pueden perder y cómo hacer copias y pasarlos entre aparatos.',lessons:[
+ {id:'2-1',t:'¿Dónde viven los datos de una app web?',min:7,goal:'Entender que los datos se quedan en ese navegador de ese aparato.',body:[
+  {h:'Qué es'},
+  {p:'Las apps de este curso guardan los datos **dentro del navegador**, en el propio aparato. No hay un servidor en internet con tus datos. Eso es estupendo para la privacidad, pero tiene consecuencias:'},
+  {list:['Los datos del **móvil** y los del **ordenador** son distintos: no se sincronizan solos.','Cada **navegador** tiene los suyos (Chrome y Firefox no comparten).','Si **borras los datos de navegación** o desinstalas el navegador, puedes perderlos.','En **modo incógnito** se borran al cerrar.','La misma app abierta desde `file://` y desde `https://` tiene datos **distintos**.']},
+  {h:'Por qué importa'},
+  {p:'Por eso las copias de seguridad no son opcionales. Una buena app te las pone fáciles y te las recuerda.'},
+  {warn:'Cuidado con los limpiadores del móvil o con «Borrar datos de navegación › Todo». Antes, haz copia de tus apps.'}
+ ],check:['Entiendo que móvil y PC tienen datos distintos','Sé que borrar datos del navegador puede borrar mis apps']},
+
+ {id:'2-2',t:'localStorage e IndexedDB',min:7,goal:'Saber qué son los dos «cajones» donde guardan datos tus apps.',body:[
+  {h:'Los dos cajones'},
+  {list:['**{{localStorage}}**: un cajón pequeño (unos 5 MB). Sencillo, para ajustes y pocos datos.','**{{IndexedDB}}**: un archivador grande (cientos de MB o más). Para datos de verdad, fotos, historiales.']},
+  {p:'Recomendación: pide **IndexedDB** para todo lo importante.'},
+  {h:'El detalle que casi nadie cuenta'},
+  {p:'Todas las apps publicadas bajo la misma dirección (por ejemplo, `tuusuario.github.io/app1` y `tuusuario.github.io/app2`) **comparten el mismo almacén**. Si una app usa nombres genéricos o «limpia todo», puede borrar los datos de otra.'},
+  {list:['Pide a la IA que use **nombres únicos** para la base de datos de cada app.','Pide que **nunca borre** datos que no sean suyos.','Si tienes muchas apps, puedes repartirlas en varias organizaciones de GitHub, cada una con su dirección y su almacén (nivel 3).']}
+ ],check:['Sé la diferencia entre localStorage e IndexedDB','Pido nombres únicos para los datos de cada app']},
+
+ {id:'2-3',t:'Copias de seguridad',min:8,goal:'Hacer, guardar y restaurar copias sin miedo.',body:[
+  {h:'Cómo funcionan'},
+  {list:['**Exportar:** la app crea un archivo {{JSON}} con todos tus datos y lo descarga.','**Importar o restaurar:** eliges ese archivo y la app sustituye sus datos por los de la copia.','Una buena app hace una **copia previa** antes de restaurar, por si te equivocas de archivo.']},
+  {h:'Hazlo'},
+  {steps:['En tu app, ve a Ajustes › Copia de seguridad › Exportar.','Guarda el archivo fuera del aparato: en el ordenador, en tu nube o en un USB.','Haz una prueba: restaura esa copia y comprueba que todo sigue ahí.','Configura el aviso para que te lo recuerde (por ejemplo, cada mes o cuando haya datos nuevos).']},
+  {tip:'Pon en el nombre del archivo la app y la fecha (las apps bien hechas ya lo hacen): `tareas-copia-20261203.json`.'},
+  {warn:'Una copia en JSON normal **se puede leer**: si la app guarda datos delicados, pide copias **cifradas** con contraseña (nivel 6).'}
+ ],check:['He exportado una copia','He restaurado una copia de prueba','Tengo el aviso de copia configurado']},
+
+ {id:'2-4',t:'Pasar datos entre el móvil y el ordenador',min:7,goal:'Usar la misma app en dos aparatos sin liarte.',body:[
+  {h:'La forma segura'},
+  {steps:['En el aparato con los datos buenos: **Exportar**.','Lleva el archivo al otro aparato (correo, nube, cable…).','En el otro aparato: **Restaurar** esa copia.','Trabaja en un aparato cada vez. Cuando cambies, repite.']},
+  {h:'La lección aprendida'},
+  {p:'Las copias **automáticas** a la nube parecen cómodas, pero si usas la app en dos aparatos pueden pisar los datos buenos con los de un aparato desactualizado. Por eso es mejor que **tú decidas** cuándo subir y cuándo traer, y que la app avise si la copia de la nube viene de otro aparato y es más reciente.'},
+  {tip:'Pon nombre a cada aparato en la app (por ejemplo, «movil» y «pc») para saber de dónde viene cada copia.'}
+ ],check:['Sé pasar mis datos de un aparato a otro','Entiendo por qué es mejor decidir yo cuándo copiar']},
+
+ {id:'2-5',t:'Privacidad: qué no meter nunca',min:5,goal:'Proteger tu información desde el principio.',body:[
+  {list:['**Nunca** contraseñas, números de tarjeta ni claves dentro del código de una app.','En apps sin cifrado, no guardes datos muy delicados (salud, bancos) o pide cifrado (nivel 6).','Las copias JSON sin cifrar contienen tus datos a la vista: guárdalas en sitio seguro.','Si compartes la app con otros, **no compartas tu copia de datos**: cada uno empieza la suya.']}
+ ],check:['Sé qué datos no meter en una app sin cifrar']}
+]},
+
+{n:3,t:'Publicar en internet con GitHub',icon:'🌐',d:'Tener tus apps en una dirección web para abrirlas desde cualquier aparato e instalarlas.',lessons:[
+ {id:'3-1',t:'Qué es GitHub y GitHub Pages',min:7,goal:'Entender dónde vivirán tus apps y por qué es gratis.',body:[
+  {h:'Qué es'},
+  {p:'**{{GitHub}}** es un sitio donde se guardan proyectos de código, con todo su historial. Cada proyecto es un **{{repositorio}}** (una carpeta en la nube que recuerda todas sus versiones).'},
+  {p:'**{{GitHub Pages}}** es un servicio gratuito de GitHub que **publica** una carpeta como página web. Subes tu `index.html` y en un par de minutos está en una dirección como `https://tuusuario.github.io/tuapp/`.'},
+  {h:'Por qué importa'},
+  {list:['Abres la app desde el móvil, la tablet o cualquier ordenador.','Puedes **instalarla** como una app más (nivel 4).','Funciones como el micrófono o la instalación solo funcionan con `https://`.','Guarda el historial de versiones: puedes volver atrás.']},
+  {warn:'En las cuentas gratuitas, GitHub Pages publica repositorios **públicos**: cualquiera puede ver el **código** de tu app. Tus **datos** no, porque se quedan en tu aparato. Por eso nunca debe haber claves ni datos personales dentro del código.'}
+ ],check:['Sé qué es un repositorio','Sé qué es GitHub Pages','Entiendo que el código es público pero mis datos no']},
+
+ {id:'3-2',t:'Crear tu cuenta y elegir nombre',min:6,goal:'Tener cuenta de GitHub con un nombre pensado.',body:[
+  {h:'Piensa el nombre'},
+  {p:'El nombre de usuario forma parte de la dirección: `nombre.github.io`. Elige uno corto, sin tildes, que te guste ver en tus apps. Se puede cambiar, pero las direcciones antiguas dejan de funcionar y los datos guardados en el navegador no se trasladan solos.'},
+  {h:'Hazlo'},
+  {steps:['Entra en github.com › **Sign up** (registrarse).','Elige nombre, correo y contraseña. Activa la verificación en dos pasos (te lo propondrá).','Opcional: más adelante puedes crear **organizaciones** (gratis) para agrupar apps por temas, cada una con su dirección: `guitarraapp.github.io`, `herramientasapp.github.io`… Cada dirección tiene su propio almacén de datos.']},
+  {tip:'GitHub está en inglés. Los botones clave que usarás: **New repository** (nuevo repositorio), **Add file › Upload files** (subir archivos), **Commit changes** (guardar cambios), **Settings** (ajustes), **Pages**.'}
+ ],check:['Tengo cuenta en GitHub','He pensado cómo agrupar mis apps']},
+
+ {id:'3-3',t:'Crear el repositorio y activar Pages',min:8,goal:'Dejar preparada la «carpeta en la nube» que se publica sola.',body:[
+  {h:'Hazlo'},
+  {steps:[
+   'En GitHub pulsa **+ › New repository**.',
+   'Nombre: si lo llamas exactamente `tuusuario.github.io`, tus apps quedarán en `https://tuusuario.github.io/app/`. (Si le pones otro nombre, por ejemplo `apps`, quedarán en `https://tuusuario.github.io/apps/app/`.)',
+   'Marca **Public** y **Add a README file**. Pulsa **Create repository**.',
+   'Entra en **Settings › Pages**. En **Source** elige **Deploy from a branch**; en **Branch** elige `main` y `/ (root)`. Pulsa **Save**.',
+   'Espera uno o dos minutos y recarga: arriba aparecerá la dirección pública.'
+  ]},
+  {tip:'Los nombres exactos de los menús de GitHub pueden cambiar un poco con el tiempo. Si no los encuentras, haz una captura y pregúntale a tu IA: «¿Dónde está esto ahora?».'}
+ ],check:['He creado el repositorio público','He activado GitHub Pages y veo la dirección']},
+
+ {id:'3-4',t:'Subir tu primera app',min:8,goal:'Ver tu app funcionando desde el móvil.',body:[
+  {h:'Una carpeta por app'},
+  {p:'Dentro del repositorio, cada app va en **su carpeta**, y su archivo principal se llama siempre `index.html`. Así la dirección queda limpia: `…github.io/tareas/`.'},
+  {h:'Hazlo'},
+  {steps:[
+   'En tu repositorio pulsa **Add file › Upload files**.',
+   'Arrastra la **carpeta** de la app desde tu ordenador (por ejemplo `tareas` con su `index.html` dentro). Si tu navegador no deja arrastrar carpetas, crea la carpeta escribiendo `tareas/index.html` al subir el archivo… o pide ayuda a tu IA.',
+   'Abajo, en el mensaje, escribe algo como «Tareas v1.0» y pulsa **Commit changes**.',
+   'Espera 1–2 minutos y abre `https://tuusuario.github.io/tareas/` en el móvil. ¡Ya está en internet!'
+  ]},
+  {warn:'Los datos que tenías probando la app con doble clic (`file://`) **no** aparecen en la versión publicada: son direcciones distintas. Exporta e importa si los necesitas.'}
+ ],check:['He subido una app a su carpeta','La abro desde el móvil con https://']},
+
+ {id:'3-5',t:'Actualizar una app y volver atrás',min:7,goal:'Poner versiones nuevas y recuperar una antigua si algo sale mal.',body:[
+  {h:'Actualizar'},
+  {steps:['Entra en la carpeta de la app en GitHub.','**Add file › Upload files** y sube los archivos nuevos **con el mismo nombre**: se sustituyen.','En el mensaje pon la versión («Tareas v1.1: arreglo de fechas») y **Commit changes**.','Espera 1–2 minutos y recarga la app. Si sigue la versión vieja, cierra y vuelve a abrir (o mira el nivel 4: caché).']},
+  {h:'Volver atrás'},
+  {p:'Abre el archivo en GitHub › **History** (historial). Verás todas las versiones con su mensaje. Puedes abrir una antigua, descargarla (botón de descarga «Raw») y volver a subirla.'},
+  {tip:'Pide a la IA que te dé **solo los archivos que cambian**: así sabes exactamente qué subir.'}
+ ],check:['He actualizado una app','Sé encontrar una versión anterior en el historial']},
+
+ {id:'3-6',t:'Un portal para todas tus apps',min:6,goal:'Tener una página de inicio con enlaces a tus apps.',body:[
+  {p:'Cuando tengas varias apps, crea una página «portal» (por ejemplo, en la carpeta `home`) con un botón para cada una. Instalas solo esa en el móvil y desde ahí llegas a todas.'},
+  {prompt:{t:'Pedir un portal de apps',x:'Hazme una página portal (index.html para la carpeta /home de mi GitHub Pages) con un botón grande para cada una de mis apps, agrupadas por temas. Las apps están en carpetas hermanas: ../tareas/, ../viajes/, ../gastos/. Diseño moderno que se vea bien en móvil y ordenador, sin hacer scroll en el móvil si es posible. Instalable como PWA, con su sw.js, que solo toque sus propios archivos y cachés. Incluye página de ideas de mejora y aviso de copia.'}}
+ ],check:['Tengo (o he pedido) un portal con mis apps']}
+]},
+
+/* ---- Próximas fases (temario ya fijado) ---- */
+{n:4,t:'Apps en el móvil (PWA)',icon:'📱',d:'Instalar tus apps, el service worker y por qué a veces no ves la versión nueva.',soon:['Qué es una PWA y cómo se instala','manifest e iconos','El service worker y la caché','«No veo la versión nueva»: cómo se arregla','Permisos: micrófono, notificaciones, pantalla encendida']},
+{n:5,t:'El método de trabajo con la IA',icon:'🧭',d:'Fases, MD de contexto, revisiones, pruebas y cómo retomar un proyecto.',soon:['Opinión sincera, plan y fases','El MD de contexto: qué poner y cuándo actualizarlo','Retomar un proyecto en una conversación nueva','Proyectos y memoria de la IA','Revisiones profundas y pruebas','Pedir solo los archivos que cambian']},
+{n:6,t:'Seguridad básica',icon:'🔐',d:'Repositorios públicos, librerías locales, contraseñas, copias cifradas y CSP.',soon:['Lo público y lo privado','Librerías en local y por qué','Contraseña maestra, huella y bloqueo','Copias cifradas','Qué es la CSP','Revisión de seguridad con la IA']},
+{n:7,t:'Problemas frecuentes',icon:'🧰',d:'Soluciones a lo que más desespera cuando empiezas.',soon:['La app no se actualiza','He perdido los datos','No se instala en el móvil','El micrófono no funciona','La IA rompe algo que funcionaba']},
+{n:8,t:'Proyecto final',icon:'🏁',d:'Una app tuya de principio a fin con lista de comprobación.',soon:['Idea y petición','Fases y pruebas','Publicar e instalar','Copias y mantenimiento']},
+{n:9,t:'Avanzado (opcional)',icon:'🚀',d:'Para cuando quieras ir más allá.',soon:['Copias a Google Drive con un puente de Apps Script','Cloudflare Workers: un intermediario propio (el caso del lector RSS)','APIs y claves de API: cómo usarlas sin exponerlas','Apps nativas: cuándo merecen la pena y cómo se hacen','Dominio propio para tus apps','Sonido, micrófono y otros sensores']}
+];
+
+const PROMPTS=[
+ {c:'Empezar',t:'Primera petición de una app',x:'Quiero crear una app para uso personal.\n\nProblema que quiero resolver: [explícalo]\nLa usaré en: [móvil / ordenador / ambos]\nDatos que guardará: [qué]\nNo quiero: [lo que no quieres]\n\nAntes de programar nada, dame tu opinión sincera: si merece la pena, qué quitarías, qué añadirías y cómo plantearías el desarrollo en pocas fases. Pregúntame lo que necesites.'},
+ {c:'Empezar',t:'Mis requisitos de siempre',x:'Requisitos fijos para todas mis apps:\n- App web en un solo index.html (más sw.js y manifest si es PWA), para uso personal.\n- Datos solo en IndexedDB propia, con nombres únicos: nunca tocar ni borrar datos de otras apps del mismo dominio.\n- Sin dependencias externas: todas las librerías en local.\n- Mínima fricción y pensada para móvil y ordenador.\n- Página de ideas de mejora accesible desde Ajustes: notas con saltos de línea que se pueden marcar como implementadas, editar y borrar.\n- Al entrar, proponer copia de seguridad si ha pasado más de 1 mes o hay 1 dato nuevo (ambos valores configurables en Ajustes). Exportar e importar en JSON, con copia previa antes de restaurar.\n- Número de versión visible y que suba en cada cambio.\n- Antes de programar, opinión sincera y plan por fases; revisa el código buscando errores antes de entregar.'},
+ {c:'Empezar',t:'Mejorar una app que ya tengo',x:'Te adjunto mi app [nombre] (versión [vX]). Dame tu opinión sincera: qué funciona, qué quitarías, qué añadirías y qué fallos ves. No programes todavía: propón un plan en pocas fases y yo decido.'},
+ {c:'Avanzar',t:'Dar el OK a una fase',x:'De acuerdo con el plan. Adelante con la fase [N]. Cuando termines, revisa el código dos veces buscando errores y pérdidas de datos, sube la versión y dime brevemente qué has hecho y qué debo probar.'},
+ {c:'Avanzar',t:'Solo los archivos que cambian',x:'Entrégame solo los archivos que han cambiado (en un zip si son varios) y dime en qué carpeta va cada uno.'},
+ {c:'Arreglar',t:'Informar de un fallo',x:'Estoy probando la versión [vX] de la app. He encontrado esto:\n\n1. Hice: …\n2. Esperaba: …\n3. Pasó: …\nAparato y navegador: …\n\nRevisa la causa a fondo (no solo el síntoma), corrígelo sin cambiar nada más, sube la versión y dime qué has cambiado.'},
+ {c:'Arreglar',t:'Revisión profunda',x:'Haz una revisión profunda de toda la app: errores, casos raros, cosas que no funcionan en el móvil, riesgos de perder datos y de seguridad. Primero dime qué has encontrado, ordenado por importancia, y luego corrígelo.'},
+ {c:'Arreglar',t:'La app no muestra la versión nueva',x:'He subido la versión nueva a GitHub Pages pero en el móvil sigo viendo la antigua. Revisa el service worker y la caché, explícame qué pasa y déjalo para que las actualizaciones se vean siempre sin perder los datos.'},
+ {c:'Datos',t:'Pasar los datos a IndexedDB sin perderlos',x:'Mi app guarda los datos en localStorage. Pásala a IndexedDB (base con nombre propio) migrando automáticamente los datos existentes la primera vez, sin borrar los antiguos hasta comprobar que la migración ha ido bien. Haz antes una copia de seguridad descargable.'},
+ {c:'Datos',t:'Copia de seguridad y aviso',x:'Añade a la app: exportar e importar todos los datos en JSON, copia previa automática antes de restaurar, y un aviso al entrar si ha pasado más de [1 mes] o hay [1] dato nuevo desde la última copia (ambos configurables en Ajustes).'},
+ {c:'Publicar',t:'Convertir en app instalable (PWA)',x:'Convierte mi app en PWA para GitHub Pages (carpeta /[nombre]/): manifest con iconos, sw.js que funcione sin conexión, que la página se pida primero a la red para ver siempre la última versión, y que solo toque sus propias cachés (prefijo propio). Sube la versión.'},
+ {c:'Contexto',t:'Crear el MD de contexto',x:'Hazme un archivo MD con todo el contexto de esta app para retomarla en otra conversación: qué hace, a quién va dirigida, decisiones tomadas, reglas que sigue, estructura de datos, nombres usados (base de datos, prefijos, carpeta), versión actual, fases hechas y pendientes, e ideas de mejora.'},
+ {c:'Contexto',t:'Retomar un proyecto',x:'Retomamos mi app [nombre]. Te adjunto el MD de contexto y la última versión (index.html). Léelos enteros antes de nada y dime en dos líneas en qué punto estamos. Luego seguimos con: [lo que quieres].'},
+ {c:'Aprender',t:'Explícamelo como a un principiante',x:'Explícame [tema] como a alguien que no sabe programar: qué es, para qué sirve en mis apps y qué tengo que hacer yo, paso a paso. Sin jerga, y si usas una palabra técnica, explícala.'}
+];
+
+const GLOSS={
+ 'archivo':'Cualquier cosa guardada en un aparato: un documento, una foto, una app.',
+ 'extensión':'Lo que va después del punto en el nombre de un archivo (.html, .json, .md). Indica qué tipo de archivo es.',
+ 'navegador':'Programa para ver webs y hacer funcionar apps web: Chrome, Edge, Safari, Firefox, Brave…',
+ 'HTML':'Lenguaje que define la estructura de una página: títulos, botones, listas. Los «ladrillos».',
+ 'CSS':'Lenguaje que define el aspecto: colores, tamaños, posiciones. La «pintura».',
+ 'JavaScript':'Lenguaje que da comportamiento: qué pasa al pulsar, cálculos, guardar datos. La «electricidad». Abreviado JS.',
+ 'JSON':'Formato de texto para guardar datos ordenados con llaves { }, corchetes [ ] y "nombre": valor. Es el formato de las copias de seguridad.',
+ 'Markdown':'Formato de texto con símbolos sencillos para dar formato (# título, - lista, **negrita**). Archivos .md. Ideal para dar contexto a la IA.',
+ 'MD':'Archivo en formato Markdown (.md). Ver Markdown.',
+ 'ZIP':'Archivo comprimido que contiene otros archivos dentro.',
+ 'index.html':'Nombre del archivo principal de una app o página. El navegador lo abre por defecto al entrar en una carpeta publicada.',
+ 'app web':'Aplicación que funciona dentro del navegador. No hace falta instalarla desde una tienda.',
+ 'PWA':'Progressive Web App: app web que se puede instalar en el móvil o el ordenador y funcionar sin conexión, como una app normal.',
+ 'service worker':'Pequeño programa (sw.js) que guarda copias de los archivos de la app para que funcione sin conexión. Si está mal hecho, puede hacer que no veas la versión nueva.',
+ 'manifest':'Archivo con el nombre, colores e iconos de una PWA para poder instalarla.',
+ 'caché':'Copias que el navegador guarda para cargar más rápido o sin conexión.',
+ 'localStorage':'Almacén pequeño (≈5 MB) del navegador para guardar datos sencillos. Compartido por todas las apps de la misma dirección.',
+ 'IndexedDB':'Base de datos grande del navegador. Lo recomendado para guardar los datos de tus apps.',
+ 'copia de seguridad':'Archivo (normalmente JSON) con todos los datos de una app, para guardarlo fuera y poder restaurarlo.',
+ 'versión':'Número que identifica cada entrega de una app (1.0.0, 1.1.0…). Debe subir siempre que cambie algo.',
+ 'prompt':'El texto que escribes a la IA para pedirle algo. También «petición».',
+ 'IA':'Inteligencia artificial. Aquí, asistentes como Claude o ChatGPT que escriben código a partir de lo que les pides.',
+ 'GitHub':'Web para guardar proyectos de código con todo su historial.',
+ 'repositorio':'Un proyecto en GitHub: una carpeta en la nube que recuerda todas sus versiones. Abreviado «repo».',
+ 'GitHub Pages':'Servicio gratuito de GitHub que publica un repositorio como web en https://usuario.github.io.',
+ 'commit':'Guardar un cambio en GitHub con un mensaje que lo describe. Queda en el historial.',
+ 'organización':'En GitHub, un grupo con su propio nombre y dirección (nombre.github.io). Sirve para separar apps por temas.',
+ 'https':'Conexión segura a una web. Necesaria para instalar apps, usar el micrófono y otras funciones.',
+ 'file://':'Dirección de un archivo abierto desde tu propio aparato, sin internet.',
+ 'dominio':'La dirección de una web (por ejemplo, usuario.github.io). Las apps del mismo dominio comparten almacén de datos.',
+ 'librería':'Código hecho por otros que una app usa (por ejemplo, para leer PDF). Mejor tenerla copiada en local que cargarla de otra web.',
+ 'CSP':'Content Security Policy: una regla dentro de la app que le dice al navegador de qué sitios puede cargar cosas. Protege contra código malicioso.',
+ 'cifrado':'Convertir datos en ilegibles para quien no tenga la contraseña.',
+ 'API':'Forma en que un programa ofrece servicios a otros (por ejemplo, el tiempo o una IA) a través de internet.',
+ 'clave de API':'Contraseña que da acceso a una API. Nunca debe ir dentro del código de una app pública.',
+ 'Apps Script':'Herramienta gratuita de Google para crear pequeños programas que trabajan con Drive, Gmail, etc. Se usa como «puente» para copias en Drive.',
+ 'Cloudflare Worker':'Pequeño programa en los servidores de Cloudflare que hace de intermediario; por ejemplo, para que un lector RSS pueda leer webs que no se dejan leer directamente.',
+ 'CORS':'Norma de los navegadores que impide que una web lea datos de otra web sin permiso. Por eso a veces hace falta un intermediario.',
+ 'app nativa':'App hecha específicamente para Android o iPhone y que se instala desde la tienda. Más compleja de crear que una app web.',
+ 'UTF-8':'Forma de guardar texto que admite tildes, eñes y emojis. Tus archivos deben estar en UTF-8.'
+};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ALLL=LEVELS.filter(l=>l.lessons).flatMap(l=>l.lessons.map(x=>({...x,lv:l})));
+const GK=Object.keys(GLOSS),gFind=k=>GK.find(x=>x.toLowerCase()===String(k).toLowerCase());
+
+/* ---------- datos (IndexedDB propia: creaappsDB) ---------- */
+const DBN='creaappsDB';let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('ideas'))d.createObjectStore('ideas',{keyPath:'id',autoIncrement:true});};r.onsuccess=()=>{db=r.result;res();};r.onerror=()=>rej(r.error);});}
+function rq(st,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>res(r?r.result:undefined);t.onerror=()=>rej(t.error);});}
+const kvGet=k=>rq('kv','readonly',s=>s.get(k)),kvSet=(k,v)=>rq('kv','readwrite',s=>s.put(v,k));
+const getAll=n=>rq(n,'readonly',s=>s.getAll()),putRec=(n,o)=>rq(n,'readwrite',s=>s.put(o)),delRec=(n,id)=>rq(n,'readwrite',s=>s.delete(id));
+let CFG={fs:16,bkDays:30,bkNew:1,last:null},PROG={},NOTES={},META={lastBackup:null,newSince:0};
+const save=()=>Promise.all([kvSet('config',CFG),kvSet('prog',PROG),kvSet('notes',NOTES)]).catch(()=>{});
+const bump=()=>{META.newSince=(META.newSince||0)+1;kvSet('meta',META).catch(()=>{});};
+
+/* ---------- utilidades ---------- */
+let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('show'),2200);}
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);toast('Copiado ✓ Pégalo en tu IA');}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copiado ✓');}catch(x){alert('No se pudo copiar');}a.remove();}}
+const fmtDate=t=>new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function inl(s){let h=esc(s);
+  h=h.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  h=h.replace(/\{\{([^}|]+)(?:\|([^}]+))?\}\}/g,(m,a,b)=>{const k=gFind(b||a);return k?`<a class="g" data-g="${esc(k)}">${a}</a>`:a;});
+  return h;}
+const isDone=id=>!!(PROG[id]&&PROG[id].done);
+
+/* ---------- navegación ---------- */
+let VIEW='ruta',CUR=null;
+function go(v,push=true){VIEW=v;$$('.view').forEach(x=>x.classList.add('hidden'));$('#v-'+v).classList.remove('hidden');
+  $$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v||(v==='leccion'&&b.dataset.go==='ruta')||(v==='ideas'&&b.dataset.go==='mas')));
+  $('#backBtn').classList.toggle('hidden',!(v==='leccion'||v==='ideas'));$('#hdr').classList.toggle('hidden',v==='leccion'&&innerWidth<420);
+  if(v==='ruta')renderRuta();if(v==='peticiones')renderPrompts();if(v==='glosario')renderGloss();if(v==='mas')renderMas();if(v==='ideas')renderIdeas();
+  if(push)history.pushState({v,id:CUR},'');window.scrollTo(0,0);}
+$$('nav.tabs [data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+$('#backBtn').addEventListener('click',()=>history.back());
+addEventListener('popstate',e=>{const s=e.state||{v:'ruta'};if(s.v==='leccion'&&s.id){CUR=s.id;renderLesson();}go(s.v,false);});
+
+/* ---------- ruta ---------- */
+let OPEN=new Set();
+function renderRuta(){
+  const tot=ALLL.length,dn=ALLL.filter(l=>isDone(l.id)).length;
+  $('#pTxt').textContent=`${dn} de ${tot} lecciones`;$('#pBar').style.width=(dn*100/tot)+'%';
+  const nx=ALLL.find(l=>!isDone(l.id)),last=CFG.last&&ALLL.find(l=>l.id===CFG.last&&!isDone(l.id)),t=last||nx;
+  $('#btnCont').textContent=t?`▶ ${last?'Seguir con':'Empezar'}: ${t.t}`:'🎉 Has completado todo lo publicado. ¡Pronto más niveles!';$('#btnCont').dataset.id=t?t.id:'';
+  $('#levels').innerHTML=LEVELS.map(l=>{
+    if(!l.lessons)return`<div class="card lv soon"><div class="hd"><div class="ic">${l.icon}</div><div class="tt"><b>Nivel ${l.n} · ${esc(l.t)}</b><span class="hint">${esc(l.d)}</span></div><span class="pc">Próximamente</span></div><ul class="soonlist">${l.soon.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    const d=l.lessons.filter(x=>isDone(x.id)).length,op=OPEN.has(l.n);
+    return`<div class="card lv" data-lv="${l.n}"><div class="hd"><div class="ic">${l.icon}</div><div class="tt"><b>Nivel ${l.n} · ${esc(l.t)}</b><span class="hint">${esc(l.d)}</span></div><span class="pc">${d}/${l.lessons.length}</span></div>
+      ${op?`<div class="ls">${l.lessons.map(x=>`<div class="li ${isDone(x.id)?'done':''}" data-ls="${x.id}"><span class="st">${isDone(x.id)?'✓':x.id.split('-')[1]}</span><span>${esc(x.t)}</span><span class="mn">${x.min} min</span></div>`).join('')}</div>`:''}</div>`;}).join('');
+}
+$('#levels').addEventListener('click',e=>{const ls=e.target.closest('[data-ls]');if(ls){openLesson(ls.dataset.ls);return;}
+  const lv=e.target.closest('[data-lv]');if(lv){const n=+lv.dataset.lv;OPEN.has(n)?OPEN.delete(n):OPEN.add(n);renderRuta();}});
+$('#btnCont').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;if(id)openLesson(id);});
+
+/* ---------- lección ---------- */
+function blocksHTML(L,forPrint){let h='';let pi=0;
+  for(const b of L.body){
+    if(b.h)h+=`<h4>${esc(b.h)}</h4>`;
+    else if(b.p)h+=`<p>${inl(b.p)}</p>`;
+    else if(b.list)h+=`<ul>${b.list.map(x=>`<li>${inl(x)}</li>`).join('')}</ul>`;
+    else if(b.steps)h+=`<ol>${b.steps.map(x=>`<li>${inl(x)}</li>`).join('')}</ol>`;
+    else if(b.tip)h+=`<div class="tip">${inl(b.tip)}</div>`;
+    else if(b.warn)h+=`<div class="warn">${inl(b.warn)}</div>`;
+    else if(b.code)h+=`<pre>${esc(b.code)}</pre>`;
+    else if(b.prompt)h+=`<div class="pr"><div class="ph"><span>💬 ${esc(b.prompt.t)}</span>${forPrint?'':`<button class="btn pri" data-cp="${pi}">Copiar</button>`}</div><pre>${esc(b.prompt.x)}</pre></div>`,pi++;
+  }return h;}
+function openLesson(id){CUR=id;CFG.last=id;save();renderLesson();go('leccion');}
+function renderLesson(){
+  const L=ALLL.find(x=>x.id===CUR);if(!L)return;const i=ALLL.indexOf(L),pr=PROG[L.id]||{c:[]},prev=ALLL[i-1],next=ALLL[i+1];
+  $('#lesson').innerHTML=`<div class="meta">Nivel ${L.lv.n} · ${esc(L.lv.t)} · ⏱ ${L.min} min</div><h2>${esc(L.t)}</h2><div class="goal">🎯 ${inl(L.goal)}</div>
+   ${blocksHTML(L)}
+   <h4>✅ Compruébalo</h4>${L.check.map((c,k)=>`<label class="chk"><input type="checkbox" data-ck="${k}" ${pr.c&&pr.c[k]?'checked':''}><span>${inl(c)}</span></label>`).join('')}
+   <div id="doneBox" style="margin-top:8px">${isDone(L.id)?'<div class="donebar">✓ Lección hecha</div>':`<button class="btn" id="btnDone" style="width:100%">Marcar como hecha</button>`}</div>
+   <h4>📝 Mis notas</h4><textarea id="note" placeholder="Apunta dudas, enlaces o lo que quieras recordar de esta lección…">${esc(NOTES[L.id]||'')}</textarea>
+   <div class="nav2">${prev?`<button class="btn" data-goto="${prev.id}">← Anterior</button>`:''}${next?`<button class="btn pri" data-goto="${next.id}">Siguiente →</button>`:'<button class="btn pri" data-go2="ruta">Volver a la ruta</button>'}</div>
+   <div class="row" style="margin-top:10px;justify-content:center"><button class="btn" id="btnPrL">🖨️ Imprimir esta lección</button></div>`;
+  const el=$('#lesson');
+  el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyTxt(L.body.filter(x=>x.prompt)[+b.dataset.cp].prompt.x));
+  el.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const p=PROG[L.id]=PROG[L.id]||{c:[]};p.c=p.c||[];p.c[+c.dataset.ck]=c.checked;
+    const all=L.check.every((_,k)=>p.c[k]);if(all&&!p.done){p.done=true;p.date=Date.now();toast('🎉 ¡Lección completada!');}
+    save();bump();$('#doneBox').innerHTML=isDone(L.id)?'<div class="donebar">✓ Lección hecha</div>':'<button class="btn" id="btnDone" style="width:100%">Marcar como hecha</button>';bindDone(L);});
+  bindDone(L);
+  let nt;$('#note').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{NOTES[L.id]=e.target.value;save();bump();},500);};
+  el.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>openLesson(b.dataset.goto));
+  el.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go('ruta'));
+  $('#btnPrL').onclick=()=>printLessons([L]);
+}
+function bindDone(L){const b=$('#btnDone');if(b)b.onclick=()=>{const p=PROG[L.id]=PROG[L.id]||{c:[]};p.done=true;p.date=Date.now();p.c=L.check.map(()=>true);save();bump();toast('✓ Lección hecha');renderLesson();};}
+
+/* glosario emergente */
+document.addEventListener('click',e=>{const a=e.target.closest('a.g');if(!a)return;e.preventDefault();const k=a.dataset.g;
+  const d=document.createElement('div');d.className='ovl';d.innerHTML=`<div class="card dlg"><h3>📖 ${esc(k)}</h3><p>${inl(GLOSS[k])}</p><div class="row" style="margin-top:8px"><button class="btn pri" id="gOk">Entendido</button></div></div>`;
+  document.body.appendChild(d);d.onclick=ev=>{if(ev.target===d||ev.target.id==='gOk')d.remove();};});
+
+/* ---------- buscar ---------- */
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function lessonText(L){return[L.t,L.goal,...L.body.map(b=>b.p||b.h||b.tip||b.warn||b.code||(b.list||b.steps||[]).join(' ')||(b.prompt?b.prompt.t+' '+b.prompt.x:''))].join(' ');}
+$('#q').addEventListener('input',e=>{const q=norm(e.target.value.trim()),box=$('#qRes');if(q.length<2){box.classList.add('hidden');return;}
+  const ls=ALLL.filter(L=>norm(lessonText(L)).includes(q)),gs=GK.filter(k=>norm(k+' '+GLOSS[k]).includes(q));
+  box.innerHTML=(ls.length?ls.map(L=>`<div class="res" data-ls="${L.id}"><b>${esc(L.t)}</b><div class="hint">Nivel ${L.lv.n} · ${esc(L.lv.t)}</div></div>`).join(''):'')+
+    (gs.length?gs.map(k=>`<div class="res"><a class="g" data-g="${esc(k)}">📖 ${esc(k)}</a></div>`).join(''):'')||'<p class="hint">Sin resultados.</p>';
+  box.classList.remove('hidden');});
+$('#qRes').addEventListener('click',e=>{const r=e.target.closest('[data-ls]');if(r)openLesson(r.dataset.ls);});
+
+/* ---------- peticiones ---------- */
+let PCAT='Todas';
+function renderPrompts(){const cats=['Todas',...new Set(PROMPTS.map(p=>p.c))];
+  $('#pChips').innerHTML=cats.map(c=>`<button class="chip ${c===PCAT?'on':''}" data-c="${c}">${c}</button>`).join('');
+  const l=PROMPTS.filter(p=>PCAT==='Todas'||p.c===PCAT);
+  $('#pList').innerHTML=l.map(p=>`<div class="pr" style="background:#fff"><div class="ph"><span>${esc(p.t)}</span><button class="btn pri" data-px="${PROMPTS.indexOf(p)}">Copiar</button></div><pre>${esc(p.x)}</pre></div>`).join('');}
+$('#pChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){PCAT=b.dataset.c;renderPrompts();}});
+$('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-px]');if(b)copyTxt(PROMPTS[+b.dataset.px].x);});
+
+/* ---------- glosario ---------- */
+function renderGloss(){const q=norm($('#gq').value.trim());const ks=GK.filter(k=>!q||norm(k+' '+GLOSS[k]).includes(q)).sort((a,b)=>a.localeCompare(b,'es'));
+  $('#gList').innerHTML=ks.length?ks.map(k=>`<div class="gl"><b>${esc(k)}</b><div>${inl(GLOSS[k])}</div></div>`).join(''):'<p class="hint">Sin resultados.</p>';}
+$('#gq').addEventListener('input',renderGloss);
+
+/* ---------- imprimir ---------- */
+function printLessons(list,title){
+  $('#print').innerHTML=(title?`<h1 style="font-size:18pt">${esc(title)}</h1>`:'')+list.map(L=>`<div class="lesson"><div class="meta">Nivel ${L.lv.n} · ${esc(L.lv.t)} · ${L.min} min</div><h2>${esc(L.t)}</h2><div class="goal">🎯 ${inl(L.goal)}</div>${blocksHTML(L,true)}<h4>✅ Compruébalo</h4><ul>${L.check.map(c=>`<li>☐ ${inl(c)}</li>`).join('')}</ul>${NOTES[L.id]?`<h4>📝 Mis notas</h4><p style="white-space:pre-wrap">${esc(NOTES[L.id])}</p>`:''}</div>`).join('');
+  setTimeout(()=>window.print(),50);}
+$('#btnPrint').addEventListener('click',()=>{const v=$('#prSel').value;
+  if(v==='all')printLessons(ALLL,'Crea tus apps con IA · curso completo');
+  else if(v==='prompts'){$('#print').innerHTML='<h1 style="font-size:18pt">Peticiones listas para copiar</h1>'+PROMPTS.map(p=>`<div class="pr"><div class="ph"><span>${esc(p.t)}</span></div><pre>${esc(p.x)}</pre></div>`).join('');setTimeout(()=>window.print(),50);}
+  else if(v==='gloss'){$('#print').innerHTML='<h1 style="font-size:18pt">Glosario</h1>'+GK.sort((a,b)=>a.localeCompare(b,'es')).map(k=>`<p><b>${esc(k)}:</b> ${inl(GLOSS[k])}</p>`).join('');setTimeout(()=>window.print(),50);}
+  else{const l=LEVELS.find(x=>x.n===+v);printLessons(l.lessons.map(x=>ALLL.find(y=>y.id===x.id)),`Nivel ${l.n} · ${l.t}`);}});
+
+/* ---------- más ---------- */
+function applyFs(){document.documentElement.style.setProperty('--fs',CFG.fs+'px');}
+function renderMas(){
+  $('#prSel').innerHTML=`<option value="all">Todo el curso publicado</option>`+LEVELS.filter(l=>l.lessons).map(l=>`<option value="${l.n}">Nivel ${l.n} · ${esc(l.t)}</option>`).join('')+`<option value="prompts">Peticiones listas para copiar</option><option value="gloss">Glosario</option>`;
+  $('#fsTxt').textContent=CFG.fs+' px';$('#bkDays').value=CFG.bkDays;$('#bkNew').value=CFG.bkNew;
+  $('#bkInfo').textContent=META.lastBackup?`Última copia: ${fmtDate(META.lastBackup)} · cambios desde entonces: ${META.newSince||0}`:'Aún no has hecho ninguna copia.';
+  $('#about').textContent=`Crea tus apps con IA · v${VER}. Tu progreso, tus notas y tus ideas se guardan solo en este navegador (base «${DBN}»), sin tocar los datos de otras apps. Funciona sin conexión una vez abierta.`;}
+$('#fsM').onclick=()=>{CFG.fs=Math.max(13,CFG.fs-1);applyFs();save();renderMas();};
+$('#fsP').onclick=()=>{CFG.fs=Math.min(22,CFG.fs+1);applyFs();save();renderMas();};
+$('#bkDays').onchange=e=>{CFG.bkDays=Math.max(1,+e.target.value||30);save();};
+$('#bkNew').onchange=e=>{CFG.bkNew=Math.max(0,+e.target.value||0);save();};
+$('#btnIdeas').onclick=()=>go('ideas');
+$('#btnReset').onclick=async()=>{if(!confirm('¿Borrar las marcas de lecciones hechas? Tus notas e ideas se conservan.'))return;PROG={};await save();bump();toast('Progreso reiniciado');};
+
+/* ---------- ideas ---------- */
+async function renderIdeas(){const ideas=(await getAll('ideas')).sort((a,b)=>(a.done-b.done)||b.date-a.date);
+  $('#ideasList').innerHTML=ideas.length?ideas.map(i=>`<div class="idea ${i.done?'done':''}" data-id="${i.id}"><label class="chk" style="padding:0"><input type="checkbox" data-act="done" ${i.done?'checked':''}><span class="hint" style="margin:0">${i.done?'Implementada':'Pendiente'} · ${fmtDate(i.date)}</span></label><div class="txt">${esc(i.text)}</div><div class="row"><button class="btn" data-act="edit">✏️ Editar</button><button class="btn danger" data-act="del">🗑 Borrar</button></div></div>`).join(''):'<p class="hint">Aún no hay ideas.</p>';}
+$('#btnAddIdea').onclick=async()=>{const t=$('#ideaTxt').value.trim();if(!t)return;await putRec('ideas',{text:t,done:false,date:Date.now()});bump();$('#ideaTxt').value='';renderIdeas();};
+$('#ideasList').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const box=b.closest('.idea'),id=+box.dataset.id,idea=(await getAll('ideas')).find(x=>x.id===id);if(!idea)return;
+  if(b.dataset.act==='done'){idea.done=b.checked;await putRec('ideas',idea);bump();renderIdeas();}
+  else if(b.dataset.act==='del'){if(confirm('¿Borrar esta idea?')){await delRec('ideas',id);bump();renderIdeas();}}
+  else if(b.dataset.act==='edit'){box.querySelector('.txt').innerHTML=`<textarea rows="4">${esc(idea.text)}</textarea><button class="btn pri" data-act="save" style="margin-top:6px">Guardar</button>`;}
+  else if(b.dataset.act==='save'){const v=box.querySelector('textarea').value.trim();if(v){idea.text=v;await putRec('ideas',idea);bump();}renderIdeas();}});
+
+/* ---------- copia de seguridad ---------- */
+async function snapshot(){return{app:'creaapps',ver:VER,date:new Date().toISOString(),config:CFG,prog:PROG,notes:NOTES,ideas:await getAll('ideas')};}
+$('#btnExport').onclick=async()=>{const d=new Date(),n=`creaapps-copia-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await snapshot())],{type:'application/json'}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+  META={lastBackup:Date.now(),newSince:0};kvSet('meta',META);$('#bkBanner').classList.add('hidden');renderMas();toast('Copia descargada');};
+$('#btnImport').onclick=()=>$('#fileImport').click();
+$('#fileImport').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());}catch(x){alert('El archivo no es una copia válida. No se ha tocado nada.');return;}
+  if(!d||d.app!=='creaapps'||typeof d.prog!=='object'){alert('Ese archivo no es una copia de este curso. No se ha tocado nada.');return;}
+  if(!confirm(`Copia del ${fmtDate(d.date)}. Se sustituirán tu progreso, notas e ideas (antes se guarda una copia de rescate interna). ¿Continuar?`))return;
+  try{await kvSet('rescate',await snapshot());
+    await new Promise((res,rej)=>{const t=db.transaction(['kv','ideas'],'readwrite'),s=t.objectStore('ideas');s.clear();(d.ideas||[]).forEach(o=>s.put(o));const kv=t.objectStore('kv');kv.put(Object.assign({},CFG,d.config||{}),'config');kv.put(d.prog||{},'prog');kv.put(d.notes||{},'notes');kv.put({lastBackup:Date.now(),newSince:0},'meta');t.oncomplete=res;t.onerror=()=>rej(t.error);});
+    await load();applyFs();renderMas();toast('Copia restaurada ✓');}catch(x){alert('No se pudo restaurar: '+x.message);}};
+async function checkBackup(){const ideas=await getAll('ideas');const has=Object.keys(PROG).length||Object.keys(NOTES).length||ideas.length;if(!has)return;
+  const days=META.lastBackup?(Date.now()-META.lastBackup)/864e5:Infinity;
+  if(!((CFG.bkNew>0&&(META.newSince||0)>=CFG.bkNew)||days>=CFG.bkDays))return;
+  const b=$('#bkBanner');b.innerHTML=`💾 ${META.lastBackup?`Tu última copia es de hace ${Math.floor(days)} días`:'Aún no has hecho copia de tu progreso'}${META.newSince?` y hay ${META.newSince} cambios`:''}.<div class="row"><button class="btn pri" id="bkNow">Hacer copia ahora</button><button class="btn" id="bkLater">Más tarde</button></div>`;
+  b.classList.remove('hidden');$('#bkNow').onclick=()=>$('#btnExport').click();$('#bkLater').onclick=()=>b.classList.add('hidden');}
+
+/* ---------- arranque ---------- */
+async function load(){CFG=Object.assign(CFG,await kvGet('config')||{});PROG=await kvGet('prog')||{};NOTES=await kvGet('notes')||{};META=Object.assign({lastBackup:null,newSince:0},await kvGet('meta')||{});}
+(async()=>{$('#verTxt').textContent='v'+VER;
+  try{await openDB();await load();}catch(e){toast('No se pudo abrir la base de datos local');}
+  applyFs();history.replaceState({v:'ruta'},'');renderRuta();if(db)checkBackup().catch(()=>{});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});})();
+</script>
+</body>
+</html>
