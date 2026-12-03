@@ -182,7 +182,7 @@ nav.tabs button.on{color:var(--pri)}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-const VER='1.0.0';
+const VER='1.1.0';
 /* ================= CONTENIDOS DEL CURSO =================
    Marcas dentro del texto: **negrita**, `código`, {{término}} o {{texto|término}} enlaza al glosario.
    Bloques: {h}, {p}, {list}, {steps}, {tip}, {warn}, {prompt:{t,x}}, {code}.
@@ -442,10 +442,187 @@ const LEVELS=[
 ]},
 
 /* ---- Próximas fases (temario ya fijado) ---- */
-{n:4,t:'Apps en el móvil (PWA)',icon:'📱',d:'Instalar tus apps, el service worker y por qué a veces no ves la versión nueva.',soon:['Qué es una PWA y cómo se instala','manifest e iconos','El service worker y la caché','«No veo la versión nueva»: cómo se arregla','Permisos: micrófono, notificaciones, pantalla encendida']},
-{n:5,t:'El método de trabajo con la IA',icon:'🧭',d:'Fases, MD de contexto, revisiones, pruebas y cómo retomar un proyecto.',soon:['Opinión sincera, plan y fases','El MD de contexto: qué poner y cuándo actualizarlo','Retomar un proyecto en una conversación nueva','Proyectos y memoria de la IA','Revisiones profundas y pruebas','Pedir solo los archivos que cambian']},
-{n:6,t:'Seguridad básica',icon:'🔐',d:'Repositorios públicos, librerías locales, contraseñas, copias cifradas y CSP.',soon:['Lo público y lo privado','Librerías en local y por qué','Contraseña maestra, huella y bloqueo','Copias cifradas','Qué es la CSP','Revisión de seguridad con la IA']},
-{n:7,t:'Problemas frecuentes',icon:'🧰',d:'Soluciones a lo que más desespera cuando empiezas.',soon:['La app no se actualiza','He perdido los datos','No se instala en el móvil','El micrófono no funciona','La IA rompe algo que funcionaba']},
+{n:4,t:'Apps en el móvil (PWA)',icon:'📱',d:'Instalar tus apps, el service worker y por qué a veces no ves la versión nueva.',lessons:[
+ {id:'4-1',t:'Qué es una PWA y cómo se instala',min:8,goal:'Instalar tus apps en el móvil y el ordenador como si fueran de la tienda.',body:[
+  {h:'Qué es'},
+  {p:'Una {{PWA}} es una app web que se puede **instalar**: tiene su icono en la pantalla de inicio, se abre a pantalla completa (sin la barra del navegador) y funciona **sin conexión**. Por dentro sigue siendo tu `index.html`, más dos archivos: el {{manifest}} y el {{service worker}}.'},
+  {h:'Hazlo'},
+  {steps:[
+   '**Android (Chrome, Edge, Brave):** abre la app con su dirección `https://…` › menú **⋮** › **Instalar app** o **Añadir a pantalla de inicio**.',
+   '**iPhone y iPad (Safari):** abre la app › botón **Compartir** (cuadrado con flecha) › **Añadir a pantalla de inicio**.',
+   '**Ordenador (Chrome o Edge):** en la barra de direcciones aparece un icono de instalar (una pantalla con flecha) › **Instalar**.',
+   'Comprueba que se abre desde el icono y que funciona con el modo avión activado.'
+  ]},
+  {warn:'**En iPhone**, la app instalada en la pantalla de inicio puede guardar sus datos **aparte** de Safari. Si ya tenías datos usándola en Safari, expórtalos antes e impórtalos en la app instalada.'},
+  {tip:'Solo se puede instalar desde una dirección `https://` (publicada en GitHub Pages). Desde un archivo abierto con doble clic (`file://`) no.'}
+ ],check:['He instalado una app en el móvil','Se abre sin conexión']},
+
+ {id:'4-2',t:'El manifest y los iconos',min:5,goal:'Saber qué hace que una app sea instalable y cómo se ve su icono.',body:[
+  {p:'El {{manifest}} (`manifest.json` o `manifest.webmanifest`) es un archivo pequeño en {{JSON}} con el **nombre** de la app, el **nombre corto** que aparece bajo el icono, los **colores** y los **iconos** (normalmente `icon-192.png` e `icon-512.png`).'},
+  {code:'{\n  "name": "Tareas del hogar",\n  "short_name": "Tareas",\n  "start_url": "./",\n  "display": "standalone",\n  "theme_color": "#0f766e",\n  "icons": [ { "src": "icon-192.png", "sizes": "192x192" },\n             { "src": "icon-512.png", "sizes": "512x512" } ]\n}'},
+  {p:'No tienes que escribirlo: pídelo. Pero si quieres cambiar el nombre corto o el icono, ya sabes dónde está.'},
+  {tip:'Para un icono propio, describe a la IA lo que quieres («un pentagrama con una nota amarilla sobre fondo azul») y pídele los PNG de 192 y 512 píxeles.'}
+ ],check:['Sé qué contiene el manifest']},
+
+ {id:'4-3',t:'El service worker y la caché',min:8,goal:'Entender la pieza que hace que la app funcione sin conexión… y que a veces muestre la versión vieja.',body:[
+  {h:'Qué es'},
+  {p:'El {{service worker}} (`sw.js`) es un pequeño programa que se queda vigilando: guarda una copia de los archivos de la app en la {{caché}} y, cuando no hay conexión, los sirve desde ahí.'},
+  {h:'Las dos estrategias'},
+  {list:['**Primero la caché:** muy rápida y funciona sin conexión, pero puede seguir mostrando la **versión vieja** después de actualizar.','**Primero la red (para la página):** si hay internet trae siempre la versión nueva; sin internet, usa la guardada. Es la que recomendamos para el `index.html`.']},
+  {h:'Las reglas para pedirlo bien'},
+  {list:['Que la página (`index.html`) se pida **primero a la red**.','Que cada app use un **prefijo propio** en sus cachés (`tareas-`, `viajes-`…) y **solo borre las suyas**.','Que el número de versión de la caché suba con cada versión de la app.','Que no intercepte peticiones de otras apps ni de otras webs.']},
+  {prompt:{t:'Service worker bien hecho',x:'Revisa el sw.js de mi app: quiero que la página (index.html) se pida primero a la red para ver siempre la última versión y, sin conexión, use la guardada; que el resto de archivos usen la caché; que use un prefijo de caché propio de esta app, solo borre sus propias cachés y solo atienda archivos de su carpeta. Sube la versión de la caché.'}}
+ ],check:['Sé qué hace el service worker','Mis apps piden la página primero a la red']},
+
+ {id:'4-4',t:'«No veo la versión nueva»',min:6,goal:'Resolver en un minuto el problema más frecuente al actualizar.',body:[
+  {h:'Por orden, de menos a más'},
+  {steps:[
+   'Espera **2 minutos**: GitHub Pages tarda un poco en publicar.',
+   'Mira el **número de versión** en la app (Ajustes o Acerca de) para saber cuál estás viendo.',
+   '**Cierra la app del todo** (quítala de las apps recientes) y vuelve a abrirla. A veces hace falta hacerlo dos veces: la primera descarga la versión nueva y la segunda la muestra.',
+   'En el ordenador, **recarga forzada**: `Ctrl + Shift + R` (Windows) o `Cmd + Shift + R` (Mac).',
+   'Si sigue igual, pide a la IA que revise el service worker (lección anterior).'
+  ]},
+  {warn:'**Último recurso:** «Borrar datos del sitio» en los ajustes del navegador también **borra los datos de la app**. Haz antes una copia de seguridad.'}
+ ],check:['Sé qué hacer cuando no veo la versión nueva']},
+
+ {id:'4-5',t:'Permisos: micrófono, notificaciones, pantalla',min:6,goal:'Saber dar, quitar y revisar los permisos de tus apps.',body:[
+  {p:'Algunas funciones necesitan tu permiso: el **micrófono** (afinador, reconocer notas), las **notificaciones**, mantener la **pantalla encendida** o leer el **portapapeles**. El navegador te lo pregunta la primera vez.'},
+  {list:['Solo funcionan en `https://` (app publicada).','Si dijiste «No» por error: toca el **candado** junto a la dirección › Permisos, y cámbialo.','En la app instalada de Android: mantén pulsado el icono › Información de la app › Permisos.','Si el micrófono no responde, comprueba que no lo esté usando otra app (una llamada, una grabadora…).']},
+  {tip:'Pide a la IA que, si falta un permiso, la app lo explique con un mensaje claro en lugar de quedarse callada.'}
+ ],check:['Sé dónde se cambian los permisos de una app']}
+]},
+
+{n:5,t:'El método de trabajo con la IA',icon:'🧭',d:'Fases, MD de contexto, pruebas, revisiones y cómo retomar un proyecto.',lessons:[
+ {id:'5-1',t:'Opinión sincera, plan y fases',min:7,goal:'Trabajar con la IA como con un buen profesional: primero pensar, luego hacer.',body:[
+  {h:'El ciclo'},
+  {steps:['**Idea:** cuentas el problema (lección 1-2).','**Opinión sincera:** la IA dice qué ve bien, qué quitaría y qué añadiría. Tú decides.','**Plan en pocas fases** (2–4): cada fase debe dejar la app **usable**.','**OK a la fase 1** → la IA programa, revisa y entrega.','**Pruebas con calma** (días si hace falta) y apuntas ideas en la app.','**Siguiente fase** con lo aprendido.']},
+  {h:'Por qué funciona'},
+  {list:['Evitas que la IA construya algo enorme sobre una idea mal entendida.','Cada fase se prueba y, si algo falla, se sabe dónde.','Las apps crecen como tú las usas, no como te las imaginaste el primer día.']},
+  {tip:'Una frase que ayuda mucho: «Quiero versiones que me permitan evolucionar: que no se queden cortas, pero que sean intuitivas y fáciles de usar».'}
+ ],check:['Pido opinión y plan antes de programar','Pruebo cada fase antes de pedir la siguiente']},
+
+ {id:'5-2',t:'El MD de contexto',min:8,goal:'Tener la «memoria» de cada proyecto en un archivo que cualquier IA entienda.',body:[
+  {h:'Qué es'},
+  {p:'Un archivo {{Markdown}} (`.md`) con todo lo que hay que saber de una app: qué hace, para quién, qué decisiones se tomaron, qué reglas sigue, cómo se llaman sus datos, la versión actual, qué fases están hechas y cuáles faltan.'},
+  {h:'Por qué importa'},
+  {list:['Las conversaciones se acaban, se alargan demasiado o cambias de IA: el MD lo resume todo.','Evita repetir explicaciones y que la IA rompa decisiones ya tomadas.','Sirve para reutilizar soluciones en otras apps (por ejemplo, un MD de seguridad común para todas).']},
+  {h:'Hazlo'},
+  {steps:['Al terminar cada fase, pide a la IA que **cree o actualice** el MD.','Guárdalo en la carpeta de la app, junto al `index.html`.','Cuando retomes el proyecto, adjúntalo (lección siguiente).']},
+  {prompt:{t:'Crear o actualizar el MD de contexto',x:'Crea (o actualiza, si te lo adjunto) el MD de contexto de esta app: qué hace y para quién, decisiones tomadas y por qué, reglas que sigue, estructura de datos y nombres usados (base de datos, prefijos, carpeta, caché), versión actual, fases hechas y pendientes, problemas conocidos e ideas de mejora. Que se entienda sin haber leído esta conversación.'}},
+  {warn:'Si subes el MD a un repositorio público, también será público. No pongas en él contraseñas, claves ni datos personales.'}
+ ],check:['Tengo el MD de contexto de mi app','Lo actualizo al terminar cada fase']},
+
+ {id:'5-3',t:'Retomar un proyecto en otra conversación',min:6,goal:'Volver a una app días o meses después sin perder el hilo.',body:[
+  {p:'Las conversaciones muy largas pierden calidad: la IA empieza a olvidar detalles del principio. Cuando un proyecto avanza mucho, es mejor **empezar una conversación nueva** con buen contexto.'},
+  {steps:['Abre una conversación nueva.','Adjunta el **MD de contexto** y la **última versión** de la app (`index.html` y, si los hay, los demás archivos).','Pide que lo lea todo antes de nada y que te resuma en qué punto estáis.','Sigue con lo que quieras hacer.']},
+  {prompt:{t:'Retomar un proyecto',x:'Retomamos mi app [nombre]. Te adjunto el MD de contexto y la última versión (index.html). Léelos enteros antes de nada y dime en dos líneas en qué punto estamos. Luego seguimos con: [lo que quieres].'}}
+ ],check:['Sé retomar un proyecto en una conversación nueva']},
+
+ {id:'5-4',t:'Memoria y proyectos de la IA',min:6,goal:'Aprovechar las herramientas de la IA para no repetir tus preferencias.',body:[
+  {list:['**Memoria:** muchas IAs (Claude, ChatGPT…) pueden recordar tus preferencias entre conversaciones. Dile «recuerda que en mis apps quiero siempre…» y lo tendrá en cuenta.','**Proyectos:** agrupan conversaciones y archivos de un mismo tema. Puedes crear un proyecto por app (o uno para todas) con sus **instrucciones**: pega ahí tus «reglas de la casa» y el MD de contexto.','Revisa de vez en cuando qué recuerda: puedes pedirle «¿qué recuerdas de mis preferencias para las apps?» y corregirlo.']},
+  {tip:'Aunque la IA tenga memoria, el MD sigue siendo tu seguro: es tuyo, lo puedes leer y sirve con cualquier IA.'}
+ ],check:['He guardado mis preferencias en la memoria o en un proyecto']},
+
+ {id:'5-5',t:'Probar bien y pedir revisiones',min:8,goal:'Encontrar los fallos antes de que te hagan perder datos.',body:[
+  {h:'Lista de pruebas de cada versión'},
+  {list:['Lo que más usas, tal como lo usas a diario.','En el **móvil** y en el **ordenador** si usas los dos.','**Sin conexión** (modo avión), si es una PWA.','**Copia y restauración:** exporta, restaura y comprueba que todo está.','**Actualizar** de la versión anterior a la nueva **sin perder datos**.','Casos raros: campos vacíos, textos muy largos, fechas a fin de mes, muchos datos.']},
+  {h:'Pide que la IA también pruebe'},
+  {p:'Algunas IAs pueden abrir la app en un navegador de pruebas antes de entregarla. Pídelo expresamente: «Pruébala en móvil y ordenador antes de dármela».'},
+  {prompt:{t:'Revisión profunda',x:'Haz una revisión profunda de toda la app: errores, casos raros, cosas que no funcionan en el móvil, riesgos de perder datos y de seguridad. Primero dime qué has encontrado, ordenado por importancia, y luego corrígelo. Pruébala antes de entregármela.'}}
+ ],check:['Pruebo copia y restauración en cada versión','Pido revisiones profundas de vez en cuando']},
+
+ {id:'5-6',t:'Varios archivos sin liarse',min:5,goal:'Saber qué subir y dónde cuando una app tiene varios archivos.',body:[
+  {list:['Pide que la IA te diga **qué archivos han cambiado** y **en qué carpeta** va cada uno.','Si son varios, que te los dé en un **zip** con la estructura de carpetas ya hecha.','Al subir a GitHub, respeta las carpetas (por ejemplo `sonidos/nylon.wav`).','Si varias apps comparten algo (un portal, un MD de seguridad, el mismo sistema de copias), guarda ese MD común aparte y úsalo en todas.']},
+  {prompt:{t:'Solo los archivos que cambian',x:'Entrégame solo los archivos que han cambiado (en un zip si son varios, con sus carpetas) y dime en qué carpeta va cada uno.'}}
+ ],check:['Sé qué archivos subir en cada versión']},
+
+ {id:'5-7',t:'Cuando la IA se equivoca o se atasca',min:7,goal:'Salir del bucle de «ahora funciona… ahora no».',body:[
+  {list:[
+   '**Describe lo que ves, no lo que crees que pasa**, con pasos y capturas.',
+   'Si la IA dice «debería funcionar», contesta con la prueba de que no: captura, versión y aparato.',
+   'Pide la **causa de fondo**: «No quiero un parche: busca por qué pasa».',
+   'Si un cambio ha estropeado algo, **vuelve a la versión anterior** (en tu carpeta `anteriores` o en el historial de GitHub) y pide el cambio de otra forma, más pequeño.',
+   'Si la conversación es muy larga y la IA se lía, **empieza una nueva** con el MD y la última versión buena.',
+   'A veces el fallo no está en la app: caché vieja, permiso denegado, otro navegador. Revisa el nivel 7.'
+  ]},
+  {tip:'Ser concreto y firme no es ser borde: la IA trabaja mejor con información precisa.'}
+ ],check:['Sé qué hacer cuando un cambio rompe algo']}
+]},
+
+{n:6,t:'Seguridad básica',icon:'🔐',d:'Lo público y lo privado, librerías locales, CSP, contraseñas y copias cifradas.',lessons:[
+ {id:'6-1',t:'Lo público y lo privado',min:6,goal:'Saber exactamente quién puede ver qué.',body:[
+  {list:['**El código** de una app en un repositorio público de GitHub: lo puede ver **cualquiera**.','**Tus datos**: se quedan en tu aparato, en tu navegador. No están en GitHub.','**Tus copias de seguridad**: las ve quien tenga el archivo. Si no van cifradas, se leen como texto.','**Alguien con tu móvil desbloqueado** podría abrir tus apps y ver los datos, salvo que tengan bloqueo.']},
+  {h:'Reglas de oro'},
+  {steps:['Nunca contraseñas, claves de API ni datos personales **dentro del código**.','Las apps con datos delicados (salud, dinero) necesitan **bloqueo** y **copias cifradas**.','Las copias sin cifrar, guárdalas en sitios que solo controles tú.']}
+ ],check:['Sé qué es público y qué no en mis apps']},
+
+ {id:'6-2',t:'Librerías en local y la CSP',min:7,goal:'Cerrar la puerta a código ajeno dentro de tus apps.',body:[
+  {h:'Librerías en local'},
+  {p:'Una {{librería}} es código hecho por otros (por ejemplo, para leer PDF o hacer gráficos). Muchas apps la cargan desde otra web. El riesgo: si esa web se cae o la modifican, tu app deja de funcionar o ejecuta algo que no querías. Por eso pedimos **copiar la librería dentro de la carpeta de la app**.'},
+  {h:'La CSP'},
+  {p:'La {{CSP}} es una línea dentro del `index.html` que le dice al navegador: «esta app solo puede cargar cosas de su propia carpeta (y de estos sitios concretos)». Si algo intenta cargar código de otro sitio, el navegador lo bloquea.'},
+  {prompt:{t:'Librerías locales y CSP',x:'Revisa mi app: si carga algo de otras webs (librerías, fuentes, iconos), pásalo a archivos locales dentro de su carpeta. Añade una Content-Security-Policy lo más estricta posible que permita solo lo que la app necesita, y dime qué sitios externos quedan permitidos y por qué.'}},
+  {tip:'Si tras añadir la CSP algo deja de funcionar, la IA lo verá en la consola del navegador («Content Security Policy»). Díselo.'}
+ ],check:['Mis apps no cargan librerías de otras webs','Mis apps tienen CSP']},
+
+ {id:'6-3',t:'Contraseña maestra, huella y bloqueo',min:8,goal:'Saber cuándo proteger una app y cómo funciona la protección.',body:[
+  {h:'Cuándo merece la pena'},
+  {p:'En apps con datos sensibles: salud, dinero, documentos, contraseñas. Para una lista de la compra no hace falta.'},
+  {h:'Las piezas'},
+  {list:['**Contraseña maestra:** la eliges tú (larga, mínimo 8 caracteres; mejor una frase). Sirve para entrar y para cifrar las copias. **No se guarda en ningún sitio**: si la olvidas, no se puede recuperar.','**Huella o cara:** gracias a {{WebAuthn}}, el móvil puede desbloquear la app con la huella sin que la app vea tu huella. Si falla, siempre queda la contraseña.','**Bloqueo por inactividad:** tras unos minutos sin usarla, la app se bloquea.']},
+  {warn:'Apunta la contraseña maestra en un gestor de contraseñas o en papel en un lugar seguro. Sin ella, tus copias cifradas no se abren.'}
+ ],check:['Sé qué apps mías necesitan contraseña','Tengo apuntada mi contraseña maestra en lugar seguro']},
+
+ {id:'6-4',t:'Copias cifradas',min:6,goal:'Guardar copias que nadie más pueda leer.',body:[
+  {p:'Una copia **cifrada** es como la copia JSON normal, pero convertida en datos ilegibles con tu contraseña (cifrado AES, el mismo tipo que usan los bancos). Solo se abre con la contraseña correcta, en cualquier navegador.'},
+  {list:['Úsala para todo lo que guardes en la nube (Drive, correo…).','Si quieres un salvavidas por si olvidas la contraseña, haz de vez en cuando una copia **en abierto** y guárdala **fuera de la nube** (por ejemplo, en un USB en casa).','Las copias cifradas de todas tus apps pueden seguir el mismo formato si usas un MD de seguridad común.']},
+  {tip:'En el nivel avanzado verás cómo subir estas copias cifradas a tu Google Drive con un «puente».'}
+ ],check:['Sé la diferencia entre copia cifrada y en abierto']},
+
+ {id:'6-5',t:'Revisión de seguridad antes de publicar',min:6,goal:'Tener una lista de comprobación para cada app.',body:[
+  {h:'Lista'},
+  {list:['No hay contraseñas, claves ni datos personales en el código ni en el MD público.','Librerías en local y CSP puesta.','La base de datos y las cachés tienen **nombres propios**.','La app **nunca borra** datos ni cachés de otras apps.','Restaurar una copia hace antes una **copia previa**.','Si guarda datos sensibles: bloqueo y copias cifradas.']},
+  {prompt:{t:'Revisión de seguridad',x:'Haz una revisión de seguridad de mi app antes de publicarla: secretos en el código, carga de recursos externos, CSP, nombres únicos de base de datos y cachés, que nunca borre datos de otras apps del mismo dominio, copia previa antes de restaurar y protección de datos sensibles. Dame la lista de problemas por importancia y corrígelos.'}}
+ ],check:['He pasado la revisión de seguridad a mis apps']}
+]},
+
+{n:7,t:'Problemas frecuentes',icon:'🧰',d:'Soluciones rápidas a lo que más desespera cuando empiezas.',lessons:[
+ {id:'7-1',t:'La app no se actualiza',min:3,goal:'Ver la versión nueva sin perder datos.',body:[
+  {p:'**Síntoma:** has subido la versión nueva a GitHub y sigues viendo la vieja.'},
+  {steps:['Espera 2 minutos.','Cierra la app del todo y ábrela; repite una vez más.','En el ordenador: `Ctrl + Shift + R`.','Comprueba en GitHub que el archivo subido es el nuevo (mira la fecha y el mensaje del commit) y que está en la **carpeta correcta**.','Si sigue igual: pide revisar el service worker (lección 4-3).']}
+ ],check:['Sé resolver una app que no se actualiza']},
+
+ {id:'7-2',t:'«He perdido los datos»',min:5,goal:'Recuperarlos si se puede y que no vuelva a pasar.',body:[
+  {p:'**Antes de nada, calma:** muchas veces los datos no se han perdido, solo estás mirando en otro sitio.'},
+  {list:['¿Es el **mismo navegador** y el **mismo aparato**?','¿Es la **misma dirección**? (`file://` frente a `https://`, o la app movida a otra carpeta u otra cuenta de GitHub).','En iPhone, ¿la usabas en Safari y ahora en la app instalada (o al revés)?','¿Has borrado datos de navegación o usado un limpiador?']},
+  {steps:['Busca tu última copia de seguridad (Descargas, nube, USB) y restáurala.','Si no tienes copia y los datos estaban en otro navegador o dirección, ábrela allí y exporta.','A partir de ahora: aviso de copia activado y copia antes de cualquier cambio grande.']}
+ ],check:['Sé dónde buscar antes de dar los datos por perdidos']},
+
+ {id:'7-3',t:'No se instala en el móvil',min:3,goal:'Conseguir el icono en la pantalla de inicio.',body:[
+  {list:['¿Estás en `https://`? Desde un archivo no se puede instalar.','En iPhone solo desde **Safari** (Compartir › Añadir a pantalla de inicio).','Algunos navegadores esconden la opción en el menú ⋮.','Si nunca aparece la opción, pide a la IA que revise el manifest, los iconos y el service worker.']}
+ ],check:['Sé por qué una app puede no instalarse']},
+
+ {id:'7-4',t:'El micrófono o el sonido no funcionan',min:3,goal:'Descartar lo típico antes de culpar a la app.',body:[
+  {list:['**Sonido:** el móvil en silencio, el volumen de multimedia a cero o los auriculares Bluetooth conectados a otro aparato.','La primera vez, el sonido solo arranca tras **tocar** algo en la pantalla (lo exige el navegador).','**Micrófono:** permiso denegado (candado › Permisos), otra app usándolo, o la app abierta desde `file://`.','Ruido de fondo: acércate al móvil y toca nota a nota.']}
+ ],check:['Sé revisar sonido y micrófono']},
+
+ {id:'7-5',t:'GitHub: la dirección da error 404',min:4,goal:'Encontrar por qué la página «no existe».',body:[
+  {p:'Un error {{404}} significa «no encuentro ese archivo».'},
+  {list:['Acabas de subirlo: espera 2 minutos.','El nombre de la carpeta en la dirección no coincide **exactamente** (mayúsculas, tildes, guiones).','El archivo no se llama `index.html` (ojo con `Index.html` o `index.html.txt`).','GitHub Pages no está activado o no apunta a la rama `main` (lección 3-3).','La app está en otro repositorio u organización de lo que crees.']}
+ ],check:['Sé revisar un error 404']},
+
+ {id:'7-6',t:'La IA rompe lo que funcionaba',min:4,goal:'Volver a terreno firme.',body:[
+  {steps:['Recupera la última versión buena (carpeta `anteriores` o historial de GitHub).','En la conversación (o en una nueva), adjunta esa versión y explica qué se rompió.','Pide el cambio **más pequeño posible** y que no toque nada más.','Pide que te diga exactamente qué líneas o partes ha cambiado.']},
+  {tip:'Por eso es tan útil la lista de pruebas de la lección 5-5: detecta pronto qué se rompió.'}
+ ],check:['Sé volver a una versión buena']},
+
+ {id:'7-7',t:'Archivos en el móvil',min:4,goal:'Manejar descargas y zips cuando no tienes el ordenador.',body:[
+  {list:['Las descargas del móvil van a la app **Archivos** (o **Mis archivos**), carpeta Descargas.','Un **zip** se abre tocándolo en esa app (Extraer).','Subir carpetas a GitHub desde el móvil es incómodo: mejor hazlo desde el ordenador.','Para pasar una copia JSON del móvil al ordenador: compártela por correo, por tu nube o con un cable.']},
+  {tip:'Regla práctica: el móvil para **usar y probar**; el ordenador para **subir y organizar**.'}
+ ],check:['Sé encontrar las descargas en mi móvil']}
+]},
+
 {n:8,t:'Proyecto final',icon:'🏁',d:'Una app tuya de principio a fin con lista de comprobación.',soon:['Idea y petición','Fases y pruebas','Publicar e instalar','Copias y mantenimiento']},
 {n:9,t:'Avanzado (opcional)',icon:'🚀',d:'Para cuando quieras ir más allá.',soon:['Copias a Google Drive con un puente de Apps Script','Cloudflare Workers: un intermediario propio (el caso del lector RSS)','APIs y claves de API: cómo usarlas sin exponerlas','Apps nativas: cuándo merecen la pena y cómo se hacen','Dominio propio para tus apps','Sonido, micrófono y otros sensores']}
 ];
@@ -464,7 +641,14 @@ const PROMPTS=[
  {c:'Publicar',t:'Convertir en app instalable (PWA)',x:'Convierte mi app en PWA para GitHub Pages (carpeta /[nombre]/): manifest con iconos, sw.js que funcione sin conexión, que la página se pida primero a la red para ver siempre la última versión, y que solo toque sus propias cachés (prefijo propio). Sube la versión.'},
  {c:'Contexto',t:'Crear el MD de contexto',x:'Hazme un archivo MD con todo el contexto de esta app para retomarla en otra conversación: qué hace, a quién va dirigida, decisiones tomadas, reglas que sigue, estructura de datos, nombres usados (base de datos, prefijos, carpeta), versión actual, fases hechas y pendientes, e ideas de mejora.'},
  {c:'Contexto',t:'Retomar un proyecto',x:'Retomamos mi app [nombre]. Te adjunto el MD de contexto y la última versión (index.html). Léelos enteros antes de nada y dime en dos líneas en qué punto estamos. Luego seguimos con: [lo que quieres].'},
- {c:'Aprender',t:'Explícamelo como a un principiante',x:'Explícame [tema] como a alguien que no sabe programar: qué es, para qué sirve en mis apps y qué tengo que hacer yo, paso a paso. Sin jerga, y si usas una palabra técnica, explícala.'}
+ {c:'Aprender',t:'Explícamelo como a un principiante',x:'Explícame [tema] como a alguien que no sabe programar: qué es, para qué sirve en mis apps y qué tengo que hacer yo, paso a paso. Sin jerga, y si usas una palabra técnica, explícala.'},
+ {c:'Publicar',t:'Service worker bien hecho',x:'Revisa el sw.js de mi app: quiero que la página (index.html) se pida primero a la red para ver siempre la última versión y, sin conexión, use la guardada; que el resto de archivos usen la caché; que use un prefijo de caché propio de esta app, solo borre sus propias cachés y solo atienda archivos de su carpeta. Sube la versión de la caché.'},
+ {c:'Seguridad',t:'Librerías locales y CSP',x:'Revisa mi app: si carga algo de otras webs (librerías, fuentes, iconos), pásalo a archivos locales dentro de su carpeta. Añade una Content-Security-Policy lo más estricta posible que permita solo lo que la app necesita, y dime qué sitios externos quedan permitidos y por qué.'},
+ {c:'Seguridad',t:'Revisión de seguridad',x:'Haz una revisión de seguridad de mi app antes de publicarla: secretos en el código, carga de recursos externos, CSP, nombres únicos de base de datos y cachés, que nunca borre datos de otras apps del mismo dominio, copia previa antes de restaurar y protección de datos sensibles. Dame la lista de problemas por importancia y corrígelos.'},
+ {c:'Seguridad',t:'Proteger una app con datos sensibles',x:'Esta app guarda datos sensibles. Añade contraseña maestra (mínimo 8 caracteres, que nunca se guarde en claro), desbloqueo opcional con huella (WebAuthn) con la contraseña como respaldo, bloqueo tras X minutos sin uso (configurable) y copias de seguridad cifradas con la contraseña. Ofrece además una copia en abierto solo si yo la pido, con aviso. Explícame los riesgos si pierdo la contraseña.'},
+ {c:'Arreglar',t:'Volver a una versión buena',x:'La versión [vX] rompió [qué]. Te adjunto la última versión que funcionaba ([vY]). Partiendo de ella, haz solo este cambio: [cambio], de la forma más pequeña posible, sin tocar nada más, y dime exactamente qué partes has cambiado.'},
+ {c:'Avanzar',t:'Permisos con mensajes claros',x:'Si la app necesita un permiso (micrófono, notificaciones…) y no lo tiene o el usuario lo deniega, que muestre un mensaje claro explicando qué pasa y cómo activarlo, en lugar de no hacer nada.'},
+ {c:'Contexto',t:'Actualizar el MD al terminar una fase',x:'Hemos terminado esta fase. Actualiza el MD de contexto con lo hecho, las decisiones nuevas, los nombres usados, la versión actual y lo que queda pendiente. Entrégamelo completo.'}
 ];
 
 const GLOSS={
@@ -507,6 +691,11 @@ const GLOSS={
  'Cloudflare Worker':'Pequeño programa en los servidores de Cloudflare que hace de intermediario; por ejemplo, para que un lector RSS pueda leer webs que no se dejan leer directamente.',
  'CORS':'Norma de los navegadores que impide que una web lea datos de otra web sin permiso. Por eso a veces hace falta un intermediario.',
  'app nativa':'App hecha específicamente para Android o iPhone y que se instala desde la tienda. Más compleja de crear que una app web.',
+ 'WebAuthn':'Sistema del navegador que permite identificarte con la huella, la cara o el PIN del aparato sin que la app vea tu huella.',
+ 'contraseña maestra':'Contraseña principal de una app protegida: sirve para entrar y para cifrar las copias. Si se pierde, no se puede recuperar.',
+ '404':'Error que da una web cuando no encuentra la página o el archivo pedido.',
+ 'recarga forzada':'Recargar la página ignorando la caché: Ctrl+Shift+R (Windows) o Cmd+Shift+R (Mac).',
+ 'consola':'Panel oculto del navegador (F12) donde aparecen los errores de una página. La IA puede pedirte que mires ahí.',
  'UTF-8':'Forma de guardar texto que admite tildes, eñes y emojis. Tus archivos deben estar en UTF-8.'
 };
 

@@ -1,6 +1,6 @@
 # Crea tus apps con IA — contexto del proyecto
 
-**Versión:** 1.0.0 (fase 1 de 3) · **Carpeta prevista:** `herramientasapp.github.io/creaapps/` (provisional)
+**Versión:** 1.1.0 (fases 1 y 2 de 3) · **Carpeta prevista:** `herramientasapp.github.io/creaapps/` (provisional)
 
 ## Qué es
 Una app-curso, autosuficiente y desde cero, para que personas sin conocimientos técnicos (un amigo y las hijas del autor) aprendan a crear sus propias apps con ayuda de la IA, siguiendo el método del autor. No enseña a programar: enseña lo necesario para pedir, probar, publicar y mantener apps.
@@ -16,17 +16,13 @@ Una app-curso, autosuficiente y desde cero, para que personas sin conocimientos 
 Un solo `index.html` + `sw.js` + `manifest.json` + iconos. Datos solo en la IndexedDB propia `creaappsDB` (progreso, notas, ajustes e ideas). Caché del service worker con prefijo `creaapps-`; la página se pide primero a la red. Sin librerías externas. Página de ideas de mejora en Más. Aviso de copia al entrar (días y número de cambios, ambos configurables). Exportar e importar en JSON, con copia de rescate interna antes de restaurar. Tamaño de letra ajustable.
 
 ## Contenido
+- **Hecho (fase 2):** Nivel 4 · PWA (5 lecciones), Nivel 5 · El método (7), Nivel 6 · Seguridad básica (5) y Nivel 7 · Problemas frecuentes (7). Peticiones: 21. Glosario: unos 45 términos.
 - **Hecho (fase 1):**
   - Nivel 0 · Las bases (6 lecciones, incluye JSON y MD).
   - Nivel 1 · Tu primera app con IA (6).
   - Nivel 2 · Tus datos (5).
   - Nivel 3 · Publicar con GitHub (6).
   - 14 peticiones para copiar y un glosario de unos 40 términos.
-- **Fase 2:**
-  - Nivel 4 · PWA.
-  - Nivel 5 · El método (MD de contexto, fases, retomar proyectos, memoria y proyectos de la IA).
-  - Nivel 6 · Seguridad básica.
-  - Nivel 7 · Problemas frecuentes.
 - **Fase 3:** Nivel 8 · Proyecto final y Nivel 9 · Avanzado (opcional).
 
 Los contenidos están en `index.html`, en las constantes `LEVELS`, `PROMPTS` y `GLOSS`. Los niveles pendientes ya tienen el temario en el campo `soon`.
