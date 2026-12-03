@@ -1,7 +1,7 @@
-// Crea tus apps con IA — service worker v1.1.0
+// Crea tus apps con IA — service worker v1.2.0
 // La página se pide primero a la red (siempre la última versión); sin conexión, la guardada.
 // Solo atiende su carpeta y solo borra sus cachés (prefijo "creaapps-").
-const CACHE='creaapps-1.1.0';
+const CACHE='creaapps-1.2.0';
 const FILES=['./','./index.html','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(FILES.map(u=>c.add(new Request(u,{cache:'reload'}))))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('creaapps-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

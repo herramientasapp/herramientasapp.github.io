@@ -182,7 +182,7 @@ nav.tabs button.on{color:var(--pri)}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-const VER='1.1.0';
+const VER='1.2.0';
 /* ================= CONTENIDOS DEL CURSO =================
    Marcas dentro del texto: **negrita**, `código`, {{término}} o {{texto|término}} enlaza al glosario.
    Bloques: {h}, {p}, {list}, {steps}, {tip}, {warn}, {prompt:{t,x}}, {code}.
@@ -623,8 +623,116 @@ const LEVELS=[
  ],check:['Sé encontrar las descargas en mi móvil']}
 ]},
 
-{n:8,t:'Proyecto final',icon:'🏁',d:'Una app tuya de principio a fin con lista de comprobación.',soon:['Idea y petición','Fases y pruebas','Publicar e instalar','Copias y mantenimiento']},
-{n:9,t:'Avanzado (opcional)',icon:'🚀',d:'Para cuando quieras ir más allá.',soon:['Copias a Google Drive con un puente de Apps Script','Cloudflare Workers: un intermediario propio (el caso del lector RSS)','APIs y claves de API: cómo usarlas sin exponerlas','Apps nativas: cuándo merecen la pena y cómo se hacen','Dominio propio para tus apps','Sonido, micrófono y otros sensores']}
+{n:8,t:'Proyecto final',icon:'🏁',d:'Tu propia app de principio a fin, paso a paso, con todo lo aprendido.',lessons:[
+ {id:'8-1',t:'Elige tu proyecto',min:6,goal:'Escoger una primera app útil y a tu alcance.',body:[
+  {h:'Buenas primeras apps'},
+  {list:['Resuelven un **problema tuyo real** (si no la vas a usar, la abandonarás).','Son **pequeñas**: una o dos pantallas al principio.','Guardan datos **sencillos**: listas, fechas, cantidades, notas.']},
+  {h:'Ideas'},
+  {list:['Lista de la compra con lo que sueles comprar.','Control de gastos del mes o de salidas con amigos.','Tareas del hogar: cada cuánto y quién lo hizo.','Diario de ejercicio, de lecturas o de plantas que riegas.','Registro de medicación o citas (con cuidado: datos sensibles, nivel 6).']},
+  {h:'Hazlo'},
+  {steps:['Escribe en una nota: el problema, quién la usará, en qué aparatos y qué datos guardará.','Escribe también qué **no** quieres (registro, nube, anuncios…).','Si conoces una app o web parecida, haz una captura.']}
+ ],check:['He elegido mi proyecto','Tengo escrito el problema, los aparatos y los datos']},
+
+ {id:'8-2',t:'La petición y el plan',min:7,goal:'Arrancar con buen pie: opinión, plan y reglas.',body:[
+  {steps:['Abre una conversación nueva en tu IA (o un proyecto nuevo, lección 5-4).','Pega tus **requisitos de siempre** (lección 1-6).','Pega la **primera petición** (lección 1-2) con lo que escribiste en la lección anterior y adjunta capturas.','Lee la opinión con calma. Pregunta lo que no entiendas («explícamelo como a un principiante»).','Acordad un **plan en 2–3 fases**. Pide que te pregunte el nombre de la app, de su carpeta y de su base de datos.']},
+  {tip:'No tengas prisa en esta lección: un buen plan ahorra muchas idas y venidas.'}
+ ],check:['Tengo la opinión de la IA','Tenemos un plan por fases acordado']},
+
+ {id:'8-3',t:'Primera versión y pruebas en el ordenador',min:8,goal:'Tener la fase 1 funcionando en tu ordenador.',body:[
+  {steps:['Da el OK a la fase 1 (petición «Dar el OK a una fase»).','Descarga lo que te entregue en `MisApps/tu-app/` (`index.html` y, si los hay, los demás archivos).','Ábrela con doble clic y prueba lo básico.','Apunta los fallos con pasos y capturas, y pídelos todos juntos (lección 1-4).','Repite hasta que la fase 1 esté bien. Guarda cada versión anterior en `anteriores/`.']},
+  {warn:'Los datos de prueba que metas ahora (en `file://`) no pasarán solos a la versión publicada. No metas todavía datos importantes.'}
+ ],check:['La fase 1 funciona en mi ordenador','He guardado las versiones anteriores']},
+
+ {id:'8-4',t:'Publicar, instalar y probar en el móvil',min:8,goal:'Tener tu app en internet y en la pantalla del móvil.',body:[
+  {steps:['Si aún no es PWA, pide que lo sea (petición «Convertir en app instalable»).','Súbela a su carpeta en GitHub (lección 3-4).','Ábrela en el móvil con su dirección `https://` e **instálala** (lección 4-1).','Pruébala con la lista de la lección 5-5: modo avión, copia y restauración incluidos.','Ahora sí: empieza a meter tus datos reales.']}
+ ],check:['Mi app está publicada','Está instalada en mi móvil','He probado la copia y la restauración']},
+
+ {id:'8-5',t:'Copias, MD y siguientes fases',min:6,goal:'Dejar el proyecto preparado para crecer.',body:[
+  {steps:['Haz tu primera **copia de seguridad** real y guárdala fuera del móvil.','Pide el **MD de contexto** y guárdalo junto a la app.','Usa la app unos días. Apunta en su página de **ideas de mejora** todo lo que se te ocurra.','Con las ideas y el MD, pide la **fase 2** (en la misma conversación o en una nueva, lección 5-3).']}
+ ],check:['Tengo copia, MD e ideas apuntadas','He pedido (o planificado) la fase 2']},
+
+ {id:'8-6',t:'Mantenimiento y compartir',min:6,goal:'Cuidar tus apps a largo plazo y compartirlas bien.',body:[
+  {h:'Mantenimiento'},
+  {list:['Mantén el aviso de copia activado y hazle caso.','Cada cierto tiempo, pide una **revisión profunda** y una **de seguridad** (lecciones 5-5 y 6-5).','Actualiza el MD cuando cambie algo importante.','Si una app crece mucho, divide el trabajo en fases y conversaciones nuevas.']},
+  {h:'Compartir con familia o amigos'},
+  {list:['Basta con darles la dirección `https://…`: cada persona tendrá **sus propios datos** en su aparato.','Nunca compartas **tus** copias de seguridad si tienen datos personales.','Si alguien necesita cambios para él, que haga su propia copia de la app y su propio proyecto.']},
+  {tip:'🎉 Si has llegado hasta aquí, ya sabes crear, publicar, instalar y mantener tus propias apps. El nivel 9 es opcional, para cuando quieras ir más allá.'}
+ ],check:['Tengo un hábito de copias y revisiones','Sé compartir una app sin compartir mis datos']}
+]},
+
+{n:9,t:'Avanzado (opcional)',icon:'🚀',d:'Copias en Drive, intermediarios propios, claves de API, herramientas para ir más rápido, apps nativas y más.',lessons:[
+ {id:'9-1',t:'Copias en Google Drive con un puente de Apps Script',min:12,goal:'Entender cómo subir copias cifradas a tu Drive sin dar tu contraseña a nadie.',body:[
+  {h:'La idea'},
+  {p:'Una app web no puede escribir en tu Drive por sí sola sin un proceso de permisos de Google complicado. La solución que usamos es un pequeño programa propio en **{{Apps Script}}** (gratis, de Google) que hace de **puente**: la app le envía la copia y él la guarda en una carpeta de tu Drive.'},
+  {h:'Cómo se hace seguro'},
+  {list:['La copia sale del móvil **ya cifrada** con tu contraseña: ni el puente ni Google pueden leerla.','El puente tiene una **clave secreta** que nunca viaja: cada envío va «firmado» con ella, y el puente rechaza lo que no lleva la firma correcta.','Se recomienda una **cuenta de Google aparte**, solo para copias.','Un mismo puente sirve para **todas** tus apps: cada una usa su propia carpeta (`Apps/Backups/nombre-app`).','La copia es **manual** (tú decides cuándo subir y cuándo traer), y la app avisa si en Drive hay una copia más reciente hecha desde otro aparato.']},
+  {h:'Pasos (una sola vez)'},
+  {steps:['Con la cuenta de copias, entra en **script.google.com** › **Nuevo proyecto**.','Pega el código del puente (te lo da la app o la IA) y guarda.','**Configuración del proyecto** (engranaje) › **Propiedades de la secuencia de comandos** › añade `SECRET` con una clave larga (la app puede generarla).','**Implementar › Nueva implementación › Aplicación web**: ejecutar como **Yo**, acceso **Cualquier usuario**. Autoriza los permisos (el aviso de «app no verificada» es normal: es tu propio script).','Copia la dirección que termina en `/exec` y pégala en la app junto con la clave.']},
+  {prompt:{t:'Añadir copias en Drive a una app',x:'Quiero añadir a mi app copias de seguridad en Google Drive mediante un puente de Apps Script que ya uso en otras apps (te adjunto el MD del puente). Antes de programar, pregúntame el nombre de la carpeta de Drive para esta app y confirma los prefijos que vas a usar para que no choquen con los de mis otras apps. Las copias deben ir cifradas, ser manuales (sin subida automática) y avisarme si en Drive hay una copia más reciente de otro aparato.'}},
+  {warn:'Si pierdes la contraseña de las copias, las copias de Drive no se podrán abrir. Apúntala en un lugar seguro.'}
+ ],check:['Entiendo para qué sirve el puente','Sé por qué la copia va cifrada y es manual']},
+
+ {id:'9-2',t:'Cloudflare Workers: tu intermediario propio',min:10,goal:'Resolver lo que una app web no puede hacer sola: leer otras webs.',body:[
+  {h:'El problema'},
+  {p:'Por seguridad, el navegador no deja que tu app lea libremente el contenido de otras webs ({{CORS}}). Por ejemplo, un lector de noticias RSS no puede descargar directamente las noticias de muchos periódicos.'},
+  {h:'La solución'},
+  {p:'Un **{{Cloudflare Worker}}** es un pequeño programa que vive en los servidores de Cloudflare (gratis para un uso personal). Tu app le pide «tráeme esta web», el worker la descarga y se la devuelve a tu app con permiso. Es lo que se usó en el lector RSS.'},
+  {h:'Pasos'},
+  {steps:['Crea una cuenta gratuita en **cloudflare.com**.','En el panel, ve a **Workers** (puede aparecer como «Workers y Pages») › **Crear** › worker.','Sustituye el código de ejemplo por el que te dé la IA y pulsa **Desplegar**.','Copia la dirección del worker (termina en `.workers.dev`) y pégala en tu app.']},
+  {h:'Para que solo lo uses tú'},
+  {list:['Pide que el worker solo acepte peticiones de **tu dirección** de GitHub Pages.','Que solo haga lo que necesitas (por ejemplo, descargar feeds) y nada más.','Que tenga límites razonables (tamaño, tiempo).']},
+  {prompt:{t:'Crear un worker de Cloudflare',x:'Necesito un Cloudflare Worker para que mi app [nombre] (publicada en https://[usuario].github.io/[carpeta]/) pueda [qué necesita, p. ej. descargar feeds RSS]. Dame el código del worker, que solo acepte peticiones de mi dirección, que solo haga eso y con límites razonables, y explícame paso a paso cómo crearlo y desplegarlo en el panel de Cloudflare como a un principiante.'}}
+ ],check:['Sé qué problema resuelve un worker','Sé limitarlo a mi uso']},
+
+ {id:'9-3',t:'APIs y claves de API sin exponerlas',min:10,goal:'Usar servicios externos (tiempo, mapas, IA…) sin regalar tu clave.',body:[
+  {h:'Qué es'},
+  {p:'Una {{API}} es un servicio al que tu app puede pedir datos: el tiempo, traducciones, mapas, una IA… Muchas exigen una {{clave de API}}: una contraseña ligada a tu cuenta (y, a veces, a tu tarjeta).'},
+  {h:'El gran error'},
+  {warn:'**Nunca** pongas una clave de API dentro de una app publicada: el código es público y cualquiera podría copiarla y usarla a tu costa.'},
+  {h:'La forma correcta'},
+  {steps:['La clave se guarda como **{{secreto}}** en un intermediario propio (por ejemplo, un Cloudflare Worker, lección anterior).','Tu app habla con el worker; el worker añade la clave y habla con la API.','Pon **límites de gasto** o de uso en la cuenta del servicio, si los tiene.','Si sospechas que una clave se ha filtrado, **anúlala** en la web del servicio y crea otra.']},
+  {prompt:{t:'Usar una API sin exponer la clave',x:'Quiero que mi app use la API de [servicio] para [qué]. No quiero que la clave esté en el código de la app. Diseña la solución con un Cloudflare Worker que guarde la clave como secreto, que solo acepte peticiones de mi dirección y que limite el uso. Antes de programar, explícame costes, riesgos y alternativas gratuitas.'}}
+ ],check:['Sé por qué una clave nunca va en el código','Sé qué hacer si una clave se filtra']},
+
+ {id:'9-4',t:'Herramientas para ir más rápido',min:9,goal:'Conocer qué usar cuando la web de GitHub y el chat se te queden cortos.',body:[
+  {list:[
+   '**{{GitHub Desktop}}** (gratis, Windows y Mac): sincroniza una carpeta de tu ordenador con tu repositorio. Cambias archivos en tu carpeta `MisApps`, pulsas «Commit» y «Push», y ya está publicado. Más cómodo que subir a mano por la web cuando tienes muchas apps.',
+   '**{{Visual Studio Code}}** (gratis): editor para abrir y mirar archivos de código con colores. Útil para ver qué ha cambiado entre versiones (comparar archivos).',
+   '**IA que trabaja en tu ordenador:** herramientas como **{{Claude Code}}** pueden leer y modificar los archivos de tus proyectos directamente, probar la app y subir los cambios a GitHub. Son muy potentes, pero conviene haber dominado antes el método de este curso.'
+  ]},
+  {tip:'No hace falta nada de esto para empezar. Añádelo cuando la forma básica te parezca lenta.'}
+ ],check:['Conozco GitHub Desktop y para qué sirve']},
+
+ {id:'9-5',t:'Apps nativas: ¿merecen la pena?',min:10,goal:'Decidir con criterio si salir de las apps web.',body:[
+  {h:'Qué es'},
+  {p:'Una {{app nativa}} se hace específicamente para Android o iPhone y se instala desde **Google Play** o la **App Store**.'},
+  {h:'Lo que ganas y lo que cuesta'},
+  {list:['**Ganas:** acceso completo al aparato (notificaciones fiables en segundo plano, widgets, Bluetooth, sensores…) y estar en la tienda.','**Cuesta:** herramientas más complejas, revisión de las tiendas, cuentas de desarrollador de pago (Google cobra una cuota única; Apple, una anual; consulta los precios actuales) y, para iPhone, normalmente un **Mac**.','Mantenerlas al día con cada versión de Android o iOS da trabajo.']},
+  {h:'Los caminos, de fácil a difícil'},
+  {steps:['**Seguir con PWA** (lo que ya sabes): cubre la mayoría de apps personales.','**Empaquetar tu PWA** como app de tienda con herramientas como **{{Capacitor}}** o PWABuilder: reutilizas tu app web.','**Nativa de verdad:** Android Studio (Kotlin) para Android y Xcode (Swift) para iPhone. La IA puede ayudarte, pero es otro mundo.']},
+  {prompt:{t:'¿Mi app necesita ser nativa?',x:'Esta es mi app [nombre] (te adjunto el MD). Quiero saber si merece la pena convertirla en app nativa o empaquetarla para Google Play / App Store. Dame tu opinión sincera: qué ganaría, qué me costaría (tiempo, dinero, herramientas, mantenimiento) y qué alternativas hay sin dejar de ser PWA.'}}
+ ],check:['Sé cuándo una PWA es suficiente','Conozco los caminos hacia una app nativa']},
+
+ {id:'9-6',t:'Dominio propio',min:7,goal:'Tener tus apps en una dirección tuya (opcional).',body:[
+  {p:'En lugar de `usuario.github.io` puedes usar un dominio propio, como `misapps.es`. Se compra en un registrador (unos pocos euros al año) y GitHub Pages lo admite gratis, con `https` automático.'},
+  {steps:['Compra el dominio en un registrador.','En GitHub: **Settings › Pages › Custom domain**, escribe el dominio y guarda.','En el registrador, configura los registros {{DNS}} que indica GitHub (la IA te guía con capturas).','Espera a que GitHub active el `https` (puede tardar horas) y marca **Enforce HTTPS**.']},
+  {warn:'**Muy importante:** al cambiar de dirección, el navegador lo trata como una web distinta: tus datos **no** se trasladan solos. Exporta las copias de todas las apps **antes** y restáuralas después en la dirección nueva.'}
+ ],check:['Sé qué implica cambiar de dirección para mis datos']},
+
+ {id:'9-7',t:'Sonido, micrófono, cámara y otras funciones',min:8,goal:'Saber qué puede hacer una app web con el aparato.',body:[
+  {list:[
+   '**Sonido:** reproducir notas, metrónomos, avisos. Mejor con sonidos guardados en la carpeta de la app.',
+   '**Micrófono:** afinador, reconocer la nota que tocas, grabar. Necesita permiso y `https`.',
+   '**Cámara:** fotos de tickets o documentos, leer códigos QR.',
+   '**Vibración, pantalla siempre encendida, compartir y portapapeles.**',
+   '**Notificaciones:** posibles, pero menos fiables que en una app nativa (sobre todo en iPhone).',
+   '**Ubicación:** con permiso; piensa si de verdad la necesitas por privacidad.'
+  ]},
+  {tip:'Antes de pedir una función del aparato, pregunta a la IA si funciona bien en tu móvil y navegador concretos: no todos lo soportan igual (iPhone suele ser más restrictivo).'},
+  {prompt:{t:'¿Se puede hacer en una app web?',x:'Quiero que mi app [haga X con el aparato: micrófono, cámara, notificaciones…]. ¿Se puede hacer bien en una app web (PWA) en [Android/iPhone] con [navegador]? Explícame limitaciones, permisos necesarios y alternativas antes de programar.'}}
+ ],check:['Sé qué funciones del aparato puede usar una app web']}
+]}
+
 ];
 
 const PROMPTS=[
@@ -648,7 +756,12 @@ const PROMPTS=[
  {c:'Seguridad',t:'Proteger una app con datos sensibles',x:'Esta app guarda datos sensibles. Añade contraseña maestra (mínimo 8 caracteres, que nunca se guarde en claro), desbloqueo opcional con huella (WebAuthn) con la contraseña como respaldo, bloqueo tras X minutos sin uso (configurable) y copias de seguridad cifradas con la contraseña. Ofrece además una copia en abierto solo si yo la pido, con aviso. Explícame los riesgos si pierdo la contraseña.'},
  {c:'Arreglar',t:'Volver a una versión buena',x:'La versión [vX] rompió [qué]. Te adjunto la última versión que funcionaba ([vY]). Partiendo de ella, haz solo este cambio: [cambio], de la forma más pequeña posible, sin tocar nada más, y dime exactamente qué partes has cambiado.'},
  {c:'Avanzar',t:'Permisos con mensajes claros',x:'Si la app necesita un permiso (micrófono, notificaciones…) y no lo tiene o el usuario lo deniega, que muestre un mensaje claro explicando qué pasa y cómo activarlo, en lugar de no hacer nada.'},
- {c:'Contexto',t:'Actualizar el MD al terminar una fase',x:'Hemos terminado esta fase. Actualiza el MD de contexto con lo hecho, las decisiones nuevas, los nombres usados, la versión actual y lo que queda pendiente. Entrégamelo completo.'}
+ {c:'Contexto',t:'Actualizar el MD al terminar una fase',x:'Hemos terminado esta fase. Actualiza el MD de contexto con lo hecho, las decisiones nuevas, los nombres usados, la versión actual y lo que queda pendiente. Entrégamelo completo.'},
+ {c:'Empezar',t:'Proyecto final: primera petición completa',x:'Pego abajo mis requisitos de siempre y la idea de mi primera app.\n\n[Requisitos de siempre]\n\nIdea: [problema], la usaré en [aparatos], guardará [datos], no quiero [lo que no].\n\nSoy principiante: explícame tu opinión sin jerga, propón un plan en 2-3 fases y pregúntame el nombre de la app, de su carpeta en GitHub y de su base de datos antes de programar.'},
+ {c:'Avanzado',t:'Crear un worker de Cloudflare',x:'Necesito un Cloudflare Worker para que mi app [nombre] (publicada en https://[usuario].github.io/[carpeta]/) pueda [qué necesita]. Dame el código del worker, que solo acepte peticiones de mi dirección, que solo haga eso y con límites razonables, y explícame paso a paso cómo crearlo y desplegarlo como a un principiante.'},
+ {c:'Avanzado',t:'Usar una API sin exponer la clave',x:'Quiero que mi app use la API de [servicio] para [qué]. No quiero que la clave esté en el código de la app. Diseña la solución con un Cloudflare Worker que guarde la clave como secreto, que solo acepte peticiones de mi dirección y que limite el uso. Antes de programar, explícame costes, riesgos y alternativas gratuitas.'},
+ {c:'Avanzado',t:'Copias en Drive con el puente',x:'Quiero añadir a mi app copias de seguridad en Google Drive mediante un puente de Apps Script que ya uso en otras apps (te adjunto el MD del puente). Antes de programar, pregúntame el nombre de la carpeta de Drive para esta app y confirma los prefijos para que no choquen con los de mis otras apps. Copias cifradas, manuales (sin subida automática) y con aviso si en Drive hay una copia más reciente de otro aparato.'},
+ {c:'Avanzado',t:'¿Mi app necesita ser nativa?',x:'Esta es mi app [nombre] (te adjunto el MD). ¿Merece la pena convertirla en app nativa o empaquetarla para Google Play / App Store? Dame tu opinión sincera: qué ganaría, qué me costaría (tiempo, dinero, herramientas, mantenimiento) y qué alternativas hay sin dejar de ser PWA.'}
 ];
 
 const GLOSS={
@@ -696,6 +809,12 @@ const GLOSS={
  '404':'Error que da una web cuando no encuentra la página o el archivo pedido.',
  'recarga forzada':'Recargar la página ignorando la caché: Ctrl+Shift+R (Windows) o Cmd+Shift+R (Mac).',
  'consola':'Panel oculto del navegador (F12) donde aparecen los errores de una página. La IA puede pedirte que mires ahí.',
+ 'secreto':'Dato confidencial (como una clave de API) guardado en un servidor o worker, fuera del código público de la app.',
+ 'DNS':'El «listín telefónico» de internet: traduce un nombre de dominio a la dirección del servidor. Se configura al usar un dominio propio.',
+ 'GitHub Desktop':'Programa gratuito para sincronizar una carpeta de tu ordenador con un repositorio de GitHub sin usar la web.',
+ 'Visual Studio Code':'Editor de código gratuito de Microsoft. Útil para abrir, leer y comparar archivos de tus apps.',
+ 'Claude Code':'Herramienta de Anthropic con la que la IA trabaja directamente sobre los archivos de tus proyectos (leer, modificar, probar y subir a GitHub).',
+ 'Capacitor':'Herramienta que empaqueta una app web como app de Android o iPhone para publicarla en las tiendas.',
  'UTF-8':'Forma de guardar texto que admite tildes, eñes y emojis. Tus archivos deben estar en UTF-8.'
 };
 
@@ -741,7 +860,7 @@ function renderRuta(){
   const tot=ALLL.length,dn=ALLL.filter(l=>isDone(l.id)).length;
   $('#pTxt').textContent=`${dn} de ${tot} lecciones`;$('#pBar').style.width=(dn*100/tot)+'%';
   const nx=ALLL.find(l=>!isDone(l.id)),last=CFG.last&&ALLL.find(l=>l.id===CFG.last&&!isDone(l.id)),t=last||nx;
-  $('#btnCont').textContent=t?`▶ ${last?'Seguir con':'Empezar'}: ${t.t}`:'🎉 Has completado todo lo publicado. ¡Pronto más niveles!';$('#btnCont').dataset.id=t?t.id:'';
+  $('#btnCont').textContent=t?`▶ ${last?'Seguir con':'Empezar'}: ${t.t}`:'🎉 ¡Has completado el curso! Repasa cuando quieras';$('#btnCont').dataset.id=t?t.id:'';
   $('#levels').innerHTML=LEVELS.map(l=>{
     if(!l.lessons)return`<div class="card lv soon"><div class="hd"><div class="ic">${l.icon}</div><div class="tt"><b>Nivel ${l.n} · ${esc(l.t)}</b><span class="hint">${esc(l.d)}</span></div><span class="pc">Próximamente</span></div><ul class="soonlist">${l.soon.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
     const d=l.lessons.filter(x=>isDone(x.id)).length,op=OPEN.has(l.n);

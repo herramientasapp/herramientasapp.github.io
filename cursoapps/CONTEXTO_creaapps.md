@@ -1,6 +1,6 @@
 # Crea tus apps con IA — contexto del proyecto
 
-**Versión:** 1.1.0 (fases 1 y 2 de 3) · **Carpeta prevista:** `herramientasapp.github.io/creaapps/` (provisional)
+**Versión:** 1.2.0 (curso completo; pendiente de revisión por el autor) · **Carpeta prevista:** `herramientasapp.github.io/creaapps/` (provisional)
 
 ## Qué es
 Una app-curso, autosuficiente y desde cero, para que personas sin conocimientos técnicos (un amigo y las hijas del autor) aprendan a crear sus propias apps con ayuda de la IA, siguiendo el método del autor. No enseña a programar: enseña lo necesario para pedir, probar, publicar y mantener apps.
@@ -23,6 +23,7 @@ Un solo `index.html` + `sw.js` + `manifest.json` + iconos. Datos solo en la Inde
   - Nivel 2 · Tus datos (5).
   - Nivel 3 · Publicar con GitHub (6).
   - 14 peticiones para copiar y un glosario de unos 40 términos.
-- **Fase 3:** Nivel 8 · Proyecto final y Nivel 9 · Avanzado (opcional).
+- **Hecho (fase 3):** Nivel 8 · Proyecto final guiado (6 lecciones) y Nivel 9 · Avanzado opcional (7): puente a Drive con Apps Script, Cloudflare Workers, API y claves, herramientas (GitHub Desktop, VS Code, Claude Code), apps nativas, dominio propio y funciones del aparato. Total: 60 lecciones, 26 peticiones y unos 51 términos.
+- **Pendiente:** la revisión del autor y los ajustes de tono y nivel según lo que digan los primeros lectores.
 
-Los contenidos están en `index.html`, en las constantes `LEVELS`, `PROMPTS` y `GLOSS`. Los niveles pendientes ya tienen el temario en el campo `soon`.
+Los contenidos están en `index.html`, en las constantes `LEVELS`, `PROMPTS` y `GLOSS`. El campo `soon` (temario de niveles aún sin escribir) ya no se usa, pero la app lo sigue admitiendo.
