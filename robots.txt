@@ -1,0 +1,3 @@
+# Sitio de uso personal: que ningún buscador ni rastreador recorra estas páginas.
+User-agent: *
+Disallow: /
