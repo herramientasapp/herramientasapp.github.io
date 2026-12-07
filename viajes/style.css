@@ -35,3 +35,18 @@ details summary{cursor:pointer;margin:18px 0 6px}
 details.sec{background:var(--c);border:1px solid var(--b);border-radius:8px;margin:10px 0;padding:0 10px;scroll-margin-top:60px}details.sec>summary{margin:0;padding:12px 0;font-weight:700;font-size:16px;min-height:44px}details.sec[open]>summary{border-bottom:1px solid var(--b);margin-bottom:8px}details.sec[open]{padding-bottom:10px}
 .rc label{padding:6px 0;align-items:center}.rc label span{flex:1;min-width:0}dialog .rc input[type=checkbox]{width:24px;height:24px;flex:none;margin:0}.rc .sub{margin:0 0 4px 14px;padding-left:10px;border-left:2px solid var(--b)}.rc hr{border:0;border-top:1px solid var(--b);margin:8px 0}.stk{position:sticky;bottom:-16px;background:var(--bg);padding:8px 0 16px;border-top:1px solid var(--b)}.wn{color:var(--pe);font-weight:600;min-height:0}.wn:empty{display:none}
 input[type=file]{width:100%;max-width:100%;min-width:0}
+
+/* ---------- V11: barra de días, gasto rápido, hoy, lugares y mapas ---------- */
+.dnav{position:sticky;top:var(--hh,49px);z-index:4;background:var(--bg);display:flex;gap:6px;align-items:center;padding:6px 0;margin:0 0 2px}
+.dnav .dn{flex:none;width:48px;height:44px;padding:0;font-size:26px;line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dnav select{flex:1 1 0;min-width:0;height:44px;font-weight:600;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.dnav .hoy{flex:none;height:44px;padding:0 10px;font-weight:700;color:var(--a);border-color:var(--a)}
+.dtools{margin:2px 0 4px}.mapq{margin:4px 0 6px}.mapq a{font-weight:600}
+.gtop{width:100%;padding:12px;font-size:16px;font-weight:700;margin:10px 0 2px}
+.card.past{opacity:.5}.card.now{box-shadow:0 0 0 2px var(--a)}.card.nxt{box-shadow:0 0 0 2px var(--a)}
+.tnow{font-size:12px;font-weight:700;color:#fff;background:var(--a);border-radius:10px;padding:0 8px}
+.pli{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.pli>span{color:var(--m);font-size:13px}
+#f_pl{min-height:44px}
+.mapb{display:flex;flex-direction:column;gap:6px}.mapb .p{font-weight:700}
+.hlp ol{padding-left:20px;margin:6px 0}.hlp li{margin:6px 0}.hlp h3{margin:14px 0 4px;font-size:15px}
+.amb{font-size:13px;margin:2px 0}
