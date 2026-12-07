@@ -50,3 +50,5 @@ input[type=file]{width:100%;max-width:100%;min-width:0}
 .mapb{display:flex;flex-direction:column;gap:6px}.mapb .p{font-weight:700}
 .hlp ol{padding-left:20px;margin:6px 0}.hlp li{margin:6px 0}.hlp h3{margin:14px 0 4px;font-size:15px}
 .amb{font-size:13px;margin:2px 0}
+
+.gsep{font-size:14px;color:var(--m);margin:14px 0 2px;border-top:1px dashed var(--b);padding-top:8px}

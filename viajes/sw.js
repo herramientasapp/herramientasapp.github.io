@@ -1,5 +1,5 @@
 /* Service worker de "Gestor de viajes". Al subir una versión nueva, cambia CACHE (p. ej. v12). */
-const CACHE='gestor-viajes-v11-1';
+const CACHE='gestor-viajes-v11-2';
 const BASE=new URL('./',self.location).href; /* solo se atienden archivos de esta carpeta */
 const FILES=['./','index.html','style.css','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','manual.pdf'];
 self.addEventListener('install',e=>{
