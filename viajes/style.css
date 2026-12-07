@@ -52,3 +52,4 @@ input[type=file]{width:100%;max-width:100%;min-width:0}
 .amb{font-size:13px;margin:2px 0}
 
 .gsep{font-size:14px;color:var(--m);margin:14px 0 2px;border-top:1px dashed var(--b);padding-top:8px}
+.bl{margin:2px 0}.bl summary{margin:2px 0;cursor:pointer}.bl .r{margin:2px 0 2px 10px}
