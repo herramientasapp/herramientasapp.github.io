@@ -47,7 +47,7 @@ f_ty.innerHTML=Object.keys(TY).map(k=>`<option value="${k}">${TY[k]} ${k}</optio
 f_st.innerHTML=Object.keys(ST).map(k=>`<option value="${k}">${ST[k]}</option>`).join('');
 const APP_V=11;
 /* Parámetros de «Seguridad solo para el puente» (sección 3 del MD) */
-const APP='Gestor de viajes',VER='11.0.0',FN='gestor_viajes',APPS=['Gestor de viajes'];
+const APP='Gestor de viajes',VER='11.0.1',FN='gestor_viajes',APPS=['Gestor de viajes'];
 let GO=false,gFil='all',ge0={};
 let BKM=[],SUG=[],IP=null,LSMODE=false,DB=null,LOADED=false,svT=null,MIGMSG='';
 /* ---------- Almacenamiento: IndexedDB (con localStorage solo como último recurso) ---------- */
@@ -195,10 +195,10 @@ ${am.length?`<details><summary class="m">Revisa ${am.length} lugar${am.length>1?
 <p class="m">Después guarda el enlace del mapa en Notas › Mapas del viaje: así lo abres con un toque desde el Itinerario.</p></div>`}
 function mapCsv(){const t=T();
  const P=mapPts(t,$('#mi')&&$('#mi').checked).filter(p=>!isRt(p.a));if(!P.length)return toast('No hay lugares en el itinerario');
- const q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/[\r\n]+/g,' ')+'"';
+ const q=v=>{const x=String(v??'').replace(/[\r\n]+/g,' ').trim();return /[",;]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
  const rows=[['Nombre','Dirección','Día','Hora','Actividad','Tipo'],...P.map(p=>[p.n,p.a,p.d,p.h,p.ac,p.ty])];
- const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
- sendF(new File([csv],t.name.replace(/\W+/g,'_')+'_mapa.csv',{type:'text/csv'}),'Mapa de '+t.name);toast(P.length+' lugares en el archivo')}
+ const csv=rows.map(r=>r.map(q).join(',')).join('\r\n')+'\r\n';
+ sendF(new File([csv],t.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\W+/g,'_')+'_mapa.csv',{type:'text/csv'}),'Mapa de '+t.name,1);toast(P.length+' lugares en el archivo')}
 function mapHelp(){dg.innerHTML=`<div class="hlp"><h2 style="margin-top:0">Cómo crear el mapa del viaje</h2><p class="m">Se hace una vez por viaje, mejor en el ordenador (unos 5 minutos). El mapa queda en tu cuenta de Google y se ve en la app de Google Maps del móvil.</p>
 <h3>1. Prepara el archivo</h3><ol><li>Revisa los lugares que la app te marca «sin ciudad» y complétalos si hace falta.</li><li>Pulsa <b>Descargar archivo para My Maps (.csv)</b> y guárdalo en el ordenador (o envíatelo).</li></ol>
 <h3>2. Crea el mapa en My Maps</h3><ol><li>Abre <b>google.com/mymaps</b> con tu cuenta de Google y pulsa <b>+ Crear un mapa nuevo</b>.</li><li>Pulsa en «Mapa sin título» y ponle el nombre del viaje.</li><li>En la capa «Capa sin nombre», pulsa <b>Importar</b> y elige el archivo .csv.</li><li>Cuando pregunte dónde colocar los marcadores, marca <b>Dirección</b> y pulsa Continuar.</li><li>Como título de los marcadores elige <b>Nombre</b> y pulsa Finalizar.</li><li>Si avisa de que algunas filas no se han podido situar, pulsa en el aviso para abrir la tabla y corrige esas direcciones (o arrastra el marcador al sitio correcto).</li></ol>
@@ -482,7 +482,7 @@ function U(m){const t=T();UD={j:JSON.stringify(t)};toast(m,1)}
 function toast(m,u){let e=$('#ts');if(!e){e=document.createElement('div');e.id='ts';document.body.appendChild(e)}clearTimeout(utm);if(!m){e.style.display='none';return}const und=u===1||u===true;e.innerHTML='<span>'+esc(m)+'</span>'+(und?'<button onclick="undo()">Deshacer</button>':'');e.style.display='flex';utm=setTimeout(()=>e.style.display='none',typeof u=='number'&&u>1?u:9000)}
 function undo(){if(!UD)return;const t=JSON.parse(UD.j),k=S.trips.findIndex(x=>x.id==t.id);k<0?S.trips.push(t):S.trips[k]=t;S.cur=t.id;stamp(t,1);if(UD.bk&&UD.bk.length){BKM.push(...UD.bk);bkTrim();dbSet('bk',BKM).catch(()=>{})}if(UD.loc)Object.assign(S.local,UD.loc);UD=null;$('#ts').style.display='none';save();render()}
 
-async function sendF(f,ti){if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:ti});return}catch(e){if(e.name=='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+async function sendF(f,ti,dl){if(!dl&&!matchMedia('(pointer:fine)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:ti});return}catch(e){if(e.name=='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function repUI(){const t=T(),r=ro(),mu=t.groups.length>1,ck=(i,l,v,c)=>`<label><input type="checkbox" id="${i}" class="${c||''}" ${v?'checked':''} onchange="rpSync()"><span>${l}</span></label>`;
  dg.innerHTML=`<h2 style="margin-top:0">Crear informe</h2><div class="rc"><p class="m">Cada casilla incluye solo su sección.</p><div class="r"><button type="button" onclick="rpAll(1)">Marcar todo</button><button type="button" onclick="rpAll(0)">Ninguno</button></div>
 ${ck('r_it','Itinerario',1,'rs')}<div class="sub"><select id="r_day" aria-label="Día del itinerario"><option value="all">Todo el viaje</option>${t.days.map(d=>`<option value="${d.id}">${esc(dl(d))}</option>`).join('')}</select>${ck('r_n','Incluir notas',1,'ro')}${ck('r_u','Incluir enlaces web completos',1,'ro')}</div>
