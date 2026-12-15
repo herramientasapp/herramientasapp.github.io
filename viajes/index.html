@@ -1,1 +1,940 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis viajes</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#12161b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viajes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://*.googleusercontent.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+<style>/* Copia en Drive (bloque SP): hoja y diálogos de contraseña. style.css no se modifica */
+[hidden]{display:none!important}
+.sh-back{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+.shb{background:Canvas;color:CanvasText;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:16px;width:min(480px,96vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.shb h3{margin:0}.shb input,.card.drv input{width:100%;box-sizing:border-box;padding:9px;font:inherit;border:1px solid rgba(128,128,128,.45);border-radius:8px;background:Canvas;color:CanvasText}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mu{opacity:.75;font-size:.9em;margin:2px 0}
+.card.drv{display:flex;flex-direction:column;gap:6px}.card.drv label{font-size:.9em;opacity:.8}
+#ts{z-index:95}
+</style></head><body>
+<header><select id="sel" onchange="S.cur=this.value;save(2);render()"></select><span id="mode"></span><button id="pq" onclick="plEd()" aria-label="Guardar este sitio" title="Guardar este sitio">📍</button><button id="em" onclick="toggleEM()"></button><div id="clk" hidden></div></header>
+<main id="main"></main>
+<nav><button data-t="it" onclick="go('it')"><span class="ic">🗓️</span><span>Itinerario</span></button><button data-t="gs" onclick="go('gs')"><span class="ic">💶</span><span>Presupuesto</span></button><button data-t="li" onclick="go('li')"><span class="ic">✅</span><span>Tareas pendientes</span></button><button data-t="en" onclick="go('en')"><span class="ic">📝</span><span>Notas</span></button><button data-t="mas" onclick="go('mas')"><span class="ic">☰</span><span>Más</span></button></nav>
+<dialog id="dlg"><input id="f_t" placeholder="Hora (ej. 09:30)"><select id="f_ty"></select><input id="f_ti" placeholder="Qué es"><select id="f_st" onchange="cfv()"></select><div id="f_cf"><div class="m">Confirmar antes de</div><div class="dr"><input id="f_due" type="date" oninput="xr('f_rb',this)"><button type="button" onclick="clr('f_due')" aria-label="Quitar fecha">✕</button></div><input id="f_rb" type="number" min="0" placeholder="o X días antes de la salida" oninput="xr('f_due',this)"></div><textarea id="f_pl" rows="2" placeholder="Dirección o lugar (genera enlace de Maps). Para varios sitios, uno por línea"></textarea><input id="f_u" placeholder="Enlace web"><textarea id="f_n" placeholder="Notas"></textarea><select id="f_d"></select>
+<div class="r"><button class="p" onclick="sv()">Guardar</button><button onclick="dlg.close()">Cancelar</button><button id="del" onclick="rm()">Borrar</button></div></dialog>
+<dialog id="dg"></dialog><div id="rp" hidden></div><div class="sh-back" id="sh" hidden><div class="shb" id="shBody"></div></div>
+<script>
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const TY={transporte:'🚆',alojamiento:'🏨',comida:'🍽️',visita:'🏛️',paseo:'🚶',otro:'📌'},ST={ok:'Confirmado',pend:'Pendiente',opc:'Opcional'};
+const KEY='viajes_v2',esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mapU=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p),dirU=p=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p);
+let S,tab='it',ed_={},AVO=false;
+/* V11: un lugar por línea. Cada línea es un punto del mapa con su «Mapa» y «Cómo llegar» */
+const pls=p=>String(p||'').split('\n').map(x=>x.trim()).filter(Boolean),pl1=p=>pls(p).join('; ');
+/* V12: la dirección se ve como texto (tocar = copiar), con Mapa, Cómo llegar y «En grande» (para el taxi) */
+const adrH=(x,n,q)=>`<div class="pli"><button class="adr" data-a="${esc(x)}" data-n="${esc(n||'')}" onclick="copyTx(this.dataset.a);toast('Dirección copiada',1500)" title="Copiar la dirección">📍 ${esc(x)}</button><span class="adl"><a href="${mapU(q||x)}" target="_blank" rel="noopener">Mapa</a><a href="${dirU(q||x)}" target="_blank" rel="noopener">Cómo llegar</a><button class="mini" onclick="bigA(this.closest('.pli').querySelector('.adr'))">🔍 En grande</button></span></div>`;
+const plH=(p,n)=>pls(p).map(x=>adrH(x,n)).join('');
+const cfv=()=>f_cf.style.display=f_st.value=='pend'?'':'none';
+const nu=u=>{u=String(u||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,'');if(!u)return'';while(/^https?:\/\/https?:\/\//i.test(u))u=u.replace(/^https?:\/\//i,'');return/^(https?:\/\/|mailto:|tel:)/i.test(u)?u:'https://'+u.replace(/^\/+/,'')};
+const dt=(o,t)=>{if(o.due)return o.due;const d0=t.days[0]&&t.days[0].date;if(o.rb!==''&&o.rb!=null&&d0){const d=new Date(d0+'T12:00');d.setDate(d.getDate()-o.rb);return d.toLocaleDateString('sv')}return''};
+const dtx=(o,t)=>{const d=dt(o,t);return d?' · 📅 '+d.split('-').reverse().join('/'):(o.rb!==''&&o.rb!=null?' · ⚠️ falta fecha de salida':'')};
+function avItems(){const td=new Date().toLocaleDateString('sv'),a=[];S.trips.forEach(t=>{if(t.mode=='view')return;const l=t.days[t.days.length-1];if(l&&l.date&&l.date<td)return;
+ const add=(o,k,ti,p,j)=>{const d=dt(o,t);if(d)a.push({d,k,ti,tr:t.name,tid:t.id,p,i:j,id:o.id,n:Math.round((new Date(d+'T12:00')-new Date(td+'T12:00'))/864e5)})};
+ t.lists.t.forEach(x=>S.local[x.id]||add(x,'☐',x.ti,'li'));
+ t.days.forEach((d,j)=>d.it.forEach(i=>i.st=='pend'&&add(i,'⏳ Confirmar:',i.ti,'it',j)));
+ t.gs.forEach(e=>e.st=='pend'&&e.due&&add({id:e.id,due:e.due},'💶 Pagar:',e.ti,'gs'))});return a.sort((x,y)=>x.d<y.d?-1:1)}
+function av(){const a=avItems(),g=[a.filter(x=>x.n<0),a.filter(x=>x.n>=0&&x.n<=7),a.filter(x=>x.n>7&&x.n<=21)];if(!g.some(x=>x.length))return'';const HH=['Vencido','Esta semana','Próximas dos semanas'],m=S.trips.length>1;
+ return`<details class="card pend" ${AVO?'open':''} ontoggle="AVO=this.open"><summary>🔔 ${g.map((x,k)=>x.length?x.length+' '+['vencidos','esta semana','próximas'][k]:'').filter(Boolean).join(' · ')}</summary>${g.map((x,k)=>x.length?`<h2>${HH[k]}</h2>`+x.map(y=>`<div class="r"><span class="m">${y.d.split('-').reverse().slice(0,2).join('/')}</span><a href="#" onclick="avGo('${y.tid}','${y.p}',${y.i??'null'});return false">${y.k} ${esc(y.ti)}</a>${m?`<span class="m">${esc(y.tr)}</span>`:''}</div>`).join(''):'').join('')}</details>`}
+function avGo(id,p,k){S.cur=id;save(2);tab=p;render();if(k!=null){vw=k;render()}scrollTo(0,0)}
+function ics(){const a=avItems().filter(x=>x.n>=0);if(!a.length)return toast('No hay recordatorios con fecha');const e=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),z=new Date().toISOString().replace(/[-:]|\.\d+/g,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mis viajes//ES','CALSCALE:GREGORIAN'];
+ a.forEach(x=>{const d=x.d.replace(/-/g,'');L.push('BEGIN:VEVENT','UID:'+x.id+'@viajes','DTSTAMP:'+z,'DTSTART:'+d+'T090000','DTEND:'+d+'T091500','SUMMARY:'+e(x.k+' '+x.ti),'DESCRIPTION:'+e(x.tr),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+e(x.ti),'END:VALARM','END:VEVENT')});L.push('END:VCALENDAR');
+ sendF(new File([L.join('\r\n')],'recordatorios_viajes.ics',{type:'text/calendar'}),'Recordatorios')}
+f_ty.innerHTML=Object.keys(TY).map(k=>`<option value="${k}">${TY[k]} ${k}</option>`).join('');
+f_st.innerHTML=Object.keys(ST).map(k=>`<option value="${k}">${ST[k]}</option>`).join('');
+const APP_V=12;
+/* Parámetros de «Seguridad solo para el puente» (sección 3 del MD) */
+const APP='Gestor de viajes',VER='12.0.1',FN='gestor_viajes',APPS=['Gestor de viajes'];
+let GO=false,gFil='all',ge0={};
+let BKM=[],SUG=[],IP=null,LSMODE=false,DB=null,LOADED=false,svT=null,MIGMSG='';
+/* ---------- Almacenamiento: IndexedDB (con localStorage solo como último recurso) ---------- */
+const LSK={state:KEY,bk:'viajes_bk',sug:'viajes_sug',geo:'gv_geo',wx:'gv_wx',aup:'gv_aup',aus:'gv_aus'};
+const lsGet=k=>{try{const r=localStorage.getItem(LSK[k]);return r==null?undefined:JSON.parse(r)}catch(e){return undefined}};
+const lsSet=(k,v)=>{try{localStorage.setItem(LSK[k],JSON.stringify(v));return Promise.resolve()}catch(e){return Promise.reject(e)}};
+function dbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('sin IndexedDB'));let r;try{r=indexedDB.open('gestor_viajes',1)}catch(e){return rej(e)}r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('kv'))r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('bloqueada'))})}
+const dbGet=k=>LSMODE?Promise.resolve(lsGet(k)):new Promise((res,rej)=>{const q=DB.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const dbSet=(k,v)=>LSMODE?lsSet(k,v):new Promise((res,rej)=>{try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error||new Error('abortada'))}catch(e){rej(e)}});
+const dbClear=()=>LSMODE?(()=>{try{Object.values(LSK).forEach(k=>localStorage.removeItem(k))}catch(e){}return Promise.resolve()})():new Promise((res,rej)=>{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').clear();tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error||new Error('abortada'))});
+function sched(){clearTimeout(svT);svT=setTimeout(flush,200)}
+function flush(){clearTimeout(svT);svT=null;if(!LOADED)return;dbSet('state',S).catch(()=>toast('⚠️ No se pudo guardar (almacenamiento lleno). Exporta una copia.'))}
+async function boot(){
+ $('#main').innerHTML='<p class="m">Cargando…</p>';
+ try{DB=await dbOpen();DB.onversionchange=()=>{try{DB.close()}catch(e){}}}catch(e){LSMODE=true}
+ let st,b0,sg;
+ try{st=await dbGet('state');b0=await dbGet('bk');sg=await dbGet('sug')}catch(e){LSMODE=true;st=lsGet('state');b0=lsGet('bk');sg=lsGet('sug')}
+ if(!LSMODE&&st==null){
+  /* Migración única desde la versión anterior (localStorage -> IndexedDB) */
+  let raw=null,rb=null,o=null,b=null;try{raw=localStorage.getItem(KEY);rb=localStorage.getItem('viajes_bk')}catch(e){}
+  try{o=raw?JSON.parse(raw):null}catch(e){}try{b=rb?JSON.parse(rb):null}catch(e){}
+  if(o&&o.trips){
+   try{
+    await dbSet('state',o);if(Array.isArray(b))await dbSet('bk',b);
+    const c1=await dbGet('state'),c2=Array.isArray(b)?await dbGet('bk'):null;
+    const ok=JSON.stringify(c1)===JSON.stringify(o)&&(!Array.isArray(b)||JSON.stringify(c2)===JSON.stringify(b));
+    st=o;if(Array.isArray(b))b0=b;
+    if(ok){try{localStorage.removeItem(KEY);localStorage.removeItem('viajes_bk')}catch(e){}MIGMSG='Datos pasados a IndexedDB y liberados de localStorage.'}
+    else MIGMSG='Datos copiados a IndexedDB, pero no se pudo verificar la copia: se conservan también los antiguos.'
+   }catch(e){LSMODE=true;st=o;b0=b;MIGMSG='No se pudo usar IndexedDB: la aplicación sigue con localStorage.'}
+  }
+ }
+ if(LSMODE&&!MIGMSG)MIGMSG='IndexedDB no disponible: se usa localStorage.';
+ await ld12();BKM=Array.isArray(b0)?b0:[];if(bkTrim())dbSet('bk',BKM).catch(()=>{});SUG=Array.isArray(sg)?sg:[];
+ /* Si hay datos guardados pero no tienen forma de viajes, NO se escribe nada encima (se avisa) */
+ const BAD=st!=null&&!(st&&Array.isArray(st.trips));
+ if(!st||!st.trips)st={trips:[],local:{}};
+ load(st);LOADED=!BAD;
+ if(BAD)alert('No se han podido leer los datos guardados del Gestor de viajes. La app NO guardará nada para no estropearlos. Restaura una copia o avísame.');
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+ render();if(MIGMSG)toast(MIGMSG);
+ setTimeout(cpAviso,700)
+}
+/* ---------- Sugerencias para mejorar la aplicación ---------- */
+const sgSave=()=>{cpCh();return dbSet('sug',SUG).catch(()=>toast('⚠️ No se pudo guardar la sugerencia.'))};
+function sgUI(){const sc=dg.scrollTop,pe=SUG.filter(x=>!x.done),ho=SUG.filter(x=>x.done),it=x=>`<div class="card ${x.done?'':'pend'}"><textarea id="sg_${x.id}" class="${x.done?'done':''}" onchange="sgEd('${x.id}',this.value)">${esc(x.tx)}</textarea><div class="r"><label><input type="checkbox" ${x.done?'checked':''} onchange="sgDone('${x.id}',this.checked)">Implementada</label><button onclick="sgCopy('${x.id}',this)">Copiar</button><button onclick="sgDel('${x.id}')">Borrar</button></div></div>`;
+ dg.innerHTML=`<h2 style="margin-top:0">Sugerencias para mejorar la aplicación</h2><p class="m">Anótalas, cópialas para pegarlas en la IA y márcalas como implementadas cuando estén hechas.</p><textarea id="sg_new" placeholder="Nueva sugerencia (admite saltos de línea)"></textarea><div class="r"><button class="p" onclick="sgAdd()">Añadir</button><button onclick="dg.close()">Cerrar</button></div>${pe.length?`<h2>Pendientes (${pe.length})</h2>`+pe.map(it).join(''):''}${ho.length?`<h2>Implementadas (${ho.length})</h2>`+ho.map(it).join(''):''}${SUG.length?'':'<p class="m">Aún no hay sugerencias.</p>'}`;if(!dg.open)dg.showModal();dg.scrollTop=sc}
+function sgAdd(){const e=$('#sg_new'),v=e.value.trim();if(!v)return e.focus();SUG.unshift({id:uid(),tx:v,at:new Date().toISOString(),done:false});sgSave();sgUI()}
+function sgEd(id,v){const x=SUG.find(y=>y.id==id);if(!x)return;v=v.trim();if(!v)return sgUI();x.tx=v;sgSave()}
+function sgDone(id,v){const x=SUG.find(y=>y.id==id);if(!x)return;const e=$('#sg_'+id);if(e&&e.value.trim())x.tx=e.value.trim();x.done=!!v;if(v)x.dn=new Date().toISOString();else delete x.dn;sgSave();sgUI()}
+function sgDel(id){if(!confirm('¿Borrar esta sugerencia?'))return;SUG=SUG.filter(y=>y.id!=id);sgSave();sgUI()}
+function sgCopy(id,b){const e=$('#sg_'+id);if(!e)return;copyTx('Sugerencia para mejorar la aplicación «Gestor de viajes V'+APP_V+'»:\n\n'+e.value.trim(),b)}
+/* ---------- Borrado de datos (solo de esta app) ---------- */
+const delUI=()=>sec('bor','Borrar datos',`<p class="m">Solo afecta a los datos de esta aplicación; no toca otras apps.</p><div class="r"><button onclick="delT()">Borrar este viaje</button><button onclick="delAll()">Borrar todos los viajes</button><button onclick="resetApp()">Restablecer la app</button></div>`);
+function pendTx(){if(spOn()){const n=(S.copia||{}).cambios||0;return n?'\n\nHay '+n+(n==1?' cambio':' cambios')+' sin subir a Drive. Si quieres conservarlos, cancela y sube antes una copia (Más → Copia de seguridad (Drive)).':''}const p=S.trips.filter(t=>t.mode!='view'&&(t.ch||0)>0);return p.length?'\n\nTienen cambios sin exportar: '+p.map(t=>t.name+' ('+t.ch+')').join(', ')+'.\nSi quieres conservarlos, cancela y expórtalos antes (Más → Informes y exportación → Exportar este viaje, viaje a viaje).':''}
+function delAll(){const n=S.trips.length;if(!n)return toast('No hay viajes que borrar');if(!confirm('¿Borrar los '+n+(n>1?' viajes':' viaje')+' de la aplicación?'+pendTx()+'\n\nNo se podrá deshacer.'))return;if(prompt('Para confirmar, escribe BORRAR')!=='BORRAR')return toast('Cancelado: no se ha borrado nada');
+ S.trips=[];S.cur=undefined;S.local={};BKM=[];H.clear();EM=false;tab='it';vw=undefined;lc=undefined;dbSet('bk',BKM).catch(()=>{});cpCh();save(2);render();toast('Todos los viajes se han borrado')}
+async function resetApp(){if(!confirm('¿Restablecer la aplicación por completo?\n\nSe borrarán todos los viajes, las copias automáticas, las sugerencias y las marcas de las listas de ESTA app. Las demás aplicaciones no se tocan.'+pendTx()+'\n\nNo se podrá deshacer.'))return;if(prompt('Para confirmar, escribe BORRAR')!=='BORRAR')return toast('Cancelado: no se ha borrado nada');
+ clearTimeout(svT);svT=null;try{await dbClear()}catch(e){return toast('⚠️ No se pudo borrar el almacenamiento')}
+ try{[KEY,'viajes_bk','viajes_sug','gv_geo','gv_wx','gv_aup','gv_aus'].forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(X12).forEach(k=>X12[k]={});GEO=X12.geo;WX=X12.wx;
+ S={trips:[],local:{}};BKM=[];SUG=[];H.clear();UD=null;EM=false;tab='it';vw=undefined;lc=undefined;render();toast('Aplicación restablecida')}
+/* ---------- Instalación como app (PWA) ---------- */
+const instUI=()=>{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return'';return sec('ins','Instalar en el móvil',`${IP?'<div class="r"><button class="p" onclick="inst()">Instalar como app</button></div>':''}<p class="m">iPhone (Safari): Compartir → Añadir a pantalla de inicio. Android (Chrome): menú ⋮ → Instalar aplicación.</p>`)};
+async function inst(){if(!IP)return;IP.prompt();try{await IP.userChoice}catch(e){}IP=null;render()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&svT)flush()});addEventListener('pagehide',()=>{if(svT)flush()});
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function load(st){S=st;
+ if(!S||!S.trips)S={trips:[],local:{}};S.local=S.local||{};S.trips.forEach(t=>{mig(t);stamp(t,1)});S.cur=S.cur||(S.trips[0]||{}).id}
+function save(z){try{if(z==null)cpCh();const t=T();if(t&&z!==2){t.ch=z===0?0:(t.ch||0)+1;stamp(t);bk(t)}sched()}catch(e){toast('⚠️ No se pudo guardar (almacenamiento lleno). Exporta una copia.')}}
+const T=()=>S.trips.find(t=>t.id==S.cur)||S.trips[0],ro=()=>T().mode=='view';
+function go(t,s){const M={id:'ide',pr:'pro',da:'imp',inf:'inf'};if(M[t]){MO[M[t]]=true;s=M[t];t='mas'}tab=t;render();const e=s&&document.querySelector('[data-s='+s+']');if(e)e.scrollIntoView();else scrollTo(0,0)}
+function render(){if(!S.trips.length)return empty();const t=T();S.cur=t.id;if(lc!==t.id){lc=t.id;vw=undefined}if(ro()&&(tab=='gs'||tab=='li'))tab='it';
+ $('#sel').innerHTML=S.trips.map(x=>`<option value="${x.id}" ${x.id==t.id?'selected':''}>${esc(x.name)}</option>`).join('');
+ $('#mode').textContent=ro()?'Solo consulta':'';em.hidden=ro();pq.hidden=ro();em.textContent=EM?'✏️ Edición':'🔒 Consulta';document.body.classList.toggle('edit',ce());
+ $('#main').innerHTML=bn(t)+(tab=='it'?av():'')+{it:vIt,gs:vGs,li:vLi,en:vEn,mas:vMas}[tab](t);
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));document.querySelector('[data-t=gs]').hidden=ro();document.querySelector('[data-t=li]').hidden=ro();clk();hhSet();HK=t.days.map(d=>(hoyK(d)||{}).key||'').join('|');wxRun()}
+function find(id){for(const d of T().days){const k=d.it.findIndex(i=>i.id==id);if(k>=0)return{d,k,i:d.it[k]}}}
+function vDays(t,days){return days.map(d=>{const H=hoyK(d);return`<h2>${esc(dl(d))}</h2>${wxH(d,ce())}${d.it.map((i,k)=>`<div class="card ${i.st}${H?H.c[k]:''}"><div class="r"><b>${esc(i.t)||'sin hora'}</b> ${TY[i.ty]||''} <span class="tag ${i.st}">${ST[i.st]}</span>${H&&H.b[k]?`<span class="tnow">${H.b[k]}</span>`:''}</div><div>${esc(i.ti)}</div>${nt(i)}<div class="r">${plH(i.pl,i.ti)}${i.u?`<a href="${esc(nu(i.u))}" target="_blank" rel="noopener">Enlace</a>`:''}</div>${!ce()?'':`<div class="r"><button onclick="mv('${i.id}',-1)" aria-label="Subir">↑</button><button onclick="mv('${i.id}',1)" aria-label="Bajar">↓</button><button onclick="ed('${d.id}','${i.id}')">Editar</button><select onchange="toDay('${i.id}',this.value)"><option value="">Mover a…</option>${t.days.map(x=>`<option value="${x.id}">${esc(dl(x))}</option>`).join('')}<option value="ideas">Otras ideas para el viaje</option></select></div>`}</div>`).join('')}${!ce()?'':`<button onclick="ed('${d.id}')">Añadir actividad</button>`}`}).join('')}
+/* V11: en el día de hoy, lo ya pasado se atenúa y se marcan «Ahora» y «Siguiente» (según la hora de cada actividad) */
+const hm=s=>{const m=/^(\d{1,2})[:.h](\d{2})/.exec(String(s||'').trim());return m?+m[1]*60+ +m[2]:null};
+function hoyK(d){const n=new Date();if(!d.date||d.date!=n.toLocaleDateString('sv'))return null;const now=n.getHours()*60+n.getMinutes(),T=d.it.map(i=>hm(i.t));let cur=-1;T.forEach((x,k)=>{if(x!=null&&x<=now)cur=k});
+ let nx=-1;for(let k=cur+1;k<T.length;k++)if(T[k]!=null&&T[k]>now){nx=k;break}const c=[],b=[];d.it.forEach((_,k)=>{c[k]=k<cur?' past':k==cur?' now':k==nx?' nxt':'';b[k]=k==cur?'Ahora':k==nx?'Siguiente':''});return{c,b,key:cur+'/'+nx}}
+let HK='';setInterval(()=>{if(tab!='it'||document.hidden||document.querySelector('dialog[open]')||!S||!S.trips.length)return;const t=T(),k=t.days.map(d=>(hoyK(d)||{}).key||'').join('|');if(k!==HK){HK=k;render()}},60000);
+function mv(id,s){const f=find(id),j=f.k+s;if(j<0||j>=f.d.it.length)return;[f.d.it[f.k],f.d.it[j]]=[f.d.it[j],f.d.it[f.k]];save();render()}
+function toDay(id,to){if(!to)return;const f=find(id);f.d.it.splice(f.k,1);if(to=='ideas')T().ideas.push(f.i);else T().days.find(d=>d.id==to).it.push(f.i);save();render()}
+function ed(did,iid){const i=iid?(find(iid)||{i:T().ideas.find(x=>x.id==iid)}).i:{t:'',ty:'visita',ti:'',st:'ok',pl:'',u:'',n:'',c:''};ed_={did,iid};
+ f_t.value=i.t||'';f_ty.value=i.ty||'visita';f_ti.value=i.ti;f_st.value=i.st||'opc';f_pl.value=i.pl||'';f_u.value=i.u||'';f_n.value=i.n||'';f_due.value=i.due||'';f_rb.value=i.due?'':(i.rb??'');cfv();f_d.innerHTML=T().days.map(x=>`<option value="${x.id}">${esc(dl(x))}</option>`).join('')+'<option value="ideas">Otras ideas para el viaje</option>';f_d.value=did;del.style.display=iid?'':'none';dlg.showModal()}
+function sv(){if(!f_ti.value.trim())return f_ti.focus();const t=T(),pd=f_st.value=='pend',o={t:f_t.value.trim(),ty:f_ty.value,ti:f_ti.value.trim(),st:f_st.value,pl:f_pl.value.trim(),u:nu(f_u.value),n:f_n.value.trim(),due:pd?f_due.value:'',rb:pd&&!f_due.value&&f_rb.value!==''?+f_rb.value:''},to=f_d.value,dd=t.days.find(d=>d.id==to),f=ed_.iid?find(ed_.iid):null,x=ed_.iid&&!f?t.ideas.find(y=>y.id==ed_.iid):null;
+ let it=f?f.i:x;if(it)Object.assign(it,o);else it={id:uid(),...o};
+ const same=(f&&f.d===dd)||(x&&to=='ideas');if(f&&!same)f.d.it.splice(f.k,1);if(x&&!same)t.ideas.splice(t.ideas.indexOf(x),1);
+ if(!same)to=='ideas'?t.ideas.push(it):dd.it.push(it);
+ if(dd&&vw!=='all')vw=t.days.indexOf(dd);dlg.close();save();render()}
+function rm(){if(!confirm('¿Borrar esta actividad?'))return;U('Actividad borrada');const f=find(ed_.iid);f.d.it.splice(f.k,1);dlg.close();save();render()}
+function vId(t){return`<p class="m">Cosas sin día asignado, para cuando sobre tiempo o cambie el plan.</p>${t.ideas.map(x=>`<div class="card opc"><div>${esc(x.ti)}</div>${nt(x)}<div class="r">${plH(x.pl,x.ti)}${x.u?`<a href="${esc(nu(x.u))}" target="_blank" rel="noopener">Enlace</a>`:''}</div>${!ce()?'':`<div class="r"><select onchange="ideaTo('${x.id}',this.value)"><option value="">Pasar al día…</option>${t.days.map(d=>`<option value="${d.id}">${esc(dl(d))}</option>`).join('')}</select><button onclick="ed('ideas','${x.id}')">Editar</button><button onclick="ideaDel('${x.id}')">Quitar</button></div>`}</div>`).join('')||'<p class="m">Vacía.</p>'}${!ce()?'':'<button onclick="ideaAdd()">Añadir idea</button>'}`}
+function ideaAdd(){const ti=prompt('Idea');if(!ti)return;T().ideas.push({id:uid(),ti,n:prompt('Nota (opcional)')||''});save();render()}
+function ideaDel(id){U('Idea quitada');T().ideas=T().ideas.filter(x=>x.id!=id);save();render()}
+function ideaTo(id,to){if(!to)return;const x=T().ideas.find(y=>y.id==id);T().days.find(d=>d.id==to).it.push({t:'',ty:'visita',st:'opc',pl:'',u:'',...x});T().ideas=T().ideas.filter(y=>y.id!=id);save();render()}
+function chk(l,k){return l.map(x=>`<label><input type="checkbox" ${S.local[x.id]?'checked':''} onchange="S.local['${x.id}']=this.checked;cpCh();save(2);render()"><span class="${S.local[x.id]?'done':''}">${esc(x.ti)}</span><span class="m">${dtx(x,T())}</span>${!ce()?'':`<button onclick="listAdd('${k}','${x.id}')" aria-label="Editar">✎</button><button onclick="listDel('${x.id}')" aria-label="Quitar">×</button>`}</label>`).join('')||'<p class="m">Vacía.</p>'}
+function vLi(t){const p=[];t.days.forEach(d=>d.it.filter(i=>i.st=='pend').forEach(i=>p.push(`<div class="card pend"><b>${esc(i.ti)}</b><div class="m">${esc(dl(d))}${i.n?' · '+esc(i.n):''}</div></div>`)));
+ return`<h2>Por confirmar (${p.length})</h2>${p.join('')||'<p class="m">Nada pendiente.</p>'}<h2>Lista del viaje</h2>${chk(t.lists.t,'t')}${!ce()?'':'<button onclick="listAdd(\'t\')">Añadir</button>'}${ro()?'<h2>Lista genérica</h2>'+chk(t.lists.g,'g'):`<details ${GO?'open':''} ontoggle="GO=this.open"><summary><b>Lista genérica (plantilla del viaje)</b> · ${t.lists.g.length}</summary>${chk(t.lists.g,'g')}${!ce()?'':'<button onclick="listAdd(\'g\')">Añadir</button> <button onclick="listCopy()">Copiar al viaje las que falten</button> <button onclick="listFab()">Añadir genéricas de fábrica que falten</button>'}</details>`}`}
+function listAdd(k,id){const t=T(),x=id?t.lists[k].find(y=>y.id==id):{};dg.innerHTML=`<input id="l_ti" placeholder="Elemento" value="${esc(x.ti||'')}">${k=='t'?`<div class="m">Fecha límite</div><div class="dr"><input id="l_due" type="date" value="${x.due||''}" oninput="xr('l_rb',this)"><button type="button" onclick="clr('l_due')" aria-label="Quitar fecha">✕</button></div>`:''}<input id="l_rb" type="number" min="0" placeholder="o X días antes de la salida" value="${x.due?'':(x.rb??'')}" ${k=='t'?`oninput="xr('l_due',this)"`:''}><div class="r"><button class="p" onclick="listSv('${k}','${id||''}')">Guardar</button><button onclick="dg.close()">Cancelar</button></div>`;dg.showModal()}
+function listSv(k,id){const ti=l_ti.value.trim();if(!ti)return l_ti.focus();const L=T().lists[k],du=(k=='t'&&l_due.value)||'',o={ti,due:du,rb:du||l_rb.value===''?'':+l_rb.value};if(id)Object.assign(L.find(y=>y.id==id),o);else L.push({id:uid(),...o});dg.close();save();render()}
+function listDel(id){U('Elemento quitado');const l=T().lists;l.g=l.g.filter(x=>x.id!=id);l.t=l.t.filter(x=>x.id!=id);save();render()}
+const nz=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim(),has=(L,x)=>L.some(y=>(x.k&&y.k==x.k)||nz(y.ti)==nz(x.ti));
+function listCopy(){const l=T().lists;let n=0;l.g.forEach(x=>{if(!has(l.t,x)){l.t.push(x.k?{id:uid(),k:x.k,ti:x.ti,rb:x.rb}:{id:uid(),ti:x.ti,rb:x.rb});n++}});save();render();toast(n?n+' elementos copiados a la lista del viaje':'La lista del viaje ya tiene todos los genéricos')}
+function listFab(){const l=T().lists;let n=0;GEN0().forEach(x=>{if(!has(l.g,x)){l.g.push(x);n++}});save();render();toast(n?n+' genéricas de fábrica añadidas':'Ya están todas las genéricas de fábrica')}
+const MO={inf:true},sec=(id,ti,body)=>`<details class="sec" data-s="${id}" ${MO[id]?'open':''} ontoggle="MO['${id}']=this.open"><summary>${ti}</summary>${body}</details>`;
+const lkH=(x,b)=>`<div class="r"><a href="${esc(nu(x.u))}" target="_blank" rel="noopener">${esc(x.l)}</a>${b||''}</div>`;
+function vEn(t){const a=[],E=ce();t.days.forEach(d=>d.it.forEach(i=>{if(i.u)a.push(`<a href="${esc(nu(i.u))}" target="_blank" rel="noopener">${esc(i.ti)}</a>`);pls(i.pl).forEach((x,k,L)=>a.push(`<a href="${mapU(x)}" target="_blank" rel="noopener">Mapa: ${esc(L.length>1?x:i.ti)}</a>`))}));
+ return`<h2>🗺️ Mapas del viaje</h2>${t.maps.map((x,k)=>lkH(x,E?`<button onclick="mapDel(${k})" aria-label="Quitar">×</button>`:'')).join('')||`<p class="m">Aún no hay mapas. Créalos con Más › Mapas (Google My Maps) y guarda aquí su enlace.</p>`}${E?'<button onclick="mapAdd()">Añadir mapa</button>':''}
+${plUI(t)}
+<h2>Notas del viaje</h2>${t.notes.map(n=>`<div class="card"><b>${esc(n.ti)}</b>${n.pv?' 🔒':''}${nt(n)}${E?`<div class="r"><button class="mini" onclick="noteE('${n.id}')">Editar</button></div>`:''}</div>`).join('')||'<p class="m">Sin notas.</p>'}${E?'<button onclick="noteE()">Añadir nota</button>':''}
+<h2>Enlaces del viaje</h2>${t.links.map((x,k)=>lkH(x,E?`<button onclick="lnDel(${k})" aria-label="Quitar">×</button>`:'')).join('')||'<p class="m">Sin enlaces.</p>'}${E?'<button onclick="lnAdd()">Añadir enlace</button>':''}
+<h2>Enlaces del itinerario</h2>${a.map(x=>`<div>${x}</div>`).join('')||'<p class="m">Ninguno.</p>'}`}
+function mapAdd(){const u=nu(prompt('Enlace del mapa (en My Maps: Compartir › copiar enlace)'));if(!u)return;T().maps.push({id:uid(),l:prompt('Nombre del mapa',T().name)||'Mapa del viaje',u});save();render()}
+function mapDel(k){U('Mapa quitado');T().maps.splice(k,1);save();render()}
+function lnAdd(){const u=nu(prompt('URL'));if(!u)return;T().links.push({id:uid(),l:prompt('Nombre')||u,u});save();render()}
+function glAdd(){const u=nu(prompt('URL'));if(!u)return;T().glinks.push({id:uid(),l:prompt('Nombre')||u,u});save();render()}
+function glTo(k){const x=T().glinks[k];T().links.push({id:uid(),l:x.l,u:x.u});save();render();toast('Añadido a los enlaces del viaje')}
+function glDel(k){U('Enlace quitado');T().glinks.splice(k,1);save();render()}
+function noteE(id,ti0){const x=id?T().notes.find(y=>y.id==id):{ti:ti0||'',n:'',pv:0};dg.innerHTML=`<input id="n_ti" placeholder="Título" value="${esc(x.ti)}"><textarea id="n_n" placeholder="Texto (los enlaces se pueden pulsar)" style="min-height:260px">${esc(x.n)}</textarea><label><input type="checkbox" id="n_pv" ${x.pv?'checked':''}>Privada (no va en el archivo de acompañantes)</label><div class="r"><button class="p" onclick="noteS('${id||''}')">Guardar</button><button onclick="dg.close()">Cancelar</button>${id?`<button onclick="noteD('${id}')">Borrar</button>`:''}</div>`;dg.showModal()}
+function noteS(id){const ti=n_ti.value.trim();if(!ti)return n_ti.focus();const o={ti,n:n_n.value.trim(),pv:n_pv.checked?1:0};if(id)Object.assign(T().notes.find(y=>y.id==id),o);else T().notes.push({id:uid(),...o});dg.close();save();render()}
+function noteD(id){if(!confirm('¿Borrar esta nota?'))return;U('Nota borrada');T().notes=T().notes.filter(y=>y.id!=id);dg.close();save();render()}
+function lnDel(k){U('Enlace quitado');T().links.splice(k,1);save();render()}
+function vMas(t){const E=ce(),R=ro();
+ return`<p><a href="#" onclick="sgUI();return false">Sugerencias para mejorar la aplicación</a> · <a href="manual.pdf" target="_blank" rel="noopener">Manual de usuario (PDF)</a></p><p class="m"><b>Gestor de viajes V${APP_V}</b> · almacenamiento: ${LSMODE?'localStorage (IndexedDB no disponible)':'IndexedDB'}${E?'<br>Viaje «'+esc(t.name)+'»: versión '+(t.v||1)+(t.xt?' · exportada '+new Date(t.xt).toLocaleString('es'):''):''}</p>
+${sec('inf','Informes y exportación',`<div class="r"><button class="p" onclick="repUI()">Crear informe (PDF o texto)</button><button onclick="ics()">Recordatorios al calendario (.ics)</button></div>${R?'<p class="m">Este viaje es de solo consulta. Para actualizarlo, importa el archivo nuevo que te envíen.</p>':`<div class="r"><button class="p" onclick="ex(0)">Exportar este viaje (completo)</button><button class="p" onclick="ex(1)">Exportar para acompañantes (.txt)</button></div><p class="m">«Completo» incluye gastos y listas. El archivo de acompañantes (.txt) no incluye costes, gastos ni listas y se abre en modo consulta. Solo se exporta el viaje actual.</p>`}`)}
+${sec('her','🧰 Herramientas de viaje',toolsUI(t))}${sec('aud','🎧 Audioguías',auSec(t))}
+${sec('map','🗺️ Mapas (Google My Maps)',mapUI(t))}${sec('ide','Otras ideas para el viaje',vId(t))}${R?'':sec('pro','Prompts para la IA',vPr(t))}
+${E?bkUI(t):''}${E||R?sec('imp','Importar',IMPB):''}
+${!E?'':sec('via','Viajes','<div class="r"><button onclick="nw()">Nuevo viaje</button><button onclick="dup()">Duplicar</button><button onclick="rn()">Renombrar</button><button onclick="go(\'pr\')">Crear con IA</button></div><p class="m">Duplicar crea una alternativa independiente del viaje actual (con sus propios gastos y grupos). Puedes exportarla, cambiarla o borrarla sin afectar al original.</p>')}
+${!E?'':sec('gen','Enlaces genéricos',`${t.glinks.map((x,k)=>lkH(x,`<button class="mini" onclick="glTo(${k})">Pasar al viaje</button><button onclick="glDel(${k})" aria-label="Quitar">×</button>`)).join('')||'<p class="m">Vacío.</p>'}<button onclick="glAdd()">Añadir enlace genérico</button>`)}
+${cpUI()}${E||R?delUI():''}${instUI()}`}
+/* ---------- V11: mapas para Google My Maps ---------- */
+const isRt=x=>/\s(>|→|->)\s/.test(x); /* «Nantes > Rennes > …» es una ruta, no un sitio */
+function mapPts(t,ideas,pl){const P=[],dd=(d,k)=>String(k+1).padStart(2,'0')+' · '+(dl(d)||'Día '+(k+1));
+ t.days.forEach((d,k)=>d.it.forEach(i=>{const L=pls(i.pl);L.forEach(x=>P.push({n:L.length>1?x:i.ti,a:x,d:dd(d,k),h:i.t||'',ac:i.ti,ty:i.ty||''}))}));
+ if(ideas)t.ideas.forEach(i=>pls(i.pl).forEach(x=>P.push({n:i.ti,a:x,d:'Otras ideas',h:'',ac:i.ti,ty:i.ty||''})));
+ if(pl)(t.places||[]).forEach(p=>{const a=p.la!=null?p.la+','+p.lo:p.ad;if(a)P.push({n:p.ti,a,d:p.ty=='rec'?'Recuerdos':'Lugares guardados',h:p.h||'',ac:p.n||p.ti,ty:p.ty=='rec'?'recuerdo':'lugar'})});return P}
+function mapUI(t){const P=mapPts(t,false),ru=P.filter(p=>isRt(p.a)),am=[...new Set(P.filter(p=>!isRt(p.a)&&!/,/.test(p.a)).map(p=>p.a))];
+ return`<div class="mapb"><p class="m">Prepara un mapa con todos los lugares del itinerario (el campo «Dirección o lugar» de cada actividad). En My Maps cada día sale de un color: alejado ves por qué zona te mueves y, al acercarte, los sitios de cada ciudad con tu posición.</p>
+<p>Lugares encontrados: <b>${P.length-ru.length}</b> en ${t.days.length} días.</p>
+<label><input type="checkbox" id="mi">Incluir también «Otras ideas para el viaje» (salen en su propio color)</label>
+${(t.places||[]).length?`<label><input type="checkbox" id="mpl" checked>Incluir los ${t.places.length} lugares guardados con 📍 (en su propio color)</label>`:''}
+<div class="r"><button class="p" onclick="mapCsv()">Descargar archivo para My Maps (.csv)</button><button onclick="mapHelp()">Cómo crear el mapa</button></div>
+${ru.length?`<p class="m">No van al mapa (parecen rutas, no sitios): ${ru.map(p=>'«'+esc(p.a)+'»').join(', ')}.</p>`:''}
+${am.length?`<details><summary class="m">Revisa ${am.length} lugar${am.length>1?'es':''} sin ciudad (Google podría no encontrarlo${am.length>1?'s':''})</summary>${am.map(x=>`<div class="amb">• ${esc(x)}</div>`).join('')}<p class="m">Si alguno es ambiguo, edítalo y añade la ciudad (y el país si hace falta), por ejemplo «Catedral, Angers» o «Eureka Parking, Torrellano, Alicante».</p></details>`:''}
+<p class="m">Después guarda el enlace del mapa en Notas › Mapas del viaje: así lo abres con un toque desde el Itinerario.</p></div>`}
+function mapCsv(){const t=T();
+ const P=mapPts(t,$('#mi')&&$('#mi').checked,$('#mpl')&&$('#mpl').checked).filter(p=>!isRt(p.a));if(!P.length)return toast('No hay lugares en el itinerario');
+ const q=v=>{const x=String(v??'').replace(/[\r\n]+/g,' ').trim();return /[",;]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+ const rows=[['Nombre','Dirección','Día','Hora','Actividad','Tipo'],...P.map(p=>[p.n,p.a,p.d,p.h,p.ac,p.ty])];
+ const csv=rows.map(r=>r.map(q).join(',')).join('\r\n')+'\r\n';
+ sendF(new File([csv],t.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\W+/g,'_')+'_mapa.csv',{type:'text/csv'}),'Mapa de '+t.name,1);toast(P.length+' lugares en el archivo')}
+function mapHelp(){dg.innerHTML=`<div class="hlp"><h2 style="margin-top:0">Cómo crear el mapa del viaje</h2><p class="m">Se hace una vez por viaje, mejor en el ordenador (unos 5 minutos). El mapa queda en tu cuenta de Google y se ve en la app de Google Maps del móvil.</p>
+<h3>1. Prepara el archivo</h3><ol><li>Revisa los lugares que la app te marca «sin ciudad» y complétalos si hace falta.</li><li>Pulsa <b>Descargar archivo para My Maps (.csv)</b> y guárdalo en el ordenador (o envíatelo).</li></ol>
+<h3>2. Crea el mapa en My Maps</h3><ol><li>Abre <b>google.com/mymaps</b> con tu cuenta de Google y pulsa <b>+ Crear un mapa nuevo</b>.</li><li>Pulsa en «Mapa sin título» y ponle el nombre del viaje.</li><li>En la capa «Capa sin nombre», pulsa <b>Importar</b> y elige el archivo .csv.</li><li>Cuando pregunte dónde colocar los marcadores, marca <b>Dirección</b> y pulsa Continuar.</li><li>Como título de los marcadores elige <b>Nombre</b> y pulsa Finalizar.</li><li>Si avisa de que algunas filas no se han podido situar, pulsa en el aviso para abrir la tabla y corrige esas direcciones (o arrastra el marcador al sitio correcto).</li></ol>
+<h3>3. Un color por día</h3><ol><li>En la capa, pulsa <b>Estilo uniforme</b>.</li><li>En «Agrupar sitios por», elige <b>Día</b>. Cada día tendrá su color y aparecerá en la leyenda (puedes cambiar los colores).</li></ol>
+<h3>4. Verlo en el móvil</h3><ol><li>Abre la app de <b>Google Maps</b> con la misma cuenta.</li><li>Ve a la pestaña <b>Guardado</b> (en versiones recientes, <b>Tú</b>) › <b>Mapas</b> y abre el mapa. Verás tu punto azul y los sitios del viaje.</li><li>Necesita conexión de datos. Por si no hay cobertura, descarga también en Google Maps el mapa sin conexión de la zona.</li></ol>
+<h3>5. Guarda el enlace en la app</h3><ol><li>En My Maps pulsa <b>Compartir</b> y copia el enlace. Si quieres que lo vean tus acompañantes, activa allí que cualquiera con el enlace pueda verlo.</li><li>En esta app: Notas › Mapas del viaje › <b>Añadir mapa</b> (en modo edición) y pega el enlace. Aparecerá bajo la barra de días del Itinerario.</li></ol>
+<p class="m">Si cambias lugares más adelante: descarga el .csv de nuevo, borra la capa en My Maps e impórtalo otra vez (el enlace del mapa no cambia).</p>
+<div class="r"><button onclick="dg.close()">Cerrar</button></div></div>`;dg.showModal()}
+function pack(sh){const t=JSON.parse(JSON.stringify(T()));t.xt=new Date().toISOString();if(sh){t.mode='view';['gs','pays','groups','meth','me','bud','lists','glinks','pg','pt','via'].forEach(k=>delete t[k]);t.notes=t.notes.filter(n=>!n.pv);t.days.forEach(d=>d.it.forEach(i=>{delete i.c;delete i.due;delete i.rb}));t.ideas.forEach(i=>{delete i.due;delete i.rb})}return JSON.stringify({app:'viajes',fmt:2,trip:t})}
+async function ex(sh){const t=T();t.v=(t.v||1)+1;t.xt=new Date().toISOString();save(0);render();const s=pack(sh),n=t.name.replace(/\W+/g,'_')+(sh?'_acompanantes':'')+'_v'+t.v+(sh?'.txt':'.json'),f=new File([s],n,{type:sh?'text/plain':'application/json'});
+ await sendF(f,t.name)}
+function imF(f){if(f)f.text().then(im)}
+function im(s){
+ const jp=jparse(s);if(jp.e)return showErr('El texto no es un JSON válido',jp.e);
+ const v=vtrip(jp.o);if(v.E.length)return showErr('El JSON se ha leído, pero no se puede importar ('+v.E.length+(v.E.length>1?' errores':' error')+')',v.E);
+ const t=v.t,fresh=!t.xt&&!t.exp,fx=[...jp.fx,...v.fx];
+ if(fresh){t.mode='plan';t.v=1;if(S.trips.length){const c=T();if(!t.lists.g.length)t.lists.g=GEN0();if(!(t.glinks||[]).length)t.glinks=(c.glinks||[]).map(x=>({id:uid(),l:x.l,u:x.u}));if(!Array.isArray(t.pg))t.pg=(c.pg||[]).map(x=>({id:uid(),ti:x.ti,tx:x.tx}))}}
+ mig(t);const old=S.trips.find(x=>x.id==t.id),ids=x=>new Set(x.days.flatMap(d=>d.it.map(i=>i.id))),n=ids(t),pr=old?ids(old):new Set();
+ const add=[...n].filter(x=>!pr.has(x)).length,del=[...pr].filter(x=>!n.has(x)).length;
+ if(old&&old.mode!='view'&&t.mode=='view'&&!confirm('Este archivo es de solo consulta y borraría los gastos y datos económicos de este viaje. ¿Continuar?'))return;
+ const nt=(fx.length?'\n\nAjustes automáticos: '+fx.join('; ')+'.':'')+(v.W.length?'\n\nAvisos (no impiden importar):\n- '+v.W.join('\n- '):'');
+ if(!confirm((old?`Reemplazar "${t.name}" (versión ${old.v||1} → ${t.v||1}).\nActividades nuevas: ${add}. Eliminadas: ${del}.`:`Añadir el viaje "${t.name}": ${t.days.length} días y ${n.size} actividades.`)+nt))return;
+ if(old){BKM.push({id:old.id,at:new Date().toISOString(),j:JSON.stringify(old)});bkTrim();dbSet('bk',BKM).catch(()=>{})} /* el viaje sustituido queda en Copias automáticas */
+ cpCh();t.ch=0;old?S.trips[S.trips.indexOf(old)]=t:S.trips.push(t);S.cur=t.id;stamp(t,1);save(2);tab='it';render()}
 
+//#VAL-START
+const DT=/^\d{4}-\d{2}-\d{2}$/,okD=s=>typeof s=='string'&&DT.test(s)&&new Date(s+'T12:00').toLocaleDateString('sv')==s,SN={confirmado:'ok',pendiente:'pend',opcional:'opc'},hop=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function synErr(s,e){const r=[],m=/position (\d+)/.exec(e.message),m2=/line (\d+) column (\d+)/.exec(e.message);let ln,col;
+ if(m){const p=+m[1],pre=s.slice(0,p);ln=pre.split('\n').length;col=p-pre.lastIndexOf('\n')}else if(m2){ln=+m2[1];col=+m2[2]}
+ if(ln){const L=s.split('\n')[ln-1]||'',a=Math.max(0,col-35);r.push('JSON mal formado en la línea '+ln+', columna '+col+' (contando desde la primera «{»).');r.push('Cerca de: «'+(a?'…':'')+L.slice(a,col+25).trim()+'»')}else r.push('JSON mal formado ('+e.message+').');
+ if(/[“”‘’]/.test(s))r.push('Pista: hay comillas tipográficas (“ ” ‘ ’). El JSON solo admite comillas dobles rectas (").');
+ if(/'[^'\n]*'\s*:/.test(s))r.push('Pista: hay claves con comillas simples. Deben ir con comillas dobles.');
+ if(/[{,]\s*[A-Za-z_]\w*\s*:/.test(s))r.push('Pista: hay claves sin comillas. Todas las claves deben ir entre comillas dobles.');
+ if(/(^|[^:"\w])\/\/|\/\*/.test(s))r.push('Pista: hay comentarios (// o /* */). El JSON no los admite.');
+ if(/end of json|unexpected end|unterminated/i.test(e.message))r.push('Pista: el JSON parece cortado: faltan cierres de llave o corchete (la IA pudo quedarse sin espacio). Pídele que continúe o que lo genere por partes.');
+ if(/Expected ','|after property value|after array element/i.test(e.message))r.push('Pista: suele faltar una coma al final de la línea anterior (o hay un cierre de llave/corchete de más o de menos).');
+ if(/control character/i.test(e.message))r.push('Pista: hay un salto de línea real dentro de un texto. Debe escribirse como \\n.');
+ return r}
+function jparse(s){s=String(s||'').replace(/^\uFEFF/,'').trim();const fx=[];
+ if(!s)return{e:['No hay nada que importar: el texto está vacío.']};
+ const m=/```(?:json)?\s*([\s\S]*?)```/i.exec(s);if(m){s=m[1].trim();fx.push('se quitó el bloque ```')}
+ const a=s.indexOf('{'),b=s.lastIndexOf('}');
+ if(a<0)return{e:['No encuentro ningún JSON: debe empezar por { y acabar por }.']};
+ if(b<a)return{e:['El JSON parece cortado: empieza con { pero no hay ninguna llave de cierre }. Pídele a la IA que lo continúe o que lo genere por partes.']};
+ if(a>0||b<s.length-1){s=s.slice(a,b+1);fx.push('se ignoró el texto que había antes o después del JSON')}
+ try{return{o:JSON.parse(s),fx}}catch(e0){const c=s.replace(/,(\s*[}\]])/g,'$1');if(c!==s)try{const o=JSON.parse(c);fx.push('se quitaron comas sobrantes');return{o,fx}}catch(_){}return{e:synErr(s,e0)}}}
+function vtrip(o){
+ const E=[],W=[],fx=[],own=x=>!!x&&typeof x=='object'&&!Array.isArray(x),show=v=>{const q=typeof v=='string'?'«'+v+'»':JSON.stringify(v);return q.length>40?q.slice(0,40)+'…':q},nm=x=>own(x)&&typeof x.ti=='string'&&x.ti?' «'+x.ti+'»':'';
+ let t=o&&o.trip;if(!t&&own(o)&&Array.isArray(o.days)){t=o;fx.push('el viaje venía sin la envoltura «trip»')}
+ if(!own(t))return{E:['Falta el objeto «trip». El JSON debe tener la forma {"app":"viajes","fmt":2,"trip":{…}}.'],W,fx};
+ const FRESH=!t.xt&&!t.exp,seen=new Set(),gid=x=>{if(FRESH||!x.id||seen.has(x.id))x.id=uid();seen.add(x.id)},
+ tx=(x,k,l)=>{const v=x[k];if(v==null){x[k]='';return}if(typeof v=='number'||typeof v=='boolean'){x[k]=String(v);return}if(typeof v!='string')E.push(l+': «'+k+'» debe ser texto y es '+(Array.isArray(v)?'una lista':'un objeto')+'.')},
+ dv=(x,k,l)=>{const v=x[k];if(v==null||v===''){x[k]='';return}if(!okD(v))E.push(l+': «'+k+'» = '+show(v)+' no es una fecha válida. Formato AAAA-MM-DD (ej. 2026-12-13).')},
+ rv=(x,k,l)=>{let v=x[k];if(v==null||v===''){x[k]='';return}if(typeof v=='string'&&/^\d+$/.test(v.trim()))v=x[k]=+v;if(!Number.isInteger(v)||v<0)E.push(l+': «'+k+'» = '+show(v)+' debe ser un número entero de días (0 o más), sin texto.')},
+ need=(x,k,l,w)=>{if(typeof x[k]=='string'&&x[k].trim())return true;E.push(l+': '+(x[k]==null||x[k]===''?'falta «'+k+'» ('+w+').':'«'+k+'» debe ser texto.'));return false},
+ arr=(x,k,l,f)=>{const v=x[k];if(v==null)return x[k]=[];if(!Array.isArray(v)){E.push(l+' debe ser una lista [ … ], no '+(own(v)?'un objeto':'un valor suelto')+'.');return x[k]=[]}return x[k]=v.map(f||(e=>typeof e=='string'?{ti:e}:e))};
+ let cty=0,cst=0;
+ if(typeof t.name!='string'||!t.name.trim())E.push('«trip.name»: falta el nombre del viaje (texto).');
+ tx(t,'dest','«trip.dest»');tx(t,'via','«trip.via»');
+ if(!Array.isArray(t.days))E.push('«trip.days» debe ser una lista de días [ … ].');else if(!t.days.length)E.push('«trip.days» está vacío: hace falta al menos un día.');
+ const dts={};
+ (Array.isArray(t.days)?t.days:[]).forEach((d,n)=>{
+  if(!own(d)){E.push('Día '+(n+1)+': debe ser un objeto {"date":…,"ti":…,"it":[…]}.');return}
+  const L='Día '+(n+1)+(typeof d.date=='string'&&d.date?' ('+d.date+')':'')+(typeof d.ti=='string'&&d.ti?' «'+d.ti+'»':'');
+  if(d.date===undefined){if(FRESH)E.push(L+': falta «date» (AAAA-MM-DD).')}else dv(d,'date',L);
+  if(okD(d.date))(dts[d.date]=dts[d.date]||[]).push(n+1);
+  tx(d,'ti',L);tx(d,'pob',L);gid(d);
+  if(!Array.isArray(d.it)){E.push(L+': falta «it» (la lista de actividades; puede ser []).');d.it=[]}
+  d.it.forEach((i,m)=>{
+   const IL=L+', actividad '+(m+1)+nm(i);
+   if(!own(i)){E.push(IL+': debe ser un objeto {"t":…,"ty":…,"ti":…,"st":…}.');return}
+   need(i,'ti',IL,'el nombre de la actividad');['t','pl','u','n'].forEach(k=>tx(i,k,IL));gid(i);
+   if(FRESH&&typeof i.t=='string'&&i.t&&!/^\d{1,2}:\d{2}$/.test(i.t.trim())&&W.length<8)W.push(IL+': «t» = «'+i.t+'» no parece una hora HH:MM (se importa tal cual).');
+   if(i.ty==null||i.ty===''){i.ty='visita';cty++}else{const k=String(i.ty).trim().toLowerCase();if(hop(TY,k))i.ty=k;else E.push(IL+': «ty» = '+show(i.ty)+' no es válido. Valores permitidos: '+Object.keys(TY).join(', ')+'.')}
+   if(i.st==null||i.st===''){i.st='ok';cst++}else{const k=String(i.st).trim().toLowerCase(),w=hop(ST,k)?k:SN[k];if(w)i.st=w;else E.push(IL+': «st» = '+show(i.st)+' no es válido. Valores permitidos: ok (confirmado), pend (pendiente), opc (opcional).')}
+   if(i.st=='pend'){dv(i,'due',IL);rv(i,'rb',IL);if(i.due)i.rb=''}else{i.due='';i.rb=''}
+  })});
+ Object.keys(dts).forEach(k=>dts[k].length>1&&W.push('Los días '+dts[k].join(' y ')+' tienen la misma fecha ('+k+').'));
+ if(FRESH&&cty)W.push(cty+' actividad(es) sin «ty»: se marcaron como «visita».');if(FRESH&&cst)W.push(cst+' actividad(es) sin «st»: se marcaron como confirmadas (ok).');
+ arr(t,'ideas','«trip.ideas»').forEach((x,n)=>{const L='Idea '+(n+1)+nm(x);if(!own(x)){E.push(L+': debe ser un objeto {"ti":…}.');return}need(x,'ti',L,'el nombre de la idea');['n','pl','u'].forEach(k=>tx(x,k,L));gid(x)});
+ if(t.lists==null)t.lists={g:[],t:[]};else if(!own(t.lists)){E.push('«trip.lists» debe ser un objeto {"g":[…],"t":[…]}.');t.lists={g:[],t:[]}}
+ [['t','Lista del viaje'],['g','Lista genérica']].forEach(([k,h])=>arr(t.lists,k,'«trip.lists.'+k+'»').forEach((x,n)=>{const L=h+', elemento '+(n+1)+nm(x);if(!own(x)){E.push(L+': debe ser un objeto {"ti":…}.');return}need(x,'ti',L,'el texto del elemento');if(k=='t'){dv(x,'due',L);rv(x,'rb',L);if(x.due)x.rb=''}else{x.due='';rv(x,'rb',L)}gid(x)}));
+ arr(t,'links','«trip.links»',e=>typeof e=='string'?{l:e,u:e}:e).forEach((x,n)=>{const L='Enlace '+(n+1)+(own(x)&&typeof x.l=='string'&&x.l?' «'+x.l+'»':'');if(!own(x)){E.push(L+': debe ser un objeto {"l":…,"u":…}.');return}if(need(x,'u',L,'la URL')&&!x.l)x.l=x.u;tx(x,'l',L);gid(x)});
+ arr(t,'notes','«trip.notes»').forEach((x,n)=>{const L='Nota '+(n+1)+nm(x);if(!own(x)){E.push(L+': debe ser un objeto {"ti":…,"n":…}.');return}need(x,'ti',L,'el título de la nota');tx(x,'n',L);x.pv=(x.pv===1||x.pv===true||x.pv==='1'||x.pv==='true')?1:0;gid(x)});
+ ['pg','pt'].forEach(k=>{if(t[k]==null)return;arr(t,k,'«trip.'+k+'»').forEach((x,n)=>{const L='Plantilla '+(n+1)+nm(x);if(!own(x)){E.push(L+': debe ser un objeto {"ti":…,"tx":…}.');return}need(x,'ti',L,'el título');need(x,'tx',L,'el texto del prompt');gid(x)})});
+ ['lang','tz','cur'].forEach(k=>tx(t,k,'«trip.'+k+'»'));
+ arr(t,'places','«trip.places»').forEach((x,n)=>{const L='Lugar '+(n+1)+nm(x);if(!own(x)){E.push(L+': debe ser un objeto {"ti":…}.');return}need(x,'ti',L,'el nombre del lugar');['n','ad','h'].forEach(k=>tx(x,k,L));dv(x,'d',L);x.ty=x.ty=='rec'?'rec':'ir';['la','lo','ac'].forEach(k=>{const v=x[k];if(v==null||v===''){x[k]=null;return}const f=+v;if(!isFinite(f))E.push(L+': «'+k+'» debe ser un número.');else x[k]=f});if(x.la==null||x.lo==null)x.la=x.lo=null;gid(x)});
+ arr(t,'aud','«trip.aud»').forEach((x,n)=>{const L='Audioguía '+(n+1)+nm(x);if(!own(x)){E.push(L+': debe ser un objeto {"ti":…,"tx":…}.');return}need(x,'ti',L,'el título');need(x,'tx',L,'el texto');gid(x)});
+ if(t.rate!=null&&!(own(t.rate)&&typeof t.rate.c=='string'))t.rate=null;else if(t.rate&&!(+t.rate.r>0))delete t.rate.r;
+ if(FRESH||!t.id)t.id=uid();
+ return{t,E,W,fx}}
+//#VAL-END
+
+let ERR='',PE={},PVW='';
+function showErr(h,l){ERR=l;const x=l.slice(0,25),more=l.length-x.length;
+ dg.innerHTML=`<h2 style="margin-top:0">❌ ${esc(h)}</h2><ul style="padding-left:18px;margin:6px 0">${x.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>${more>0?`<p class="m">…y ${more} más.</p>`:''}<p class="m">No se ha importado ni cambiado nada. Corrige el JSON (o pídele a la IA que lo arregle con el botón de abajo) y vuelve a importar.</p><div class="r"><button class="p" onclick="copyTx(errTx(),this)">Copiar errores para la IA</button><button onclick="dg.close()">Cerrar</button></div>`;if(!dg.open)dg.showModal()}
+const errTx=()=>'El JSON que me has dado no se puede importar en mi app. Corrígelo y devuélveme el JSON completo (solo el JSON, sin explicaciones). Errores:\n'+ERR.map(e=>'- '+e).join('\n');
+async function copyTx(s,b){let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}
+ if(!ok){dg.innerHTML='<h2 style="margin-top:0">Copiar a mano</h2><p class="m">Tu navegador no deja copiar automáticamente. Selecciona todo el texto y cópialo.</p><textarea id="cp" readonly style="min-height:240px"></textarea><div class="r"><button onclick="dg.close()">Cerrar</button></div>';cp.value=s;if(!dg.open)dg.showModal();cp.select();return}
+ if(b){const o=b.textContent;b.textContent='✓ Copiado';setTimeout(()=>b.textContent=o,1800)}if(!document.querySelector('dialog[open]'))toast('Copiado al portapapeles')}
+function xr(o,i){if(i.value)$('#'+o).value=''}
+function clr(i){$('#'+i).value=''}
+
+// ===== Prompts =====
+const PV={destino:'',fechas:'',viajeros:'',dias:'',nombre:'',itinerario:''};
+/* Listas genéricas de fábrica: plantilla fija de la aplicación. «k» es una clave estable para no duplicar al añadir las que falten. */
+const GEN0=()=>[
+['vuelos','Contratar vuelos',90],
+['hotel','Contratar hotel',60],
+['parking','Contratar parking larga estancia',45],
+['traslados','Contratar traslados aeropuerto',45],
+['freetours','Contratar free tours',30],
+['restaurantes','Reservar restaurantes',30],
+['tse','Verificar fecha de caducidad de la TSE y, si procede, solicitar el certificado provisional sustitutorio',60],
+['pasaportes','Verificar fechas de caducidad de los pasaportes',90],
+['seguro','Contratar seguro de viaje',30],
+['checkin','Hacer check-in online y descargar las tarjetas de embarque',2],
+['plan','Preparar plan de viaje',30],
+['mapas','Crear mapas personalizados de todos los lugares',30],
+['divisas','Solicitar cambio de divisas',21],
+['tarjetas','Habilitar compras en tarjetas',21],
+['botiquin','Preparar medicación (botiquín de viaje)',14],
+['aseo','Preparar bolsa de aseo',3],
+['chanclas','Preparar chanclas de ducha',3],
+['docs','Imprimir y pasar al móvil toda la documentación (vuelos/tren, hoteles, excursiones, entradas, etc.)',14],
+['dni','Coger DNI/pasaporte y TSE',1],
+['cargadores','Coger cargadores y móviles',2],
+['adaptadores','Coger adaptadores de corriente',2],
+['powerbank','Coger powerbank y cables de carga',2],
+['bascula','Coger báscula de maleta y comprobar pesos',2],
+['efectivo','Coger efectivo / divisas',1]
+].map(([k,ti,rb])=>({id:uid(),k,ti,rb}));
+const PG0=()=>[
+{ti:'Revisar mi itinerario',tx:'Voy a viajar a {destino} {fechas} ({viajeros}). Este es mi itinerario día a día:\n\n{itinerario}\n\nRevísalo y dime:\n1) Si es coherente en tiempos y distancias entre una actividad y la siguiente.\n2) Si los horarios de transporte público y de apertura de los sitios encajan (indica qué debo comprobar).\n3) Qué cambiarías para que no esté tan apretado.\nNo inventes horarios: si no estás seguro, dime que hay que verificarlo en la web oficial.'},
+{ti:'Qué ver y hacer',tx:'Quiero ideas de qué ver y hacer en {destino} {fechas}, viajando con {viajeros}. Para cada idea indícame por qué merece la pena, el tiempo necesario, el precio aproximado y si hay que reservar. Agrúpalas por zonas para no hacer idas y venidas.'},
+{ti:'Dónde comer',tx:'Recomiéndame sitios para comer en {destino} para {viajeros}: cocina local, buena relación calidad-precio y sin trampas para turistas. Para cada uno: tipo de cocina, rango de precio, zona y si conviene reservar.'},
+{ti:'Del aeropuerto al hotel',tx:'Explícame cómo ir del aeropuerto al centro de {destino} y volver, para {viajeros}: opciones de transporte público (frecuencia, duración, precio y dónde comprar el billete) y precio aproximado de taxi o VTC. Dime qué debo verificar antes del viaje.'},
+{ti:'Maleta y documentación',tx:'Prepárame una lista de equipaje y documentación para {destino} {fechas} ({dias} días), para {viajeros}. Ten en cuenta el clima habitual de esas fechas y los requisitos de entrada, seguros o adaptadores que puedan hacer falta.'},
+{ti:'Lista de lugares para Google Maps',tx:'De este itinerario de {destino}:\n\n{itinerario}\n\nDame una lista con el nombre exacto de cada sitio tal como aparece en Google Maps y su dirección, agrupada por día, para guardarlos en una lista de Maps.'}
+].map(x=>({id:uid(),...x}));
+const itin=t=>t.days.map(d=>dl(d)+'\n'+(d.it.map(i=>'- '+(i.t||'--:--')+' '+i.ti+(i.pl?' ('+pl1(i.pl)+')':'')+(i.st&&i.st!='ok'&&ST[i.st]?' ['+ST[i.st].toLowerCase()+']':'')).join('\n')||'- (sin actividades)')).join('\n\n');
+function pvals(t){const D=t.days.map(d=>d.date).filter(Boolean).sort(),f=s=>new Date(s+'T12:00'),O={day:'numeric',month:'long',year:'numeric'};let fe='(sin fechas)';
+ if(D.length){const a=f(D[0]),b=f(D[D.length-1]);fe=D[0]==D[D.length-1]?'el '+a.toLocaleDateString('es',O):a.getMonth()==b.getMonth()&&a.getFullYear()==b.getFullYear()?'del '+a.getDate()+' al '+b.toLocaleDateString('es',O):'del '+a.toLocaleDateString('es',O)+' al '+b.toLocaleDateString('es',O)}
+ const gs=t.groups||[],vi=t.via||(gs.length>1?gs.map(g=>g.name+(g.w>1?' ('+g.w+' pers.)':'')).join(', '):'');
+ return{destino:t.dest||t.name,fechas:fe,viajeros:vi||'viajeros sin indicar',dias:String(t.days.length),nombre:t.name,itinerario:itin(t),miss:!vi}}
+const fill=(x,t)=>{const V=pvals(t);return x.replace(/\{([a-zñáéíóúü_]+)\}/gi,(m,k)=>{k=k.toLowerCase();return hop(PV,k)?V[k]:m})};
+const pf=(k,id)=>(T()['p'+k]||[]).find(x=>x.id==id);
+function vPr(t){const E=ce(),V=pvals(t),card=(p,k)=>{const un=[...new Set([...p.tx.matchAll(/\{([a-zñáéíóúü_]+)\}/gi)].map(m=>m[1].toLowerCase()))].filter(x=>!hop(PV,x));
+  return`<div class="card"><b>${esc(p.ti)}</b><div class="nt cl">${esc(p.tx)}</div>${un.length?`<div class="m">⚠️ Variable sin reconocer: ${esc(un.map(x=>'{'+x+'}').join(' '))}</div>`:''}${V.miss&&/\{viajeros\}/i.test(p.tx)?'<div class="m">⚠️ Falta indicar los viajeros.</div>':''}<div class="r"><button class="p" onclick="pCopy('${k}','${p.id}',this)">Copiar</button><button onclick="pView('${k}','${p.id}')">Ver</button>${E?`<button onclick="pEd('${k}','${p.id}')">Editar</button><button onclick="pTo('${k}','${p.id}')">${k=='g'?'Copiar al viaje':'Copiar a genéricas'}</button>`:''}</div></div>`};
+ return`<h2>Crear un viaje con IA</h2><div class="card"><div>Genera el archivo de un viaje nuevo a partir de tu documento de planificación.</div><ol class="m" style="padding-left:18px;margin:6px 0"><li>Copia el prompt.</li><li>Pégalo en tu IA y añade o adjunta tu documento de planificación.</li><li>Guarda la respuesta como archivo .json (o cópiala) e impórtala en Más → Importar.</li></ol><div class="r"><button class="p" onclick="copyTx(jsonPrompt(),this)">Copiar prompt</button><button onclick="pShow('Prompt para crear un viaje',jsonPrompt())">Ver prompt</button>${E?`<button onclick="go('da')">Ir a importar</button>`:''}</div></div>
+<h2>Datos para las plantillas</h2><div class="card"><div class="r"><span class="m">{destino}</span> ${esc(V.destino)}</div><div class="r"><span class="m">{fechas}</span> ${esc(V.fechas)}</div><div class="r"><span class="m">{viajeros}</span> ${esc(V.viajeros)}</div><div class="m">También puedes usar {dias}, {nombre} y {itinerario} (el itinerario completo en texto). Las fechas salen de los días del itinerario.</div>${E?'<div class="r"><button onclick="pData()">Editar destino y viajeros</button></div>':''}</div>
+<h2>Plantillas del viaje</h2>${t.pt.map(p=>card(p,'t')).join('')||'<p class="m">Ninguna todavía. Copia una genérica al viaje o crea una.</p>'}${E?`<button onclick="pEd('t')">Añadir plantilla</button>`:''}
+<h2>Plantillas genéricas</h2>${t.pg.map(p=>card(p,'g')).join('')||'<p class="m">Ninguna.</p>'}${E?`<button onclick="pEd('g')">Añadir plantilla</button>`:''}`}
+function pCopy(k,id,b){copyTx(fill(pf(k,id).tx,T()),b)}
+function pView(k,id){const p=pf(k,id);pShow(p.ti,fill(p.tx,T()))}
+function pShow(h,x){PVW=x;dg.innerHTML=`<h2 style="margin-top:0">${esc(h)}</h2><div style="white-space:pre-wrap;word-break:break-word;font-size:13px;max-height:60vh;overflow:auto">${esc(x)}</div><div class="r"><button class="p" onclick="copyTx(PVW,this)">Copiar</button><button onclick="dg.close()">Cerrar</button></div>`;dg.showModal()}
+function pData(){const t=T();dg.innerHTML=`<h2 style="margin-top:0">Datos para las plantillas</h2><div class="m">Destino</div><input id="p_d" placeholder="${esc(t.name)}" value="${esc(t.dest)}"><div class="m">Viajeros</div><input id="p_v" placeholder="ej. mi mujer y yo" value="${esc(t.via)}"><div class="r"><button class="p" onclick="pDataS()">Guardar</button><button onclick="dg.close()">Cancelar</button></div>`;dg.showModal()}
+function pDataS(){const t=T();t.dest=p_d.value.trim();t.via=p_v.value.trim();dg.close();save();render()}
+function pEd(k,id){const p=id?pf(k,id):{ti:'',tx:''};PE={k,id};dg.innerHTML=`<h2 style="margin-top:0">${id?'Editar':'Nueva'} plantilla (${k=='g'?'genérica':'del viaje'})</h2><input id="p_ti" placeholder="Título" value="${esc(p.ti)}"><textarea id="p_tx" placeholder="Texto del prompt" style="min-height:240px">${esc(p.tx)}</textarea><div class="m">Variables (toca para insertar):</div><div class="r">${Object.keys(PV).map(v=>`<button type="button" class="mini" onclick="pIns('{${v}}')">{${v}}</button>`).join('')}</div><div class="r"><button class="p" onclick="pSv()">Guardar</button><button onclick="dg.close()">Cancelar</button>${id?'<button onclick="pDel()">Borrar</button>':''}</div>`;dg.showModal()}
+function pIns(v){const e=p_tx;e.setRangeText(v,e.selectionStart,e.selectionEnd,'end');e.focus()}
+function pSv(){const ti=p_ti.value.trim(),x=p_tx.value.trim();if(!ti)return p_ti.focus();if(!x)return p_tx.focus();const L=T()['p'+PE.k];if(PE.id)Object.assign(L.find(y=>y.id==PE.id),{ti,tx:x});else L.push({id:uid(),ti,tx:x});dg.close();save();render()}
+function pDel(){if(!confirm('¿Borrar esta plantilla?'))return;U('Plantilla borrada');const t=T(),k='p'+PE.k;t[k]=t[k].filter(x=>x.id!=PE.id);dg.close();save();render()}
+function pTo(k,id){const t=T(),p=pf(k,id);t[k=='g'?'pt':'pg'].push({id:uid(),ti:p.ti,tx:p.tx});save();render();toast(k=='g'?'Copiada a las plantillas del viaje':'Copiada a las genéricas')}
+function jsonPrompt(){const ty=Object.keys(TY).join(' | '),ej={app:'viajes',fmt:2,trip:{name:'Lisboa en tres días',dest:'Lisboa',via:'mi mujer y yo',mode:'plan',days:[{date:'2027-03-12',ti:'Llegada y Alfama',pob:'Lisboa',it:[{t:'10:45',ty:'transporte',ti:'Llegada al aeropuerto de Lisboa',st:'ok',pl:'Aeropuerto de Lisboa',u:'',n:'Equipaje facturado.'},{t:'20:30',ty:'comida',ti:'Cena en Alfama',st:'pend',pl:'Alfama, Lisboa',u:'https://ejemplo.com',n:'Falta reservar mesa.',due:'2027-03-05'}]},{date:'2027-03-13',ti:'Belém',pob:'Lisboa',it:[{t:'',ty:'visita',ti:'Torre de Belém',st:'opc',pl:'Torre de Belém, Lisboa',u:'',n:''}]}],ideas:[{ti:'Paseo en el tranvía 28',n:'Si sobra tiempo',pl:'',u:''}],lists:{g:[],t:[{ti:'Reservar el vuelo',rb:60},{ti:'Contratar el seguro de viaje',due:'2027-02-20'}]},links:[{l:'Metro de Lisboa',u:'https://www.metrolisboa.pt'}],notes:[{ti:'Qué ver en Belém',n:'Texto largo.\nCon saltos de línea.',pv:0}]}};
+ return`Actúa como un asistente que convierte mi documento de planificación de un viaje en un archivo JSON que importaré en mi app de gestión de viajes. El documento está al final de este mensaje (o adjunto).
+
+REGLAS
+1. Responde SOLO con el JSON: sin explicaciones, sin texto antes ni después y, si puedes, sin bloque de código.
+2. JSON válido: comillas dobles rectas ("), sin comas finales, sin comentarios y sin saltos de línea reales dentro de los textos (usa \\n).
+3. No inventes datos. Si algo no aparece en el documento, deja el campo como "" (o [] en las listas). No añadas campos que no estén en este formato y no incluyas campos "id": la app los crea sola.
+4. Si no puedes deducir el año o alguna fecha, dímelo antes de generar el JSON.
+5. Cada día del documento es un objeto en "days", en orden cronológico. Cada actividad de ese día es un objeto en "it", en el orden en que se hacen.
+6. Pon en "n" (notas) la información útil del documento sobre esa actividad (horarios, precios, reservas, cómo llegar). Los textos largos que no sean de una actividad concreta van en "notes".
+
+FORMATO EXACTO
+${JSON.stringify(ej,null,1)}
+
+(El ejemplo solo enseña el formato; no copies su contenido.)
+
+CAMPOS
+- app y fmt: siempre "viajes" y 2. trip.mode: siempre "plan".
+- trip.name: nombre del viaje (texto, obligatorio). trip.dest: destino principal. trip.via: quién viaja (por ejemplo "mi mujer y yo").
+- days[].date: fecha AAAA-MM-DD (obligatorio, por ejemplo 2027-03-12). days[].ti: título del día, sin la fecha. days[].pob: población o poblaciones donde se está ese día (para la previsión del tiempo), separadas por «;» (por ejemplo "Angers; Saumur"); añade el país si el nombre es ambiguo ("Valencia, España"). days[].it: lista de actividades (puede ser []).
+- it[].t: hora "HH:MM" en formato 24 h, o "" si no tiene hora.
+- it[].ty: UNO de estos valores exactos: ${ty}.
+- it[].ti: nombre de la actividad (obligatorio).
+- it[].st: UNO de estos valores exactos: ok (confirmada o reservada), pend (pendiente de confirmar o reservar), opc (opcional, si da tiempo).
+- it[].pl: lugar tal como se buscaría en Google Maps (nombre y ciudad), o "".
+- it[].u: URL oficial completa, o "".
+- it[].n: notas en texto plano.
+- it[].due y it[].rb: SOLO si st es "pend" y hay un plazo para confirmarla. due = fecha límite AAAA-MM-DD; rb = alternativa: número entero de días antes de la salida. Usa uno de los dos, nunca ambos. Si no hay plazo, no pongas ninguno.
+- ideas[]: cosas sin día asignado: {ti, n, pl, u}.
+- lists.t[]: tareas pendientes del viaje (reservar, comprar entradas, documentación...): {ti} y, si hay plazo, due (AAAA-MM-DD) o rb (entero), nunca ambos. lists.g: déjala siempre []. No incluyas en lists.t las tareas genéricas de cualquier viaje (contratar vuelos u hotel, caducidad de pasaportes o TSE, seguro de viaje, check-in, equipaje...): la app ya las incluye en la lista genérica.
+- links[]: enlaces útiles del viaje: {l: nombre, u: URL}.
+- notes[]: notas largas: {ti, n, pv}. pv es 0 (normal) o 1 (privada).
+
+ANTES DE RESPONDER, COMPRUEBA: que el JSON es válido, que todas las fechas son AAAA-MM-DD, que ty y st usan solo los valores permitidos y que due/rb solo aparecen en actividades "pend".
+
+DOCUMENTO DE PLANIFICACIÓN:
+(pega o adjunta aquí tu documento)`}
+
+function nw(){const name=prompt('Nombre del viaje');if(!name)return;const date=prompt('Fecha del primer día (AAAA-MM-DD)',new Date().toLocaleDateString('sv'))||'';const t={id:uid(),name,mode:'plan',v:1,days:[{id:uid(),date,ti:'',it:[]}],ideas:[],lists:{g:GEN0(),t:GEN0()},links:[],notes:[],glinks:(S.trips.length?T().glinks||[]:[]).map(x=>({id:uid(),l:x.l,u:x.u})),pg:S.trips.length?(T().pg||[]).map(x=>({id:uid(),ti:x.ti,tx:x.tx})):undefined};mig(t);S.trips.push(t);S.cur=t.id;EM=true;save();render()}
+function dup(){const t=JSON.parse(JSON.stringify(T())),r=o=>{if(o&&typeof o=='object'){if(o.id)o.id=uid();Object.entries(o).forEach(([k,v])=>['groups','gs','pays'].includes(k)||r(v))}};const nn=prompt('Nombre de la copia (alternativa del viaje)',t.name+' (copia)');if(nn===null)return;r(t);t.name=nn.trim()||t.name+' (copia)';t.v=1;S.trips.push(t);S.cur=t.id;save();render()}
+function rn(){const n=prompt('Nuevo nombre',T().name);if(n){T().name=n;save();render()}}
+function delT(){const t0=T();if(!t0)return;const nd=(S.copia||{}).cambios||0;if(spOn()){if(nd>0&&confirm('Hay '+nd+(nd==1?' cambio':' cambios')+' sin subir a Drive.\n\nAceptar = subir una copia ahora (después podrás borrar).\nCancelar = seguir sin copia.')){drvUp();return}}else if((t0.ch||0)>0&&confirm('Este viaje tiene '+t0.ch+' cambios sin exportar.\n\nAceptar = exportar una copia completa ahora (después podrás borrar).\nCancelar = seguir sin copia.')){ex(0);return}if(!confirm('¿Borrar "'+t0.name+'"?'+(S.trips.length<2?'\n\nEs el último viaje: la aplicación quedará vacía.':'')))return;U('Viaje borrado');const ids=[...(t0.lists.g||[]),...(t0.lists.t||[])].map(x=>x.id),loc={};ids.forEach(i=>{if(i in S.local){loc[i]=S.local[i];delete S.local[i]}});const bks=BKM.filter(x=>x.id==t0.id);BKM=BKM.filter(x=>x.id!=t0.id);if(bks.length)dbSet('bk',BKM).catch(()=>{});UD.bk=bks;UD.loc=loc;S.trips=S.trips.filter(x=>x.id!=t0.id);S.cur=(S.trips[0]||{}).id;save();render()}
+
+const IMPB=`<input type="file" accept=".json,.txt,application/json,text/plain" onchange="imF(this.files[0]);this.value=''"><textarea id="pas" placeholder="O pega aquí el contenido del archivo" style="width:100%;margin-top:6px"></textarea><button onclick="im(pas.value)">Importar y reemplazar</button>`,IMP='<h2>Importar</h2>'+IMPB,MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],CT=['vuelos','transporte','alojamiento','comida','visitas','compras','parking','otros','fondo común'];
+const eur=c=>(c/100).toLocaleString('es',{style:'currency',currency:'EUR'}),gn=(t,id)=>(t.groups.find(g=>g.id==id)||{name:'—'}).name,sd=t=>t.days.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+const dl=d=>[d.date&&new Date(d.date+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),d.ti].filter(Boolean).join(' · ');
+let vw,lc,ge;
+function empty(){em.hidden=true;pq.hidden=true;$('#clk').hidden=true;document.body.classList.remove('edit');$('#sel').innerHTML='';$('#mode').textContent='';$('#main').innerHTML='<p class="m"><b>Gestor de viajes V'+APP_V+'</b></p><p><a href="#" onclick="sgUI();return false">Sugerencias para mejorar la aplicación</a></p><h2>Mis viajes</h2><p class="m">Aún no hay viajes. Importa tu archivo (.json o .txt) o crea uno nuevo.</p>'+IMP+cpUI(1)+'<div class="r"><button onclick="nw()">Crear viaje nuevo</button><button onclick="copyTx(jsonPrompt(),this)">Copiar prompt para crear un viaje con IA</button></div>';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'))}
+function mig(t){if(typeof t.exp=='string'){t.xt=t.exp;delete t.exp}let y=0;
+ t.days.forEach(d=>{if(d.date!=null)return;const m=/(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/i.exec(d.ti);d.date='';if(m){y=y||+prompt('¿De qué año es el viaje "'+t.name+'"?',new Date().getFullYear());if(y){d.date=y+'-'+String(MS.indexOf(m[2].toLowerCase())+1).padStart(2,'0')+'-'+m[1].padStart(2,'0');d.ti=d.ti.replace(/^.*?·\s*/,'')}}});
+ sd(t);t.ideas=t.ideas||[];t.links=t.links||[];t.notes=t.notes||[];t.glinks=t.glinks||[];t.glinks.forEach(l=>l.id=l.id||uid());t.lists=t.lists||{g:[],t:[]};if(!t.groups||!t.groups.length)t.groups=[{id:uid(),name:'Nosotros',w:1}];t.me=t.me||t.groups[0].id;t.gs=t.gs||[];t.pays=t.pays||[];t.meth=t.meth||['Efectivo','Tarjeta 1','Tarjeta 2'];t.bud=t.bud||0;t.ch=t.ch||0;t.links.forEach(l=>l.id=l.id||uid());if(!Array.isArray(t.maps))t.maps=[];t.maps=t.maps.filter(x=>x&&typeof x=='object'&&x.u).map(x=>({id:x.id||uid(),l:String(x.l||'Mapa'),u:String(x.u)}));t.dest=t.dest||'';t.via=t.via||'';if(!Array.isArray(t.pg))t.pg=PG0();if(!Array.isArray(t.pt))t.pt=[];t.pg.concat(t.pt).forEach(p=>p.id=p.id||uid());t.lists.g=t.lists.g||[];t.lists.t=t.lists.t||[];t.days.forEach(d=>d.pob=d.pob||'');if(!Array.isArray(t.places))t.places=[];if(!Array.isArray(t.aud))t.aud=[];['lang','tz','cur'].forEach(k=>t[k]=t[k]||'');if(!t.g0){t.g0=1;if(t.mode!='view'&&!t.lists.g.length)t.lists.g=GEN0()}}
+function vIt(t){const n=t.days.length;if(vw===undefined||(vw!=='all'&&vw>=n)){const k=t.days.findIndex(d=>d.date==new Date().toLocaleDateString('sv'));vw=k<0?0:k}
+ const a=vw==='all',hk=t.days.findIndex(d=>d.date==new Date().toLocaleDateString('sv')),nav=`<div class="dnav"><button class="dn" onclick="dgo(-1)" ${a||vw<1?'disabled':''} aria-label="Día anterior">‹</button><select onchange="vw=this.value=='all'?'all':+this.value;render()" aria-label="Día"><option value="all" ${a?'selected':''}>Todo el viaje</option>${t.days.map((d,k)=>`<option value="${k}" ${k===vw?'selected':''}>${esc(dl(d))}</option>`).join('')}</select>${hk>=0&&vw!==hk?`<button class="hoy" onclick="vw=${hk};render();scrollTo(0,0)">Hoy</button>`:''}<button class="dn" onclick="dgo(1)" ${a||vw>n-2?'disabled':''} aria-label="Día siguiente">›</button></div>`+(t.maps.length?`<div class="r mapq">${t.maps.map(x=>`<a href="${esc(nu(x.u))}" target="_blank" rel="noopener">🗺️ ${esc(x.l)}</a>`).join('')}</div>`:'');
+ const tb=!ce()?'':`<div class="r dtools"><button onclick="dAdd()">+ Día</button>${a||!n?'':'<button onclick="dEd()">Editar día</button><button onclick="dDel()">Borrar día</button>'}</div>`;
+ return nav+tb+(n?vDays(t,a?t.days:[t.days[vw]]):'<p class="m">Sin días. Añade el primero.</p>')}
+function dgo(s){if(vw==='all')return;const n=T().days.length,v=vw+s;if(v<0||v>=n)return;vw=v;render();scrollTo(0,0)}
+/* V11: deslizar el dedo a izquierda o derecha en el Itinerario cambia de día */
+let SW=null;addEventListener('touchstart',e=>{SW=null;if(tab!='it'||e.touches.length!=1||document.querySelector('dialog[open]')||!$('#rp').hidden||!$('#sh').hidden)return;if(e.target.closest('input,select,textarea,header,nav,.dnav,#au,#big'))return;const p=e.touches[0];SW={x:p.clientX,y:p.clientY,t:Date.now()}},{passive:true});
+addEventListener('touchend',e=>{if(!SW)return;const p=e.changedTouches[0],dx=p.clientX-SW.x,dy=p.clientY-SW.y,ok=Date.now()-SW.t<700;SW=null;if(ok&&Math.abs(dx)>70&&Math.abs(dy)<45&&Math.abs(dx)>2*Math.abs(dy))dgo(dx<0?1:-1)},{passive:true});
+/* Altura de la cabecera, para que la barra de días quede pegada debajo */
+const hhSet=()=>{const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};addEventListener('resize',hhSet);
+const dAdd=()=>dayDlg(),dEd=id=>dayDlg(id||T().days[vw].id);
+function dDel(id){const t=T(),d=id?t.days.find(x=>x.id==id):t.days[vw];if(!d)return;if(!confirm('¿Borrar "'+dl(d)+'"'+(d.it.length?' y sus '+d.it.length+' actividades?':'?')))return;U('Día borrado');t.days.splice(t.days.indexOf(d),1);save();render()}
+function shares(t,e){const inc=t.groups.filter(g=>!e.inc||e.inc.includes(g.id)),r={},A=Math.round(e.amt*100);
+ if(e.sp=='c'){inc.forEach(g=>r[g.id]=Math.round(((e.sh||{})[g.id]||0)*100));return r}
+ const w=inc.map(g=>e.sp=='w'?g.w||1:1),W=w.reduce((a,b)=>a+b,0);let rest=A;inc.forEach((g,k)=>{r[g.id]=Math.floor(A*w[k]/W);rest-=r[g.id]});if(inc.length)r[inc[0].id]+=rest;return r}
+/* V11.1: «bolsas» de previstos. Un gasto real puede descontar de un previsto (e.from = id del previsto).
+   El previsto solo cuenta lo que queda; al cerrarlo, lo que sobra deja de contar y queda la desviación. */
+function bolsa(t,P){const L=t.gs.filter(e=>e.from==P.id&&e.st!='bud'),A=Math.round(P.amt*100),m=shares(t,P)[t.me]||0;let g=0,gm=0;L.forEach(e=>{g+=Math.round(e.amt*100);gm+=shares(t,e)[t.me]||0});
+ return{L,A,m,g,gm,q:P.closed?0:Math.max(0,A-g),qm:P.closed?0:Math.max(0,m-gm),dv:P.closed||gm>m?gm-m:0}}
+const bP=(t,e)=>e&&e.from?t.gs.find(x=>x.id==e.from&&x.st=='bud'):null;
+function calc(t){const sp={},net={},cat={},met={};let tot=0,pend=0,mePend=0,bt=0,mb=0,dev=0;const bcat={};t.groups.forEach(g=>{sp[g.id]=0;net[g.id]=0});
+ t.gs.forEach(e=>{const s=shares(t,e),A=Math.round(e.amt*100),m=s[t.me]||0;if(e.st=='bud'){const b=bolsa(t,e);bt+=b.q;mb+=b.qm;if(b.qm)bcat[e.cat]=(bcat[e.cat]||0)+b.qm;dev+=b.dv;return}if(e.est!=null&&A>0)dev+=m-Math.round(m*Math.round(e.est*100)/A);tot+=A;for(const g in s)sp[g]=(sp[g]||0)+s[g];cat[e.cat]=(cat[e.cat]||0)+m;
+  if(e.st=='pend'){pend+=A;mePend+=m}else{net[e.pay]=(net[e.pay]||0)+A;for(const g in s)net[g]=(net[g]||0)-s[g];if(e.pay==t.me)met[e.met]=(met[e.met]||0)+A}});
+ t.pays.forEach(p=>{net[p.f]+=Math.round(p.a*100);net[p.t]-=Math.round(p.a*100)});return{sp,net,cat,met,tot,pend,mePend,bt,mb,bcat,dev}}
+function settle(net){const d=[],c=[];for(const g in net){const v=net[g];if(v<-1)d.push([g,-v]);else if(v>1)c.push([g,v])}d.sort((a,b)=>b[1]-a[1]);c.sort((a,b)=>b[1]-a[1]);const o=[];
+ while(d.length&&c.length){const m=Math.min(d[0][1],c[0][1]);o.push([d[0][0],c[0][0],m]);d[0][1]-=m;c[0][1]-=m;if(d[0][1]<2)d.shift();if(c[0][1]<2)c.shift()}return o}
+function vGs(t){const k=calc(t),mu=t.groups.length>1,mine=k.sp[t.me]||0,row=(a,b)=>`<div class="r"><span>${esc(a)}</span><b style="margin-left:auto">${b}</b></div>`,L=o=>Object.entries(o).map(([a,b])=>row(a,eur(b))).join('')||'<span class="m">—</span>';
+ const sf=mu?' (tu parte)':'',mn=mu?mine:k.tot,mpd=mu?k.mePend:k.pend,mp=mu?k.mb:k.bt,est=mn+mp,bd=t.bud*100,df=bd-est,den=Math.max(bd,est,1),cats=[...new Set([...Object.keys(k.cat),...Object.keys(k.bcat)])],LC=cats.map(c=>row(c,eur(k.cat[c]||0)+(k.bcat[c]?` <span class="m">+ ${eur(k.bcat[c])} previsto</span>`:''))).join('')||'<span class="m">—</span>',gk=e=>e.st=='pend'||e.st=='bud'?e.st:'paid';
+ return`<button class="p gtop" onclick="gEd()">＋ Añadir gasto</button><h2>Resumen</h2><div class="card">${row('Total estimado del viaje',eur(k.tot+k.bt))}${mu?row('Tu parte (estimada)',eur(mine+k.mb)):''}${row('Pagado'+sf,eur(mn-mpd))}${row('Pendiente de pagar'+sf,eur(mpd))}${row('Previsto, lo que queda'+sf,eur(mp))}${k.dev?row('Desviación sobre lo previsto (real − previsto)',(k.dev>0?'+':'')+eur(k.dev)):''}${t.bud?row('Presupuesto máximo',eur(bd))+row(df>=0?'Te quedan':'Exceso sobre el presupuesto',`<span style="color:${df>=0?'var(--ok)':'var(--pe)'}">${eur(Math.abs(df))}</span>`)+`<div class="bar ${df<0?'x':''}" title="Verde: pagado y pendiente · gris: previsto"><i style="width:${Math.max(0,mn/den*100)}%"></i><i class="b" style="width:${Math.max(0,mp/den*100)}%"></i></div>`:''}</div>
+<h2>Por categoría${mu?' (tu parte)':''}</h2><div class="card">${LC}</div><h2>Pagado${mu?' por ti':''}, por método</h2><div class="card">${L(k.met)}</div>
+${mu?`<h2>Cuentas entre grupos</h2><div class="card">${settle(k.net).map(([a,b,m])=>`<div class="r">${esc(gn(t,a))} debe ${eur(m)} a ${esc(gn(t,b))}<button style="margin-left:auto" onclick="pay('${a}','${b}',${m/100})">Saldar</button></div>`).join('')||'<span class="m">Todo saldado.</span>'}${t.pays.map(p=>`<div class="m">${p.d}: ${esc(gn(t,p.f))} pagó ${p.a.toFixed(2)} € a ${esc(gn(t,p.t))} ${ce()?`<button onclick="payDel('${p.id}')" aria-label="Quitar">×</button>`:''}</div>`).join('')}</div>`:''}
+<h2>Gastos</h2><select onchange="gFil=this.value;render()">${[['all','Todos'],['paid','Pagados'],['pend','Pendientes'],['bud','Previstos']].map(([v,l])=>`<option value="${v}" ${v==gFil?'selected':''}>${l}</option>`).join('')}</select>${(L0=>[...L0.filter(e=>e.st!='bud'),...L0.filter(e=>e.st=='bud')])(t.gs.filter(e=>gFil=='all'||gk(e)==gFil)).map((e,i,A)=>{const s=shares(t,e)[t.me]||0,p=e.st=='pend',b=e.st=='bud';return`${gFil=='all'&&b&&(i==0||A[i-1].st!='bud')?'<h3 class="gsep">Previstos (aún sin pagar)</h3>':''}<div class="card ${p?'pend':b?'opc':''}"><div class="r"><b>${esc(e.ti)}</b><b style="margin-left:auto">${eur(Math.round(e.amt*100))}</b></div><div class="m">${e.cat}${e.amt<0?' (devolución)':''} · ${mu?'paga '+esc(gn(t,e.pay))+' · ':''}${b?(e.closed?'previsto · cerrado':'previsto'):esc(e.met||'')}${!b&&bP(t,e)?' · ➜ '+esc(bP(t,e).ti):''}${p?' · pendiente'+(e.due?' hasta '+e.due:''):''}${e.est!=null&&!b&&Math.round(e.est*100)!=Math.round(e.amt*100)?' · previsto '+eur(Math.round(e.est*100))+' ('+(e.amt>e.est?'+':'−')+eur(Math.abs(Math.round(e.amt*100)-Math.round(e.est*100)))+')':''}${mu?' · tu parte '+eur(s):''}</div>${b?bInfo(t,e):''}<div class="r"><button onclick="gEd('${e.id}')">Editar</button>${p?`<button onclick="gPaid('${e.id}')">Marcar pagado</button>`:''}${b&&!e.closed&&!bolsa(t,e).L.length?`<button onclick="gReal('${e.id}')">Pasar a real</button>`:''}${b&&!e.closed?`<button onclick="gClose('${e.id}')">Cerrar previsto</button>`:''}${b&&e.closed?`<button onclick="gOpen('${e.id}')">Reabrir</button>`:''}</div></div>`}).join('')||'<p class="m">Sin gastos.</p>'}<button class="p" onclick="gEd()">Añadir gasto</button>
+${ce()?`<h2>Ajustes</h2><div class="r"><button onclick="gBud()">Presupuesto: ${t.bud?t.bud+' €':'sin definir'}</button><button onclick="gM()">Métodos de pago</button></div><h2>Grupos</h2>${t.groups.map(g=>`<div class="r">${esc(g.name)} · ${g.w} pers.<button onclick="gEdG('${g.id}')">Editar</button></div>`).join('')}<div class="r"><button onclick="gAddG()">Añadir grupo</button>${mu?`<select onchange="T().me=this.value;save();render()">${t.groups.map(g=>`<option value="${g.id}" ${g.id==t.me?'selected':''}>Tu grupo: ${esc(g.name)}</option>`).join('')}</select>`:''}</div>`:''}`}
+function gBud(){const v=prompt('Presupuesto total de tu grupo en € (0 = sin presupuesto)',T().bud||0);if(v!==null){T().bud=+v||0;save();render()}}
+function gM(){const t=T(),v=prompt('Métodos de pago separados por comas',t.meth.join(', '));if(v){t.meth=v.split(',').map(x=>x.trim()).filter(Boolean);save();render()}}
+function gAddG(){const n=prompt('Nombre del grupo (ej. Pareja 2)');if(!n)return;T().groups.push({id:uid(),name:n,w:+prompt('Número de personas',2)||1});save();render()}
+function gEdG(id){const t=T(),g=t.groups.find(x=>x.id==id),n=prompt('Nombre (vacío = borrar grupo)',g.name);if(n===null)return;
+ if(!n.trim()){if(t.groups.length<2||t.gs.some(e=>e.pay==id||(e.inc||[]).includes(id))||t.pays.some(p=>p.f==id||p.t==id))return alert('No se puede borrar: es el único grupo o tiene gastos.');t.groups=t.groups.filter(x=>x.id!=id);if(t.me==id)t.me=t.groups[0].id}else{g.name=n.trim();g.w=+prompt('Número de personas',g.w)||g.w}save();render()}
+function pay(a,b,m){const t=T();if(!confirm(`¿Registrar que ${gn(t,a)} paga ${m.toFixed(2)} € a ${gn(t,b)}?`))return;t.pays.push({id:uid(),f:a,t:b,a:m,d:new Date().toLocaleDateString('sv')});save();render()}
+function payDel(id){U('Pago quitado');T().pays=T().pays.filter(p=>p.id!=id);save();render()}
+function gPaid(id){const e=T().gs.find(x=>x.id==id);if(!e)return;e.st='paid';e.due='';save();render()}
+function gReal(id){const t=T(),e=t.gs.find(x=>x.id==id);if(!e)return;dg.innerHTML=`<h2 style="margin-top:0">Pasar a gasto real</h2><p class="m">${esc(e.ti)} · previsto ${eur(Math.round(e.amt*100))}</p><input id="r_amt" type="number" step="0.01" placeholder="Importe real total €" value="${e.amt}"><select id="r_st" onchange="r_dd.hidden=this.value!='pend'"><option value="paid">Pagado</option><option value="pend">Pendiente de pagar</option></select><select id="r_met">${t.meth.map(m=>`<option ${m==t.lm?'selected':''}>${esc(m)}</option>`).join('')}</select><div class="dr" id="r_dd" hidden><input id="r_due" type="date" title="Fecha límite (si queda pendiente)"></div><div class="r"><button class="p" onclick="gRealSv('${id}')">Guardar</button><button onclick="dg.close()">Cancelar</button></div>`;dg.showModal()}
+function bInfo(t,P){const B=bolsa(t,P);if(!B.L.length&&!P.closed)return'';const ov=B.g>B.A,d=B.g-B.A;
+ return`<div class="m">Gastado ${eur(B.g)} de ${eur(B.A)} · ${P.closed?(d?(d>0?'te pasaste ':'te sobró ')+eur(Math.abs(d)):'justo lo previsto'):ov?'<b style="color:var(--pe)">te has pasado '+eur(d)+'</b>':'quedan '+eur(-d)}</div><div class="bar ${ov?'x':''}"><i style="width:${Math.min(100,B.A?B.g/B.A*100:100)}%"></i></div>${B.L.length?`<details class="bl"><summary class="m">Ver ${B.L.length==1?'el gasto descontado':'los '+B.L.length+' gastos descontados'}</summary>${B.L.map(x=>`<div class="r"><a href="#" onclick="gEd('${x.id}');return false">${esc(x.ti)}</a><span class="m" style="margin-left:auto">${eur(Math.round(x.amt*100))}</span></div>`).join('')}</details>`:''}`}
+function gClose(id){const t=T(),P=t.gs.find(x=>x.id==id);if(!P)return;const B=bolsa(t,P),d=B.g-B.A;if(!confirm(`¿Cerrar «${P.ti}»?\nGastado ${eur(B.g)} de ${eur(B.A)}. ${d<0?'Lo que sobra ('+eur(-d)+') deja de contar como previsto.':''}\nPuedes reabrirlo cuando quieras.`))return;P.closed=true;save();render()}
+function gOpen(id){const P=T().gs.find(x=>x.id==id);if(!P)return;delete P.closed;save();render()}
+function gRealSv(id){const t=T(),e=t.gs.find(x=>x.id==id),v=+r_amt.value;if(!e||!(v>0))return r_amt.focus();const old=e.amt;e.est=old;
+ if(e.sp=='c'&&e.sh&&old>0){const ks=e.inc||[];let acc=0;ks.forEach((g,i)=>{if(i<ks.length-1){e.sh[g]=Math.round((e.sh[g]||0)*v/old*100)/100;acc+=e.sh[g]}});if(ks.length)e.sh[ks[ks.length-1]]=Math.round((v-acc)*100)/100}
+ e.amt=v;e.st=r_st.value;e.met=r_met.value;if(e.met)t.lm=e.met;e.due=e.st=='pend'?r_due.value:'';dg.close();save();render()}
+function gRm(){const t=T(),n=t.gs.filter(x=>x.from==ge.id).length;if(!confirm(n?`¿Borrar este previsto? Los ${n} gastos que descontaban de él se quedan, pero sin descontar de ningún previsto.`:'¿Borrar este gasto?'))return;U('Gasto borrado');t.gs.forEach(x=>{if(x.from==ge.id)delete x.from});t.gs=t.gs.filter(x=>x.id!=ge.id);dg.close();save();render()}
+function gEd(id){const t=T(),mu=t.groups.length>1;ge=id?JSON.parse(JSON.stringify(t.gs.find(x=>x.id==id))):{id:uid(),ti:'',amt:'',cat:'comida',pay:t.me,met:(t.lm&&t.meth.includes(t.lm)?t.lm:t.meth[0])||'',st:'paid',due:'',sp:'eq',inc:t.groups.map(g=>g.id),sh:{}};ge0={st:ge.st,amt:ge.amt,id:id||''};if(!id)ge.from=fAuto(t,ge.cat);
+ const o=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('');
+ dg.innerHTML=`<input id="g_ti" placeholder="Concepto" value="${esc(ge.ti)}"><input id="g_amt" type="number" step="0.01" placeholder="Importe total €" value="${Math.abs(ge.amt)||''}"><select id="g_cat" onchange="gCatCh()">${o(CT,ge.cat)}</select><select id="g_fd"><option value="1">Aportación al fondo</option><option value="-1" ${ge.amt<0?'selected':''}>Devolución del fondo</option></select><select id="g_met">${o(t.meth,ge.met)}</select><select id="g_st" onchange="gSt()"><option value="paid" ${ge.st=='paid'?'selected':''}>Pagado</option><option value="pend" ${ge.st=='pend'?'selected':''}>Pendiente de pagar</option><option value="bud" ${ge.st=='bud'?'selected':''}>Previsto (estimación, aún sin pagar)</option></select><div class="dr" id="g_dr"><input id="g_due" type="date" value="${ge.due||''}" title="Fecha límite (si está pendiente)"><button type="button" onclick="clr('g_due')" aria-label="Quitar fecha">✕</button></div><select id="g_from" data-v="${esc(ge.from||'')}" onchange="this.dataset.v=this.value" title="Descontar de un gasto previsto"></select>${mu?`<select id="g_pay">${t.groups.map(g=>`<option value="${g.id}" ${g.id==ge.pay?'selected':''}>Paga: ${esc(g.name)}</option>`).join('')}</select><select id="g_sp" class="rep" onchange="gSp()"><option value="eq">Reparto a partes iguales</option><option value="w">Reparto por personas</option><option value="c">Importes concretos</option></select><div class="rep">${t.groups.map(g=>`<label><input type="checkbox" data-g="${g.id}" ${ge.inc.includes(g.id)?'checked':''}>${esc(g.name)}<input type="number" step="0.01" data-c="${g.id}" value="${ge.sh[g.id]||''}" placeholder="€" style="width:90px;margin-left:auto"></label>`).join('')}</div>`:''}<div class="r"><button class="p" onclick="gSv()">Guardar</button><button onclick="dg.close()">Cancelar</button>${id?'<button onclick="gRm()">Borrar</button>':''}</div>`;
+ if(mu){g_sp.value=ge.sp;gSp()}gFc();gFrom();dg.showModal()}
+function gSt(){const b=g_st.value=='bud';g_met.style.display=b?'none':'';g_dr.style.display=g_st.value=='pend'?'':'none';gFrom()}
+const fAuto=(t,c)=>{const O=t.gs.filter(e=>e.st=='bud'&&!e.closed&&e.cat==c),l=(t.lf||{})[c];return O.some(e=>e.id==l)?l:O.length==1?O[0].id:''};
+function gCatCh(){const s=$('#g_from');if(s&&!ge0.id){const c=g_cat.value,cur=T().gs.find(e=>e.id==s.dataset.v);if(!cur||cur.cat!=c)s.dataset.v=fAuto(T(),c)}gFc()}
+function gFrom(){const t=T(),s=$('#g_from');if(!s)return;const c=g_cat.value,cur=s.dataset.v||'',P=t.gs.filter(e=>e.st=='bud'&&e.id!=ge.id&&(!e.closed||e.id==cur)),A=P.filter(e=>e.cat==c),O=P.filter(e=>e.cat!=c),op=e=>{const B=bolsa(t,e);return`<option value="${e.id}">Descontar de: ${esc(e.ti)}${e.closed?' (cerrado)':' (quedan '+eur(B.q)+')'}</option>`};
+ s.innerHTML='<option value="">No descontar de ningún previsto</option>'+A.map(op).join('')+(O.length?`<optgroup label="Previstos de otras categorías">${O.map(op).join('')}</optgroup>`:'');s.value=P.some(e=>e.id==cur)?cur:'';
+ s.style.display=g_st.value!='bud'&&c!='fondo común'&&P.length?'':'none'}
+function gFc(){const f=g_cat.value=='fondo común';setTimeout(gFrom);const ob=g_st.querySelector('[value=bud]');ob.disabled=f;if(f&&g_st.value=='bud')g_st.value='paid';gSt();g_fd.style.display=f?'':'none';document.querySelectorAll('.rep').forEach(e=>e.style.display=f?'none':'');if(!f&&window.g_sp)gSp()}
+function gSp(){document.querySelectorAll('[data-c]').forEach(i=>i.style.display=g_sp.value=='c'?'':'none')}
+function gSv(){const t=T(),e=ge;e.ti=g_ti.value.trim();const fc=g_cat.value=='fondo común',v=+g_amt.value;e.amt=fc?Math.abs(v)*(g_fd.value=='-1'?-1:1):v;if(!e.ti||!v||(!fc&&v<0))return g_ti.focus();e.cat=g_cat.value;e.met=g_met.value;e.st=g_st.value;e.due=g_due.value;
+ const fr=$('#g_from');e.from=e.st!='bud'&&fr&&fr.style.display!='none'?fr.value:'';if(!e.from)delete e.from;
+ if(ge0.st=='bud'&&e.st!='bud'&&t.gs.some(x=>x.from==e.id&&x.st!='bud')){alert('Este previsto tiene gastos descontados. En vez de pasarlo a pagado, usa «Cerrar previsto».');return}if(e.st=='bud'){e.met='';e.due='';delete e.est}else if(ge0.st=='bud'&&e.est==null&&Math.abs(ge0.amt)>0&&Math.abs(ge0.amt)!=Math.abs(e.amt))e.est=Math.abs(ge0.amt);
+ if(t.groups.length>1&&fc){e.pay=g_pay.value;e.sp='eq';e.inc=[e.pay];e.sh={}}else if(t.groups.length>1){e.pay=g_pay.value;e.sp=g_sp.value;e.inc=[...document.querySelectorAll('[data-g]:checked')].map(i=>i.dataset.g);e.sh={};document.querySelectorAll('[data-c]').forEach(i=>e.sh[i.dataset.c]=+i.value||0);
+  if(!e.inc.length)return alert('Elige entre quién se reparte.');if(e.sp=='c'&&Math.abs(e.inc.reduce((a,g)=>a+e.sh[g],0)-e.amt)>0.01)return alert('Los importes deben sumar '+e.amt+' €.')}
+ if(e.st!='bud'&&e.met)t.lm=e.met;if(e.from){t.lf=t.lf||{};t.lf[e.cat]=e.from}const k=t.gs.findIndex(x=>x.id==e.id);k<0?t.gs.push(e):t.gs[k]=e;dg.close();save();render()}
+
+let EM=false,tmr,UD,utm;const H=new Map(),BK='viajes_bk',ce=()=>!ro()&&EM;
+const al=s=>esc(s).replace(/(https?:\/\/|www\.)[^\s<]+[^\s<.,;:!?)]/g,u=>`<a href="${/^www\./.test(u)?'https://'+u:u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?|^www\./,'').split('/')[0]}</a>`);
+const nt=i=>{if(!i.n)return'';const lg=i.n.length>180||i.n.split('\n').length>3;return`<div class="nt ${lg?'cl':''}">${al(i.n)}</div>${lg?`<button class="mini" onclick="noteV('${i.id}')">Ver todo</button>`:''}`};
+function noteV(id){const i=(find(id)||{}).i||T().ideas.find(x=>x.id==id)||T().notes.find(x=>x.id==id)||(T().places||[]).find(x=>x.id==id);dg.innerHTML=`<h2 style="margin-top:0">${esc(i.ti)}</h2><div style="white-space:pre-wrap;max-height:65vh;overflow:auto">${al(i.n)}</div><div class="r"><button onclick="dg.close()">Cerrar</button></div>`;dg.showModal()}
+function toggleEM(){EM=!EM;rst();render()}
+function rst(){clearTimeout(tmr);if(EM)tmr=setTimeout(()=>{if(document.querySelector('dialog[open]'))return rst();EM=false;render()},3e5)}
+['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{if(EM)rst()}));
+function stamp(t,init){const f=(o,x)=>{if(!o||!o.id)return;const s=JSON.stringify(x||o,(k,v)=>k=='mt'?undefined:v);if(H.get(o.id)!==s){H.set(o.id,s);if(!init)o.mt=new Date().toISOString()}};
+ t.days.forEach(d=>{f(d,{...d,it:0});d.it.forEach(i=>f(i))});[...t.ideas,...t.links,...t.gs,...t.pays,...t.groups,...t.lists.g,...t.lists.t,...t.notes,...t.glinks,...(t.maps||[]),...(t.pg||[]),...(t.pt||[]),...(t.places||[]),...(t.aud||[])].forEach(o=>f(o))}
+function bk(t){try{const l=BKM.filter(x=>x.id==t.id).pop();if(l&&Date.now()-new Date(l.at)<6e5)return;BKM.push({id:t.id,at:new Date().toISOString(),j:JSON.stringify(t)});const m=BKM.filter(x=>x.id==t.id);while(m.length>4)BKM.splice(BKM.indexOf(m.shift()),1);dbSet('bk',BKM).catch(()=>{if(LSMODE){try{localStorage.removeItem(BK)}catch(_){}BKM=[]}})}catch(e){}}
+function bkTrim(){BKM.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);const c={};let ch=false;for(let i=BKM.length-1;i>=0;i--){const id=BKM[i].id;c[id]=(c[id]||0)+1;if(c[id]>4){BKM.splice(i,1);ch=true}}return ch}
+function bkUI(t){const a=BKM.filter(x=>x.id==t.id).reverse();return sec('cop','Copias automáticas',`<p class="m">${spOn()?'Cambios sin subir a Drive: '+((S.copia||{}).cambios||0):'Cambios sin exportar: '+(t.ch||0)}. El navegador guarda aquí hasta 4 versiones recientes de este viaje.</p>${a.map(x=>`<div class="r">${new Date(x.at).toLocaleString('es')}<button onclick="bkRes('${x.at}')">Restaurar</button></div>`).join('')||'<p class="m">Aún no hay copias.</p>'}`)}
+function bkRes(at){const x=BKM.find(y=>y.id==S.cur&&y.at==at);if(!x||!confirm('¿Restaurar la copia del '+new Date(at).toLocaleString('es')+'? Sustituye el estado actual (podrás deshacer unos segundos).'))return;U('Copia restaurada');const t=JSON.parse(x.j);S.trips[S.trips.findIndex(y=>y.id==t.id)]=t;stamp(t,1);save();render()}
+/* V12: con Drive conectado, el aviso es de cambios sin subir a Drive; sin Drive, de cambios sin exportar */
+const bn=t=>{if(ro())return'';if(spOn()){const n=(S.copia||{}).cambios||0;return n>=25?`<div class="card pend">☁️ ${n} cambios sin subir a Drive. <button class="mini" onclick="drvUp()">Subir ahora</button></div>`:''}return(t.ch||0)>=25?`<div class="card pend">⚠️ ${t.ch} cambios sin exportar. <button class="mini" onclick="go('inf')">Ir a Más</button></div>`:''};
+function U(m){const t=T();UD={j:JSON.stringify(t)};toast(m,1)}
+/* toast(m,1) = con «Deshacer»; toast(m, ms>1) = mensaje durante ms (bloque SP); toast('') = ocultar */
+function toast(m,u){let e=$('#ts');if(!e){e=document.createElement('div');e.id='ts';document.body.appendChild(e)}clearTimeout(utm);if(!m){e.style.display='none';return}const und=u===1||u===true;e.innerHTML='<span>'+esc(m)+'</span>'+(und?'<button onclick="undo()">Deshacer</button>':'');e.style.display='flex';utm=setTimeout(()=>e.style.display='none',typeof u=='number'&&u>1?u:9000)}
+function undo(){if(!UD)return;const t=JSON.parse(UD.j),k=S.trips.findIndex(x=>x.id==t.id);k<0?S.trips.push(t):S.trips[k]=t;S.cur=t.id;stamp(t,1);if(UD.bk&&UD.bk.length){BKM.push(...UD.bk);bkTrim();dbSet('bk',BKM).catch(()=>{})}if(UD.loc)Object.assign(S.local,UD.loc);UD=null;$('#ts').style.display='none';save();render()}
+
+async function sendF(f,ti,dl){if(!dl&&!matchMedia('(pointer:fine)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:ti});return}catch(e){if(e.name=='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function repUI(){const t=T(),r=ro(),mu=t.groups.length>1,ck=(i,l,v,c)=>`<label><input type="checkbox" id="${i}" class="${c||''}" ${v?'checked':''} onchange="rpSync()"><span>${l}</span></label>`;
+ dg.innerHTML=`<h2 style="margin-top:0">Crear informe</h2><div class="rc"><p class="m">Cada casilla incluye solo su sección.</p><div class="r"><button type="button" onclick="rpAll(1)">Marcar todo</button><button type="button" onclick="rpAll(0)">Ninguno</button></div>
+${ck('r_it','Itinerario',1,'rs')}<div class="sub"><select id="r_day" aria-label="Día del itinerario"><option value="all">Todo el viaje</option>${t.days.map(d=>`<option value="${d.id}">${esc(dl(d))}</option>`).join('')}</select>${ck('r_n','Incluir notas',1,'ro')}${ck('r_u','Incluir enlaces web completos',1,'ro')}</div>
+${ck('r_id','Otras ideas para el viaje',1,'rs')}${ck('r_ln','Enlaces del viaje',1,'rs')}${ck('r_ei','Enlaces del itinerario',1,'rs')}${ck('r_pl','Lugares guardados',1,'rs')}${ck('r_nt','Notas del viaje',1,'rs')}
+${r?'':ck('r_li','Tareas pendientes y listas',1,'rs')+ck('r_gs','Presupuesto',0,'rs')+`<div class="sub">${ck('r_g1','Resumen',1,'ro gsub')}${ck('r_g2','Por categoría',1,'ro gsub')}${ck('r_g3','Gastos realizados (pagados y pendientes)',1,'ro gsub')}${ck('r_g4','Gastos previstos',1,'ro gsub')}${ck('r_g5','Previsto vs real',1,'ro gsub')}${mu?ck('r_g6','Cuentas entre grupos',1,'ro gsub'):''}</div>`}
+<hr>${ck('r_pk','Formato de bolsillo (solo horas y lugares, letra grande)',0)}</div>
+<div class="stk"><div id="r_msg" class="wn" role="alert"></div><div class="r"><button class="p" onclick="repGo(0)">Ver / PDF</button><button onclick="repGo(1)">Texto (.txt)</button><button onclick="dg.close()">Cancelar</button></div></div>`;rpSync();dg.showModal()}
+function rpSync(){const c=i=>!!$('#'+i)&&$('#'+i).checked,pk=c('r_pk'),it=c('r_it');$('#r_day').disabled=!it;['r_n','r_u'].forEach(i=>$('#'+i).disabled=!it||pk);document.querySelectorAll('#dg .gsub').forEach(e=>e.disabled=!c('r_gs'));const m=$('#r_msg');if(m)m.textContent=''}
+function rpAll(v){document.querySelectorAll('#dg .rs,#dg .ro').forEach(e=>e.checked=!!v);rpSync()}
+function rpMsg(m){const e=$('#r_msg');e.textContent='⚠️ '+m;e.scrollIntoView({block:'nearest'})}
+function repGo(m){const g=i=>{const e=$('#'+i);return!!e&&e.checked},o={it:g('r_it'),day:$('#r_day').value,id:g('r_id'),ln:g('r_ln'),ei:g('r_ei'),pl:g('r_pl'),nt:g('r_nt'),li:g('r_li'),gs:g('r_gs'),n:g('r_n'),u:g('r_u'),pk:g('r_pk'),g1:g('r_g1'),g2:g('r_g2'),g3:g('r_g3'),g4:g('r_g4'),g5:g('r_g5'),g6:g('r_g6')};
+ if(o.gs&&!(o.g1||o.g2||o.g3||o.g4||o.g5||o.g6))return rpMsg('En Presupuesto marca al menos una opción, o desmarca Presupuesto.');
+ if(!(o.it||o.id||o.ln||o.ei||o.pl||o.nt||o.li||o.gs))return rpMsg('Marca al menos una sección para crear el informe.');
+ const B=repB(o);dg.close();
+ if(m)return sendF(new File([repT(B)],T().name.replace(/\W+/g,'_')+'_informe.txt',{type:'text/plain'}),T().name);
+ rp.className=o.pk?'big':'';rp.innerHTML='<div class="tb"><button onclick="print()">Imprimir / Guardar PDF</button><button onclick="rp.hidden=true">Cerrar</button></div>'+repH(B);rp.hidden=false;rp.scrollTop=0}
+const fd=s=>s?s.split('-').reverse().join('/'):'',sg=c=>(c>0?'+':'')+eur(c),cc=e=>Math.round(e.amt*100);
+function rng(t){const D=t.days.map(d=>d.date).filter(Boolean).sort(),f=s=>new Date(s+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});return!D.length?'Sin fechas':D[0]==D[D.length-1]?f(D[0]):f(D[0])+' – '+f(D[D.length-1])}
+function repB(o){const t=T(),B=[],pk=o.pk,n=o.n&&!pk,u=o.u&&!pk,mu=t.groups.length>1,nd=t.days.length;
+ B.push({k:'cover',t:t.name,r:rng(t),d:nd+(nd==1?' día':' días'),g:'Generado el '+new Date().toLocaleDateString('es')+' · Gestor de viajes V'+APP_V+' · versión del viaje '+(t.v||1)});
+ if(o.it){B.push({k:'h2',t:'Itinerario'});(o.day=='all'?t.days:t.days.filter(d=>d.id==o.day)).forEach(d=>{B.push({k:'day',t:dl(d)||'Día sin fecha'});if(!d.it.length)return B.push({k:'p',t:'Sin actividades.'});
+   B.push({k:'tbl',cls:'it',cols:[{h:'Hora'},{h:'Actividad'}],rows:d.it.map(i=>{const s=[];if(i.pl)s.push('Lugar: '+i.pl);if(n&&i.n)s.push(i.n);if(u&&i.u)s.push('Web: '+i.u);return[i.t||'--:--',{t:i.ti,g:i.st!='ok'&&ST[i.st]?ST[i.st].toLowerCase():'',c:i.st,s:s.join('\n')}]})})})}
+ if(o.id){B.push({k:'h2',t:'Otras ideas para el viaje'});if(!t.ideas.length)B.push({k:'p',t:'No hay otras ideas.'});t.ideas.forEach(x=>{const s=[];if(x.pl)s.push('Lugar: '+x.pl);if(!pk&&x.n)s.push(x.n);if(!pk&&x.u)s.push('Web: '+x.u);B.push({k:'li',t:x.ti,s:s.join('\n')})})}
+ if(o.ln){B.push({k:'h2',t:'Enlaces del viaje'});if(!t.links.length)B.push({k:'p',t:'No hay enlaces del viaje.'});t.links.forEach(x=>B.push({k:'li',t:x.l,s:x.u}))}
+ if(o.ei){B.push({k:'h2',t:'Enlaces del itinerario'});let z=0;t.days.forEach(d=>d.it.forEach(i=>{const s=[];if(i.u)s.push(i.u);if(i.pl)s.push('Lugar: '+i.pl);if(s.length){z++;B.push({k:'li',t:i.ti+' ('+dl(d)+')',s:s.join('\n')})}}));if(!z)B.push({k:'p',t:'Ninguna actividad tiene enlace ni lugar.'})}
+ if(o.pl){B.push({k:'h2',t:'Lugares guardados'});const PL=t.places||[];if(!PL.length)B.push({k:'p',t:'No hay lugares guardados.'});[['ir','Para ir'],['rec','Recuerdos (sitios que nos gustaron)']].forEach(([k,h])=>{const L=PL.filter(p=>p.ty==k);if(!L.length)return;B.push({k:'h3',t:h+' ('+L.length+')'});L.forEach(p=>{const s=[];if(p.d)s.push(fd(p.d)+(p.h?' '+p.h:''));if(p.ad)s.push(p.ad);if(p.la!=null)s.push(mapU(p.la+','+p.lo));if(!pk&&p.n)s.push(p.n);B.push({k:'li',t:p.ti,s:s.join('\n')})})})}
+ if(o.nt){B.push({k:'h2',t:'Notas del viaje'});if(!t.notes.length)B.push({k:'p',t:'Sin notas.'});t.notes.forEach(x=>B.push({k:'li',t:x.ti,s:x.n}))}
+ if(o.li&&!ro()){B.push({k:'h2',t:'Tareas pendientes y listas'});const p=[];t.days.forEach(d=>d.it.filter(i=>i.st=='pend').forEach(i=>p.push([i.ti,dl(d),fd(dt(i,t))||'—'])));
+  B.push({k:'h3',t:'Por confirmar ('+p.length+')'});if(p.length)B.push({k:'tbl',cols:[{h:'Actividad'},{h:'Día'},{h:'Fecha límite'}],rows:p});else B.push({k:'p',t:'Nada pendiente.'});
+  [['Lista del viaje',t.lists.t],['Lista genérica',t.lists.g]].forEach(([h,l])=>{B.push({k:'h3',t:h+' ('+l.filter(x=>S.local[x.id]).length+'/'+l.length+' hechas)'});if(l.length)B.push({k:'tbl',cols:[{h:'✓',w:'8%'},{h:'Tarea'},{h:'Fecha límite',w:'24%'}],rows:l.map(x=>[S.local[x.id]?'[x]':'[ ]',x.ti,fd(dt(x,t))||'—'])});else B.push({k:'p',t:'Vacía.'})})}
+ if(o.gs&&!ro()){const k=calc(t),me=k.sp[t.me]||0,mn=mu?me:k.tot,mpd=mu?k.mePend:k.pend,mp=mu?k.mb:k.bt,est=mn+mp,bd=Math.round((t.bud||0)*100),df=bd-est,den=Math.max(bd,est,1),sf=mu?' (tu parte)':'',my=e=>shares(t,e)[t.me]||0;
+  B.push({k:'h2',t:'Presupuesto',pg:1});
+  if(o.g1){B.push({k:'h3',t:'Resumen'+sf});const r=[];if(bd)r.push(['Presupuesto máximo',eur(bd)]);r.push(['Pagado',eur(mn-mpd)],['Pendiente de pagar',eur(mpd)],['Previsto (estimado)',eur(mp)],[mu?'Total estimado (tu parte)':'Total estimado del viaje',eur(est),'tot']);if(mu)r.push(['Total estimado del viaje (todos los grupos)',eur(k.tot+k.bt)]);if(bd)r.push([df>=0?'Te quedan':'Exceso sobre el presupuesto',eur(Math.abs(df)),df>=0?'ok':'ex']);
+   B.push({k:'kv',rows:r});if(bd)B.push({k:'bar',a:Math.max(0,mn/den),b:Math.max(0,mp/den),x:df<0,p:Math.round(est/bd*100)})}
+  if(o.g2){B.push({k:'h3',t:'Por categoría'+sf});const cs=[...new Set([...Object.keys(k.cat),...Object.keys(k.bcat)])].map(c=>[c,k.cat[c]||0,k.bcat[c]||0]).sort((a,b)=>(b[1]+b[2])-(a[1]+a[2]));
+   if(cs.length)B.push({k:'tbl',cols:[{h:'Categoría'},{h:'Pagado + pendiente',a:'r'},{h:'Previsto',a:'r'},{h:'Total',a:'r'}],rows:cs.map(([c,a,b])=>[c,eur(a),eur(b),eur(a+b)]),foot:[['Total',eur(cs.reduce((s,x)=>s+x[1],0)),eur(cs.reduce((s,x)=>s+x[2],0)),eur(cs.reduce((s,x)=>s+x[1]+x[2],0))]]});else B.push({k:'p',t:'Sin gastos.'})}
+  if(o.g3){B.push({k:'h3',t:'Gastos realizados (pagados y pendientes)'});const R=t.gs.filter(e=>e.st!='bud');
+   if(R.length){const cols=[{h:'Concepto'},{h:'Categoría'}];if(mu)cols.push({h:'Paga'});cols.push({h:'Método'},{h:'Estado'},{h:'Importe',a:'r'});if(mu)cols.push({h:'Tu parte',a:'r'});
+    const row=e=>{const r=[e.ti+(e.amt<0?' (devolución)':''),e.cat];if(mu)r.push(gn(t,e.pay));r.push(e.met||'—',e.st=='pend'?'Pendiente'+(e.due?' · hasta '+fd(e.due):''):'Pagado',eur(cc(e)));if(mu)r.push(eur(my(e)));return r};
+    const sum=L=>L.reduce((s,e)=>s+cc(e),0),sm=L=>L.reduce((s,e)=>s+my(e),0),f=(l,L)=>{const r=cols.map(()=>'');r[0]=l;r[cols.length-(mu?2:1)]=eur(sum(L));if(mu)r[cols.length-1]=eur(sm(L));return r};
+    B.push({k:'tbl',cols,rows:R.map(row),foot:[f('Subtotal gastos realizados',R),f('…de los cuales pendientes de pago',R.filter(e=>e.st=='pend'))]})}else B.push({k:'p',t:'Sin gastos realizados.'})}
+  if(o.g4){B.push({k:'h3',t:'Gastos previstos'});const P=t.gs.filter(e=>e.st=='bud');
+   if(P.length){const cols=[{h:'Concepto'},{h:'Categoría'}];if(mu)cols.push({h:'Paga'});const ip=cols.length;cols.push({h:'Previsto',a:'r'},{h:'Gastado',a:'r'},{h:'Queda',a:'r'});if(mu)cols.push({h:'Tu parte',a:'r'});const f=cols.map(()=>'');f[0]='Subtotal previsto';const Bs=P.map(e=>bolsa(t,e));f[ip]=eur(P.reduce((s,e)=>s+cc(e),0));f[ip+1]=eur(Bs.reduce((s,b)=>s+b.g,0));f[ip+2]=eur(Bs.reduce((s,b)=>s+b.q,0));if(mu)f[cols.length-1]=eur(P.reduce((s,e)=>s+my(e),0));
+    B.push({k:'note',t:'Estimaciones. «Gastado» es lo que ya se ha descontado de cada previsto; solo «Queda» cuenta como previsto en el total.'},{k:'tbl',cols,rows:P.map((e,i)=>{const r=[e.ti+(e.closed?' (cerrado)':''),e.cat];if(mu)r.push(gn(t,e.pay));r.push(eur(cc(e)),Bs[i].g?eur(Bs[i].g):'—',e.closed?'cerrado':eur(Bs[i].q));if(mu)r.push(eur(my(e)));return r}),foot:[f]})}else B.push({k:'p',t:'No hay gastos previstos.'})}
+  if(o.g5){B.push({k:'h3',t:'Previsto vs real'});const V=t.gs.filter(e=>e.st!='bud'&&e.est!=null),VB=t.gs.filter(e=>e.st=='bud').map(e=>[e,bolsa(t,e)]).filter(([e,b])=>e.closed||b.g>b.A);
+   if(V.length||VB.length){const E=[...V.map(e=>[e.ti,Math.round(e.est*100),cc(e)]),...VB.map(([e,b])=>[e.ti+(e.closed?' (cerrado)':' (en curso)'),b.A,b.g])];B.push({k:'tbl',cols:[{h:'Concepto'},{h:'Previsto',a:'r'},{h:'Real',a:'r'},{h:'Desviación (real − previsto)',a:'r'}],rows:E.map(([a,b,c])=>[a,eur(b),eur(c),sg(c-b)]),foot:[['Total',eur(E.reduce((s,x)=>s+x[1],0)),eur(E.reduce((s,x)=>s+x[2],0)),sg(E.reduce((s,x)=>s+x[2]-x[1],0))]]})}else B.push({k:'p',t:'Ningún gasto realizado tiene estimación previa (se crea al usar «Pasar a real» en un gasto previsto).'})}
+  if(o.g6&&mu){B.push({k:'h3',t:'Cuentas entre grupos'});const st=settle(k.net);if(st.length)B.push({k:'tbl',cols:[{h:'Debe'},{h:'A'},{h:'Importe',a:'r'}],rows:st.map(([a,b,m])=>[gn(t,a),gn(t,b),eur(m)])});else B.push({k:'p',t:'Todo saldado.'});
+   if(t.pays.length)B.push({k:'note',t:'Pagos entre grupos ya registrados:'},{k:'tbl',cols:[{h:'Fecha'},{h:'Pagó'},{h:'A'},{h:'Importe',a:'r'}],rows:t.pays.map(p=>[fd(p.d),gn(t,p.f),gn(t,p.t),eur(Math.round(p.a*100))])})}}
+ return B}
+const tc=c=>typeof c=='object'?c.t+(c.g?' ['+c.g.toUpperCase()+']':''):String(c??'');
+function repT(B){const W=64,L=[];
+ B.forEach(b=>{switch(b.k){
+  case'cover':L.push('='.repeat(W),b.t.toUpperCase(),b.r+' · '+b.d,b.g,'='.repeat(W));break;
+  case'h2':L.push('',b.t.toUpperCase(),'='.repeat(W));break;
+  case'h3':L.push('',b.t,'-'.repeat(Math.min(W,b.t.length)));break;
+  case'day':L.push('','['+b.t+']');break;
+  case'p':L.push(b.t);break;
+  case'note':L.push('Nota: '+b.t);break;
+  case'li':L.push('- '+b.t);if(b.s)b.s.split('\n').forEach(x=>L.push('    '+x));break;
+  case'kv':{const lw=Math.max(...b.rows.map(r=>r[0].length)),vw=Math.max(...b.rows.map(r=>r[1].length));b.rows.forEach(r=>{if(r[2]=='tot')L.push('-'.repeat(lw+vw+4));L.push(r[0]+' '+'.'.repeat(lw-r[0].length+2)+' '+r[1].padStart(vw))});break}
+  case'bar':{const N=30,a=Math.round(b.a*N),c=Math.min(N-a,Math.round(b.b*N));L.push('['+'#'.repeat(a)+'+'.repeat(c)+'.'.repeat(N-a-c)+'] '+b.p+' % del presupuesto'+(b.x?' (EXCESO)':''),'  # pagado y pendiente   + previsto');break}
+  case'tbl':{if(b.cls=='it'){b.rows.forEach(r=>{L.push('  '+String(r[0]).padEnd(5)+'  '+tc(r[1]));if(r[1].s)r[1].s.split('\n').forEach(x=>L.push('         '+x))});break}
+   const cs=b.cols,MW=34,wr=x=>{x=String(x??'');if(x.length<=MW)return[x];const o=[];let l='';x.split(' ').forEach(w=>{if(l&&(l+' '+w).length>MW){o.push(l);l=w}else l=l?l+' '+w:w});if(l)o.push(l);return o},
+    prep=r=>{const ls=r.map(x=>wr(tc(x))),h=Math.max(...ls.map(a=>a.length));return Array.from({length:h},(_,k)=>ls.map(a=>a[k]||''))},
+    Hh=prep(cs.map(c=>c.h)),R=b.rows.map(prep),F=(b.foot||[]).map(prep),w=cs.map((c,i)=>Math.max(...[...Hh,...R.flat(),...F.flat()].map(r=>r[i].length))),
+    row=r=>r.map((x,i)=>cs[i].a=='r'?x.padStart(w[i]):x.padEnd(w[i])).join('  ').trimEnd(),sep=()=>'-'.repeat(w.reduce((a,x)=>a+x,0)+2*(w.length-1));
+   Hh.forEach(l=>L.push(row(l)));L.push(sep());R.forEach(g=>g.forEach(l=>L.push(row(l))));if(F.length){L.push(sep());F.forEach(g=>g.forEach(l=>L.push(row(l))))}break}
+ }});return L.join('\n')+'\n'}
+function repH(B){let c=0;const lk=s=>esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g,u=>`<a href="${u}">${u}</a>`),
+ cell=x=>typeof x=='object'?`<div class="ct">${esc(x.t)}${x.g?`<span class="tg ${x.c||''}">${esc(x.g)}</span>`:''}</div>${x.s?`<div class="s">${lk(x.s)}</div>`:''}`:esc(x).replace(/^\[x\]$/,'☑').replace(/^\[ \]$/,'☐'),
+ td=(cs,r,cl)=>`<tr${cl?` class="${cl}"`:''}>${r.map((x,i)=>`<td class="${cs[i].a=='r'?'ar':''}">${cell(x)}</td>`).join('')}</tr>`;
+ return'<div class="doc">'+B.map(b=>{switch(b.k){
+  case'cover':return`<div class="cover"><div class="eb">Informe de viaje</div><h1>${esc(b.t)}</h1><div class="rg">${esc(b.r)} · ${esc(b.d)}</div><div class="gn">${esc(b.g)}</div></div>`;
+  case'h2':return`<h2 class="${c++&&b.pg?'pg':''}">${esc(b.t)}</h2>`;
+  case'h3':return`<h3>${esc(b.t)}</h3>`;
+  case'day':return`<div class="day">${esc(b.t)}</div>`;
+  case'p':return`<p>${esc(b.t)}</p>`;
+  case'note':return`<p class="nt2">${esc(b.t)}</p>`;
+  case'li':return`<div class="li"><b>${esc(b.t)}</b>${b.s?`<div class="s">${lk(b.s)}</div>`:''}</div>`;
+  case'kv':return`<table class="kv"><tbody>${b.rows.map(r=>`<tr class="${r[2]||''}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`;
+  case'bar':return`<div class="pbar ${b.x?'x':''}"><i class="a" style="width:${(b.a*100).toFixed(1)}%"></i><i class="b" style="width:${Math.min(100-b.a*100,b.b*100).toFixed(1)}%"></i></div><div class="s">Sólido: pagado y pendiente · Rayado: previsto · Total estimado: ${b.p} % del presupuesto</div>`;
+  case'tbl':return`<div class="tw"><table class="t ${b.cls||''}">${b.cls=='it'?'':`<thead><tr>${b.cols.map(x=>`<th class="${x.a=='r'?'ar':''}" ${x.w?`style="width:${x.w}"`:''}>${esc(x.h)}</th>`).join('')}</tr></thead>`}<tbody>${b.rows.map(r=>td(b.cols,r)).join('')}${(b.foot||[]).map(r=>td(b.cols,r,'ft')).join('')}</tbody></table></div>`;
+  default:return''}}).join('')+'</div>'}
+
+/* ---------- Copia de seguridad completa y puente de Drive ---------- */
+/* Utilidades que espera el bloque SP: hoja show(html)/closeSh(). No es un <dialog> modal, para que los cuadros
+   de contraseña del bloque SP queden por encima y se puedan usar */
+function show(html){['#dg','#dlg'].forEach(s=>{const d=$(s);if(d&&d.open)d.close()});$('#shBody').innerHTML=html;$('#sh').hidden=false}
+function closeSh(){$('#shBody').querySelectorAll('input').forEach(i=>i.value='');$('#shBody').innerHTML='';$('#sh').hidden=true;DX=null}
+/* Enganches (sección 5 del MD): la copia contiene TODOS los viajes, marcas de listas y sugerencias */
+async function spData(){return{state:JSON.parse(JSON.stringify(S)),sug:JSON.parse(JSON.stringify(SUG))}}
+function spValid(d){const o=x=>!!x&&typeof x=='object'&&!Array.isArray(x);return o(d)&&o(d.state)&&Array.isArray(d.state.trips)&&d.state.trips.every(t=>o(t)&&typeof t.name=='string'&&Array.isArray(t.days))&&(d.sug==null||Array.isArray(d.sug))}
+async function spHas(){return S.trips.length>0||SUG.length>0}
+async function spApply(d){ // solo se llama tras leer, descifrar y validar la copia entera y descargar la copia previa
+ if(!LOADED)throw new Error('almacenamiento no leído');
+ const prev=JSON.stringify(S),prevS=JSON.stringify(SUG),st=JSON.parse(JSON.stringify(d.state));
+ H.clear();load(st);if(Array.isArray(d.sug))SUG=d.sug;S.copia={...(S.copia||{}),cambios:((S.copia||{}).cambios||0)+1};
+ clearTimeout(svT);svT=null;
+ try{await dbSet('state',S);await dbSet('sug',SUG)}catch(e){H.clear();load(JSON.parse(prev));SUG=JSON.parse(prevS);render();alert('No se pudo guardar la copia restaurada. Tus datos no han cambiado.');throw e}
+ UD=null;EM=false;tab='it';vw=undefined;lc=undefined;render()}
+async function spDone(now){S.copia={...(S.copia||{}),ultimo:now,cambios:0};S.trips.forEach(x=>x.ch=0);save(2);render()} /* V12: una copia completa (Drive o archivo) cubre también los cambios de cada viaje */
+/* Aviso de copia al entrar: más de N meses o N cambios sin copia (configurable en Más › Copia de seguridad) */
+function cpCh(){S.copia=S.copia||{};S.copia.cambios=(S.copia.cambios||0)+1;sched()}
+const cpCfg=()=>{const c=S.copia||{};return{m:Math.max(1,Math.min(24,+c.meses||1)),n:Math.max(1,Math.min(999,+c.umbral||1))}};
+function cpToca(){if(!S.trips.length&&!SUG.length)return false;const c=S.copia||{},u=Date.parse(c.ultimo||'')||0,k=cpCfg();return!u||(c.cambios||0)>=k.n||Date.now()-u>k.m*30*864e5}
+function cpSet(k,v){S.copia=S.copia||{};S.copia[k]=Math.max(1,Math.floor(+v)||1);save(2);render();toast('Guardado',1500)}
+function cpAviso(){if(!LOADED||!cpToca()||document.querySelector('dialog[open]')||!$('#sh').hidden)return;const c=S.copia||{},u=Date.parse(c.ultimo||'')||0,n=c.cambios||0;
+ const why=!u?'Aún no has hecho ninguna copia de seguridad completa.':n?`Tienes ${n} ${n==1?'cambio':'cambios'} sin copia (última: ${new Date(u).toLocaleDateString('es')}).`:`Tu última copia completa es del ${new Date(u).toLocaleDateString('es')}.`;
+ dg.innerHTML=`<h2 style="margin-top:0">💾 Copia de seguridad</h2><p class="m">${esc(why)} La copia incluye todos los viajes, gastos, listas y sugerencias.</p><div class="r">${spOn()?'<button class="p" onclick="dg.close();drvUp()">☁️ Subir a Drive</button>':'<button class="p" onclick="dg.close();MO.drv=true;tab=\'mas\';render();drvConn()">☁️ Conectar con Drive</button>'}<button onclick="dg.close();expSp()">🔐 Descargar cifrada</button><button onclick="dg.close()">Ahora no</button></div>`;dg.showModal()}
+/* Copia completa SIN cifrar (solo si lo decides tú): se restaura igual que la cifrada */
+async function expPlain(){if(!confirm('Esta copia se puede leer con cualquier editor (incluye gastos y notas privadas). ¿Descargarla?'))return;const now=new Date().toISOString();spDl(new Blob([JSON.stringify({app:APP,ver:VER,v:1,date:now,data:await spData()})],{type:'application/json'}),`${FN}_v${VER}_completa_abierta_${now.slice(0,10)}.json`);await spDone(now);toast('Copia sin cifrar descargada',2500)}
+/* «Restaurar desde un archivo» de la tarjeta de Drive: un viaje suelto (.json/.txt) va al importador de viajes (no sustituye el resto) */
+async function impArch(e){const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!await isGdc(f)){let o=null;try{o=JSON.parse((await f.text()).replace(/^﻿/,''))}catch(x){}if(!o||o.app=='viajes'||o.trip||Array.isArray(o.days))return im(await f.text())}
+ let h=null;try{const c=await spGet();h=c&&c.bp}catch(x){}await spRestoreFile(f,h)}
+function cpUI(vacia){const c=S.copia||{},k=cpCfg(),u=c.ultimo?new Date(c.ultimo).toLocaleString('es'):'nunca';
+ const body=`<div class="card drv">${drvUI().replace('onchange="impSp(event)"','onchange="impArch(event)"')}</div><p class="m">Última copia completa: ${u} · cambios desde entonces: ${c.cambios||0}. En «Restaurar desde un archivo», una copia completa (.gdc o .json) sustituye todo (antes descarga una copia previa); un viaje suelto (.json/.txt) se importa como siempre, sin tocar los demás.</p>`+
+ (vacia?'':`<div class="r"><label>Avisar al entrar si pasan más de <input type="number" min="1" max="24" value="${k.m}" style="width:64px" onchange="cpSet('meses',this.value)"> meses</label><label>o hay <input type="number" min="1" max="999" value="${k.n}" style="width:72px" onchange="cpSet('umbral',this.value)"> cambios sin copia</label></div><div class="r"><button onclick="expPlain()">Copia completa sin cifrar (.json)</button></div><p class="m">No uses «Borrar datos de sitios» para github.io en el navegador (borra todas tus apps a la vez) y, al desinstalar la app en un ordenador, no marques «Borrar también los datos de Chrome».</p>`);
+ return vacia?`<h2>Restaurar o conectar Drive</h2>${body}`:sec('drv','Copia de seguridad (Drive)',body)}
+/* SP:inicio · (en esta app la función de descarga del bloque se llama spDl, porque dl ya es la etiqueta de los días) · Seguridad solo para el puente de Drive (ver «Seguridad solo para el puente.MD»)
+   - Sin contraseña maestra, sin bloqueo, sin huella al entrar.
+   - Dirección + clave del puente + contraseña de copias se guardan CIFRADAS con una clave del
+     dispositivo AES-GCM NO EXTRAÍBLE (CryptoKey guardada en una base IndexedDB propia).
+   - Las copias que van a Drive salen cifradas (.gdc, mismo formato que la Fase 1).
+   - La huella (opcional) solo se pide para VER/CAMBIAR la conexión o BORRAR copias de Drive. */
+const SPX='gv',DAPP='viajes',MG='GVENC1\n';          // ← Gestor de viajes: prefijo gv, carpeta Apps/Backups/viajes, cabecera GVENC1
+const SPL=SPX+'_pte',SPDB=SPX+'_pte_db';
+const te=new TextEncoder(),td=new TextDecoder(),CH=4194304,IT=250000,PART=3145728,SPAD=te.encode(SPX+'/pte/v1'),PUV=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]+\/exec$/;
+const b64=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rnd=n=>crypto.getRandomValues(new Uint8Array(n)),u32=n=>{const a=new Uint8Array(4);new DataView(a.buffer).setUint32(0,n);return a},rd32=u=>new DataView(u.buffer,u.byteOffset).getUint32(0);
+const hex=u=>[...new Uint8Array(u)].map(b=>b.toString(16).padStart(2,'0')).join(''),sleep=ms=>new Promise(r=>setTimeout(r,ms)),sha=async s=>hex(await crypto.subtle.digest('SHA-256',te.encode(s)));
+const kdf=async(p,s,it)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:it},await crypto.subtle.importKey('raw',te.encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const enc=async(k,d,n)=>{const iv=rnd(12);return{iv,ct:new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:u32(n)},k,d))}},dcr=(k,iv,ct,n)=>crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:u32(n)},k,ct);
+const askPw=(t,two)=>new Promise(r=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000a;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px';d.innerHTML=`<div class="shb"><b style="white-space:pre-wrap">${esc(t)}</b><input type="password" autocomplete="off" id="p1" placeholder="Contraseña">${two?'<input type="password" autocomplete="off" id="p2" placeholder="Repite la contraseña">':''}<div class="btns"><button id="ok">Aceptar</button><button id="no">Cancelar</button></div></div>`;document.body.appendChild(d);const f=d.querySelector('#p1'),x=v=>{d.querySelectorAll('input').forEach(i=>i.value='');d.remove();r(v)};f.focus();
+const go1=()=>{const v=f.value;if(!v)return;if(two&&v.length<8)return alert('Mínimo 8 caracteres.');if(two&&d.querySelector('#p2').value!==v)return alert('Las contraseñas no coinciden.');x(v)};d.querySelector('#no').onclick=()=>x(null);d.querySelector('#ok').onclick=go1;d.addEventListener('keydown',e=>{if(e.key==='Enter')go1()})});
+/* 1) clave del dispositivo: no extraíble; ni la propia app puede leer sus bytes, solo usarla */
+function spDb(){return new Promise((res,rej)=>{const r=indexedDB.open(SPDB,1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function spKey(create){const db=await spDb();try{let k=await new Promise((res,rej)=>{const q=db.transaction('k').objectStore('k').get('dev');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)});
+if(!k&&create){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await new Promise((res,rej)=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(k,'dev');t.oncomplete=res;t.onerror=()=>rej(t.error)})}return k}finally{db.close()}}
+/* 2) conexión cifrada en localStorage[SPL] = {v,iv,ct,keep,last,cid}; ct = {u,k,bp} */
+let SP=(()=>{try{return JSON.parse(localStorage.getItem(SPL))||null}catch(e){return null}})(),SPC=null,DL=[],DX=null,DUP=0,DM='';
+const spOn=()=>!!(SP&&SP.ct),spSave=o=>{SP={...SP,...o};localStorage.setItem(SPL,JSON.stringify(SP))};
+async function spSet(c){const k=await spKey(true),iv=rnd(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:SPAD},k,te.encode(JSON.stringify(c))));spSave({v:1,iv:b64(iv),ct:b64(ct)});SPC=c}
+async function spGet(){if(SPC)return SPC;if(!spOn())return null;const k=await spKey(false);if(!k)throw'lost';try{SPC=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(SP.iv),additionalData:SPAD},k,ub64(SP.ct))))}catch(e){throw'lost'}return SPC}
+const spLost=()=>alert('No se pudo leer la conexión con Drive de este móvil (¿se borraron los datos del navegador?). Vuelve a conectar con la dirección, la clave y la contraseña de copias. Tus datos no han cambiado.');
+/* 3) autorización para cambios: huella si se activó; si no, o si falla, la contraseña de copias */
+async function spAuth(why){let c;try{c=await spGet()}catch(e){spLost();return null}if(!c)return null;
+if(SP.cid){try{await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub64(SP.cid)}],userVerification:'required',timeout:60000}});return c}catch(e){toast('Huella no disponible: usa la contraseña de copias',3000)}}
+const p=await askPw(why+'\n\nEscribe la contraseña de copias');if(p==null)return null;if(p!==c.bp){alert('Contraseña incorrecta.');return null}return c}
+async function spHuReg(){try{const cr=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:APP,id:location.hostname},user:{id:rnd(16),name:SPX+'-puente',displayName:APP+' · puente'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'preferred',userVerification:'required'},timeout:60000}});spSave({cid:b64(cr.rawId)});render();toast('Huella activada para los cambios del puente')}catch(e){toast('No se pudo activar la huella: se usará la contraseña de copias',3000)}}
+async function spHuella(){if(await spAuth('Activar la huella para el puente'))await spHuReg()}
+function spHuOff(){if(confirm('¿Dejar de pedir la huella? Los cambios se autorizarán con la contraseña de copias.')){spSave({cid:null});render()}}
+/* 4) copias cifradas (.gdc, idéntico a la Fase 1) */
+async function encBlob(bl,p,meta){const s=rnd(16),k=await kdf(p,s,IT),h=te.encode(JSON.stringify({app:APP,ver:VER,salt:b64(s),it:IT,ch:CH,date:new Date().toISOString(),...meta})),parts=[te.encode(MG),u32(h.length),h];let n=0;const w=async d=>{const{iv,ct}=await enc(k,d,n++);parts.push(u32(ct.length),iv,ct)};for(let i=0;i<bl.size;i+=CH)await w(new Uint8Array(await bl.slice(i,i+CH).arrayBuffer()));await w(te.encode('GD-FIN'));return new Blob(parts)}
+async function decFile(f,ask){let o=MG.length;const rd=async n=>{const u=new Uint8Array(await f.slice(o,o+n).arrayBuffer());if(u.length<n)throw'trunc';o+=n;return u},h=JSON.parse(td.decode(await rd(rd32(await rd(4)))));const p=await ask();if(p==null)return null;const k=await kdf(p,ub64(h.salt),h.it),out=[];let n=0;for(;;){const l=rd32(await rd(4)),iv=await rd(12),ct=await rd(l);let d;try{d=new Uint8Array(await dcr(k,iv,ct,n++))}catch(e){throw'pw'}if(o>=f.size){if(td.decode(d)!=='GD-FIN')throw'trunc';break}out.push(d)}return new Blob(out)}
+const isGdc=async f=>td.decode(new Uint8Array(await f.slice(0,MG.length).arrayBuffer()))===MG;
+const spDl=(bl,name)=>{const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+async function spPack(p,pre){const now=new Date().toISOString(),bl=await encBlob(new Blob([JSON.stringify({app:APP,ver:VER,v:1,date:now,data:await spData()})],{type:'application/json'}),p,{full:true});return{bl,now,name:`${FN}_v${VER}_${pre?'PREVIA_':''}completa_cifrada_${now.slice(0,10)}.gdc`}}
+/* abrir y restaurar una copia (.gdc o .json); nunca borra nada antes de leer y validar la copia entera */
+async function spRestoreFile(f,hint){let o,used=null;try{if(await isGdc(f)){const ask=async t=>{used=await askPw(t);return used};let bl;
+try{bl=await decFile(f,hint?async()=>{used=hint;return hint}:()=>ask('Contraseña de copias con la que se hizo esta copia'))}catch(er){if(er==='pw'&&hint)bl=await decFile(f,()=>ask('La contraseña de copias guardada no abre esta copia. Escribe la contraseña con la que se hizo'));else throw er}if(!bl)return null;o=JSON.parse(await bl.text())}else o=JSON.parse(await f.text())}
+catch(er){alert(er==='pw'?'Contraseña incorrecta o copia dañada. No se ha tocado nada.':er==='trunc'?'La copia está incompleta. No se ha tocado nada.':'El archivo no es una copia válida. No se ha tocado nada.');return null}
+if(o&&o.app&&!APPS.includes(o.app)){alert('Esta copia es de otra app («'+o.app+'»). No se ha tocado nada.');return null}
+const data=o&&o.app&&'data' in o?o.data:o;if(!spValid(data)){alert('La copia no tiene datos reconocibles de esta app. No se ha tocado nada.');return null}
+if(!confirm(`Copia${o.date?' del '+new Date(o.date).toLocaleString('es-ES'):''}.\n\nEsto sustituirá los datos actuales de esta app. ¿Continuar?`))return null;
+if(await spHas()){const p=used||(SPC&&SPC.bp);let ok=false;try{if(p){const r=await spPack(p,1);spDl(r.bl,r.name);ok=true}else ok=await spPrevOpen()}catch(e){ok=false}
+if(!ok){alert('No se pudo guardar la copia previa. No se ha tocado nada.');return null}if(!confirm('Se ha descargado una copia previa de tus datos actuales. ¿Continuar con la restauración?'))return null}
+await spApply(data);toast('Copia restaurada',3000);return{ok:1,pw:used}}
+async function spPrevOpen(){if(!confirm('No hay contraseña de copias para cifrar la copia previa: se descargará EN ABIERTO. Guárdala en un sitio seguro. ¿Seguir?'))return false;const now=new Date().toISOString();spDl(new Blob([JSON.stringify({app:APP,ver:VER,v:1,date:now,data:await spData()})],{type:'application/json'}),`${FN}_v${VER}_PREVIA_completa_abierta_${now.slice(0,10)}.json`);return true}
+async function impSp(e){const f=e.target.files[0];e.target.value='';if(!f)return;let h=null;try{const c=await spGet();h=c&&c.bp}catch(x){}await spRestoreFile(f,h)}
+async function expSp(){let c;try{c=await spGet()}catch(e){return spLost()}let p=c&&c.bp;if(!p){p=await askPw('Contraseña para cifrar esta copia (apúntala)',1);if(!p)return}const r=await spPack(p);spDl(r.bl,r.name);await spDone(r.now);toast('Copia cifrada descargada')}
+/* 5) protocolo con el puente (idéntico a la Fase 2: POST firmado con HMAC; la clave nunca viaja) */
+const hmac=async(k,m)=>hex(await crypto.subtle.sign('HMAC',await crypto.subtle.importKey('raw',te.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']),te.encode(m)));
+async function drvCall(c,a,pr,d){if(!PUV.test(c.u))throw'url';const ts=Date.now(),n=hex(rnd(16)),ps=JSON.stringify(pr||{}),dh=d?await sha(d):'',s=await hmac(c.k,['1',a,DAPP,ts,n,ps,dh].join('|'));let r,j;
+try{r=await fetch(c.u,{method:'POST',body:JSON.stringify({v:1,a,app:DAPP,ts,n,ps,d:d||'',s}),redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'})}catch(e){throw'net'}
+try{j=await r.json()}catch(e){throw'resp'}if(!j||!j.ok){DM=(j&&j.m)||'';throw(j&&j.e)||'int'}return j}
+async function drvTry(c,a,pr,d){for(let t=0;;t++){try{return await drvCall(c,a,pr,d)}catch(e){if((e==='net'||e==='resp'||e==='busy')&&t<2){await sleep(1500*(t+1));continue}throw e}}}
+const drvErr=e=>typeof e!=='string'?'Error: '+((e&&e.message)||e):({url:'La dirección del puente no es válida (debe ser https://script.google.com/…/exec).',net:'Sin conexión, o la dirección del puente no responde.',resp:'El puente no devolvió una respuesta válida. Revisa que la dirección termina en /exec y que la implementación es para «Cualquier usuario».',auth:'La clave del puente no coincide con la propiedad SECRET de Apps Script.',ts:'La hora del móvil no coincide con la de Google: activa la fecha y hora automáticas.',rep:'Petición repetida: inténtalo otra vez.',nosecret:'Al puente le falta la propiedad SECRET (o tiene menos de 16 caracteres).',busy:'El puente está ocupado: inténtalo en un minuto.',big:'Trozo demasiado grande para el puente.',app:'Nombre de carpeta no válido.',nf:'No se encontró esa copia en Drive.',sz:'Un trozo llegó incompleto: inténtalo otra vez.',miss:'La copia en Drive está incompleta: inténtalo otra vez.'}[e]||'Error del puente ('+e+(DM?': '+DM:'')+')');
+async function drvPutBlob(c,bl,name,now){const t=new Date(now),z=n=>String(n).padStart(2,'0'),id=`${t.getFullYear()}-${z(t.getMonth()+1)}-${z(t.getDate())}_${z(t.getHours())}-${z(t.getMinutes())}-${z(t.getSeconds())}_v${String(VER).replace(/[^0-9A-Za-z]/g,'-')}_completa`,tot=Math.max(1,Math.ceil(bl.size/PART));
+for(let i=0;i<tot;i++){toast(`Subiendo a Drive… ${i+1} de ${tot}`,6e4);const pt=bl.slice(i*PART,(i+1)*PART);await drvTry(c,'put',{id,i:i+1,sz:pt.size},b64(new Uint8Array(await pt.arrayBuffer())))}
+await drvTry(c,'fin',{id,total:tot,size:bl.size,name,keep:(SP&&SP.keep)||10});return id}
+async function drvGetBlob(c,it){const ps=[];for(let i=1;i<=it.t;i++){toast(`Descargando de Drive… ${i} de ${it.t}`,6e4);ps.push(ub64((await drvTry(c,'get',{id:it.id,i})).d))}const bl=new Blob(ps);if(bl.size!==it.s)throw'miss';return bl}
+/* 6) acciones de Drive. Subir NO pide nada */
+async function drvUp(){if(DUP)return toast('Ya hay una copia en curso');let c;try{c=await spGet()}catch(e){spLost();return drvConn()}if(!c)return drvConn();DUP=1;let wl=null;try{wl=navigator.wakeLock?await navigator.wakeLock.request('screen'):null}catch(e){}
+try{toast('Preparando copia…',6e4);const{bl,now,name}=await spPack(c.bp);await drvPutBlob(c,bl,name,now);spSave({last:now});await spDone(now);render();toast('Copia subida a Drive ✓',3000)}
+catch(e){toast('');alert('No se pudo subir la copia. Tus datos no han cambiado.\n'+drvErr(e))}finally{DUP=0;try{wl&&wl.release()}catch(e){}}}
+async function drvConn(){let c=null;if(spOn()){try{c=await spGet()}catch(e){c=null}if(c){c=await spAuth('Cambiar los datos del puente');if(!c)return}}
+show(`<h3>Conectar con Drive</h3><p class="mu">Copias en Apps/Backups/${DAPP}. Si ya tienes el puente de otra app, usa la misma dirección y clave.</p><label>Dirección del puente (termina en /exec)</label><input id="sp_u" inputmode="url" autocomplete="off" value="${esc(c?c.u:'')}" placeholder="https://script.google.com/macros/s/…/exec"><label>Clave del puente</label><input id="sp_k" type="password" autocomplete="off" placeholder="${c?'Guardada · vacía = no cambiarla':''}"><label>Contraseña de copias (cifra las copias · mínimo 8)</label><input id="sp_p" type="password" autocomplete="new-password" placeholder="${c?'Guardada · vacía = no cambiarla':''}"><input id="sp_p2" type="password" autocomplete="new-password" placeholder="Repite la contraseña de copias"><p class="mu">Apúntala: en un móvil nuevo, sin ella no se abren las copias. Puedes usar la misma en todas las apps. Nada de esto se muestra después ni viaja por la red.</p><div class="btns"><button onclick="drvSave()">Probar y guardar</button><button onclick="closeSh()">Cancelar</button></div>`)}
+async function drvSave(){const o=SPC||{},u=$('#sp_u').value.trim(),k=$('#sp_k').value.trim()||o.k||'',p=$('#sp_p').value,p2=$('#sp_p2').value,bp=p||o.bp||'';
+if(!PUV.test(u))return alert('La dirección debe ser la de la aplicación web: https://script.google.com/macros/s/…/exec');if(k.length<16)return alert('La clave del puente debe tener al menos 16 caracteres.');
+if(p&&p.length<8)return alert('La contraseña de copias debe tener al menos 8 caracteres.');if(p&&p!==p2)return alert('Las contraseñas de copias no coinciden.');if(!bp)return alert('Falta la contraseña de copias.');
+if(o.bp&&p&&p!==o.bp&&!confirm('Las copias que ya están en Drive (y las descargadas) seguirán necesitando la contraseña de copias ANTERIOR. ¿Cambiarla?'))return;
+toast('Probando conexión…',6e4);try{const j=await drvTry({u,k},'ping');await spSet({u,k,bp});if(!SP.keep)spSave({keep:10});closeSh();render();toast('Conectado · '+j.folder,3000);
+if(!SP.cid&&window.PublicKeyCredential&&confirm('¿Proteger con la huella los cambios de esta conexión?\n\nSolo se pedirá para cambiar los datos del puente o borrar copias de Drive. Nunca al entrar ni al subir copias.'))await spHuReg()}catch(e){toast('');alert(drvErr(e))}}
+async function drvTest(){let c;try{c=await spGet()}catch(e){return spLost()}if(!c)return;toast('Probando conexión…',6e4);try{const j=await drvTry(c,'ping');toast('');alert('Conexión correcta ✓\nCarpeta en Drive: '+j.folder)}catch(e){toast('');alert(drvErr(e))}}
+const drvKeep=v=>{spSave({keep:Math.max(2,Math.min(50,Math.floor(+v)||10))});toast('Guardado')};
+async function drvOff(){if(!confirm('¿Desconectar Drive de este móvil? Las copias que ya están en Drive no se borran y tus datos no cambian.'))return;if(spOn()&&!await spAuth('Desconectar Drive'))return;localStorage.removeItem(SPL);SP=null;SPC=null;render()}
+const drvAsk=()=>new Promise(r=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000a;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px';d.innerHTML=`<div class="shb"><b>Datos del puente de Drive</b><input id="a_u" inputmode="url" autocomplete="off" placeholder="Dirección del puente (termina en /exec)"><input id="a_k" type="password" autocomplete="off" placeholder="Clave del puente"><div class="btns"><button id="ok">Continuar</button><button id="no">Cancelar</button></div></div>`;document.body.appendChild(d);const x=v=>{d.querySelectorAll('input').forEach(i=>i.value='');d.remove();r(v)};d.querySelector('#no').onclick=()=>x(null);d.querySelector('#ok').onclick=()=>{const u=d.querySelector('#a_u').value.trim(),k=d.querySelector('#a_k').value.trim();if(!PUV.test(u))return alert('La dirección debe empezar por https://script.google.com/ y terminar en /exec.');if(k.length<16)return alert('La clave del puente tiene al menos 16 caracteres.');x({u,k})}});
+async function drvList(){let c=null;if(spOn()){try{c=await spGet()}catch(e){spLost()}}if(!c){c=await drvAsk();if(!c)return}
+toast('Buscando copias…',6e4);try{const j=await drvTry(c,'list');DL=j.l||[];DX=c;toast('');drvShow()}catch(e){toast('');alert(drvErr(e))}}
+function drvShow(){const z=DL.map((it,i)=>`<div class="card"><b>${new Date(it.d).toLocaleString('es-ES')}</b> <span class="mu">${(it.s/1048576).toLocaleString('es-ES',{maximumFractionDigits:2})} MB</span><div class="btns"><button onclick="drvPick(${i})">Restaurar</button><button onclick="drvDel(${i})">🗑 Borrar</button></div></div>`).join('');
+show(`<h3>Copias en Drive</h3><p class="mu">Apps/Backups/${DAPP} · las más recientes primero</p>${z||'<p class="mu">No hay copias en Drive.</p>'}<div class="btns"><button onclick="DX=null;closeSh()">Cerrar</button></div>`)}
+async function drvPick(i){const it=DL[i],c=DX;if(!it||!c||DUP)return;DUP=1;closeSh();
+try{const bl=await drvGetBlob(c,it);toast('');const r=await spRestoreFile(bl,c.bp||null);
+if(r&&r.ok&&!spOn()&&r.pw&&confirm('¿Guardar en este móvil la conexión con Drive (con la contraseña de copias que acabas de usar)?')){await spSet({u:c.u,k:c.k,bp:r.pw});spSave({keep:10});render()}}
+catch(e){toast('');alert('No se pudo descargar la copia. No se ha tocado nada.\n'+drvErr(e))}finally{DUP=0;DX=null}}
+async function drvDel(i){const it=DL[i],c=DX;if(!it||!c)return;if(spOn()&&!await spAuth('Borrar una copia de Drive'))return;if(!confirm('¿Borrar esta copia de Drive? Va a la papelera de Drive (se puede recuperar unos 30 días).'))return;try{await drvTry(c,'del',{id:it.id});DL.splice(i,1);drvShow()}catch(e){alert(drvErr(e))}}
+const drvLast=()=>SP&&SP.last?new Date(SP.last).toLocaleString('es-ES'):'nunca';
+function drvUI(){return `<div class="card"><b>☁️ Copia en Drive (cifrada)</b>${spOn()?`<p class="mu">Conectado. Carpeta: Apps/Backups/${DAPP} · última subida: ${drvLast()} · cambios protegidos con ${SP.cid?'huella':'la contraseña de copias'}</p><div class="btns"><button onclick="drvUp()">☁️ Subir copia ahora</button><button onclick="drvList()">Ver copias y restaurar</button></div><label>Conservar en Drive las últimas (copias)</label><input type="number" min="2" max="50" inputmode="numeric" value="${SP.keep||10}" onchange="drvKeep(this.value)"><div class="btns"><button onclick="drvTest()">Probar conexión</button><button onclick="drvConn()">Cambiar datos</button>${SP.cid?'<button onclick="spHuOff()">Quitar huella</button>':'<button onclick="spHuella()">Usar huella para cambios</button>'}<button onclick="drvOff()">Desconectar</button></div>`:`<p class="mu">Sube copias cifradas a tu Drive (Apps/Backups/${DAPP}) sin contraseñas al entrar. La conexión se guarda cifrada en este móvil.</p><div class="btns"><button onclick="drvConn()">Conectar con Drive</button><button onclick="drvList()">Restaurar desde Drive (móvil nuevo)</button></div>`}<div class="btns"><button onclick="expSp()">🔐 Descargar copia cifrada</button></div><label>Restaurar desde un archivo (.gdc o .json)</label><input type="file" onchange="impSp(event)"></div>`}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+/* SP:fin */
+
+/* =====================================================================
+   V12 · Dirección en grande, lugares guardados, tiempo por día, reloj dual,
+   herramientas (conversor, ficha del país) y audioguías
+   ===================================================================== */
+/* V12.0.1: los datos auxiliares (tiempo, poblaciones, audioguías) van en IndexedDB, como el resto. En memoria se usan copias */
+const X12={geo:{},wx:{},aup:{},aus:{}},lsG=k=>X12[k]||{},lsS=(k,v)=>{X12[k]=v;if(LOADED)dbSet(k,v).catch(()=>{})};
+async function ld12(){for(const k of Object.keys(X12)){let v,o=null;try{v=await dbGet(k)}catch(e){}if(!LSMODE){try{o=JSON.parse(localStorage.getItem('gv_'+k))}catch(e){}
+  if(o!=null){try{if(v==null&&typeof o=='object'){v=o;await dbSet(k,v)}localStorage.removeItem('gv_'+k)}catch(e){}}} /* paso único desde la 12.0.0 (localStorage) */
+ X12[k]=v&&typeof v=='object'?v:{}}GEO=X12.geo;WX=X12.wx}
+const nrm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const today=()=>new Date().toLocaleDateString('sv'),addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')},dDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const fmt1=n=>(+n).toLocaleString('es',{maximumFractionDigits:1}),num=s=>{const v=parseFloat(String(s||'').replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:NaN};
+
+/* ---------- Datos del destino (se deducen de las poblaciones de los días) ---------- */
+const TXL={fr:['Francés','Pouvez-vous m’emmener à cette adresse, s’il vous plaît ?'],en:['Inglés','Could you take me to this address, please?'],de:['Alemán','Bitte bringen Sie mich zu dieser Adresse.'],it:['Italiano','Mi può portare a questo indirizzo, per favore?'],pt:['Portugués','Pode levar-me a esta morada, por favor?'],nl:['Neerlandés','Kunt u mij naar dit adres brengen, alstublieft?'],el:['Griego','Μπορείτε να με πάτε σε αυτή τη διεύθυνση, παρακαλώ;'],pl:['Polaco','Proszę mnie zawieźć pod ten adres.'],cs:['Checo','Můžete mě prosím odvézt na tuto adresu?'],hr:['Croata','Možete li me odvesti na ovu adresu, molim vas?'],hu:['Húngaro','Kérem, vigyen el erre a címre.'],da:['Danés','Kan du køre mig til denne adresse?'],sv:['Sueco','Kan du köra mig till den här adressen?'],no:['Noruego','Kan du kjøre meg til denne adressen?'],tr:['Turco','Beni bu adrese götürebilir misiniz?'],ja:['Japonés','この住所までお願いします。']};
+const CC2L={FR:'fr',BE:'fr',LU:'fr',MC:'fr',MA:'fr',TN:'fr',GB:'en',IE:'en',US:'en',CA:'en',AU:'en',NZ:'en',MT:'en',DE:'de',AT:'de',CH:'de',IT:'it',SM:'it',VA:'it',PT:'pt',BR:'pt',NL:'nl',GR:'el',CY:'el',PL:'pl',CZ:'cs',HR:'hr',HU:'hu',DK:'da',SE:'sv',NO:'no',TR:'tr',JP:'ja'};
+const EZ='AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES AD MC SM VA ME XK'.split(' ');
+const CC2C={GB:'GBP',CH:'CHF',US:'USD',CA:'CAD',AU:'AUD',NZ:'NZD',JP:'JPY',CN:'CNY',DK:'DKK',SE:'SEK',NO:'NOK',IS:'ISK',PL:'PLN',CZ:'CZK',HU:'HUF',RO:'RON',TR:'TRY',MA:'MAD',EG:'EGP',MX:'MXN',BR:'BRL',AR:'ARS',CL:'CLP',CO:'COP',PE:'PEN',TH:'THB',IN:'INR',KR:'KRW',SG:'SGD',HK:'HKD',ZA:'ZAR',IL:'ILS',AE:'AED',RS:'RSD',AL:'ALL',BA:'BAM',MK:'MKD',GE:'GEL',DO:'DOP',CR:'CRC',TN:'TND',JO:'JOD',VN:'VND',ID:'IDR',PH:'PHP',MY:'MYR',CU:'CUP'};
+let GEO={},WX={},WXS={};const WXO=new Set();
+const pobs=d=>String(d.pob||'').split(/[;\n]/).map(x=>x.trim()).filter(Boolean);
+function geoT(t){for(const d of t.days)for(const p of pobs(d)){const g=GEO[nrm(p)];if(g&&!g.x)return g}return null}
+const tzOf=t=>t.tz||((geoT(t)||{}).tz)||'',langOf=t=>t.lang||CC2L[(geoT(t)||{}).cc]||'',curOf=t=>(t.rate&&t.rate.c)||t.cur||(c=>c?(EZ.includes(c)?'EUR':CC2C[c]||''):'')((geoT(t)||{}).cc);
+async function geoF(q){const k=nrm(q),c=GEO[k];if(c&&(!c.x||Date.now()-c.at<864e5))return c;
+ const[nm,...rest]=q.split(',').map(x=>x.trim()),hint=nrm(rest.join(' '));const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=es&format=json&name='+encodeURIComponent(nm),{credentials:'omit'});if(!r.ok)throw'net';
+ let L=(await r.json()).results||[];if(hint){const m=v=>{v=nrm(v);return!!v&&(v.includes(hint)||hint.includes(v))},f=L.filter(x=>[x.country,x.country_code,x.admin1,x.admin2].some(m));if(f.length)L=f}
+ const x=L[0];GEO[k]=x?{n:x.name,la:x.latitude,lo:x.longitude,cc:x.country_code||'',co:x.country||'',tz:x.timezone||'',a1:x.admin1||''}:{x:1,at:Date.now()};lsS('geo',GEO);return GEO[k]}
+
+/* ---------- Tiempo (Open-Meteo, sin clave). Se guarda en este móvil para verlo sin conexión ---------- */
+const WMO={0:['☀️','Despejado'],1:['🌤️','Poco nuboso'],2:['⛅','Nubes y claros'],3:['☁️','Nublado'],45:['🌫️','Niebla'],48:['🌫️','Niebla con escarcha'],51:['🌦️','Llovizna débil'],53:['🌦️','Llovizna'],55:['🌧️','Llovizna intensa'],56:['🌧️','Llovizna helada'],57:['🌧️','Llovizna helada'],61:['🌦️','Lluvia débil'],63:['🌧️','Lluvia'],65:['🌧️','Lluvia fuerte'],66:['🌧️','Lluvia helada'],67:['🌧️','Lluvia helada'],71:['🌨️','Nieve débil'],73:['🌨️','Nieve'],75:['❄️','Nieve fuerte'],77:['🌨️','Granos de nieve'],80:['🌦️','Chubascos'],81:['🌧️','Chubascos'],82:['⛈️','Chubascos fuertes'],85:['🌨️','Chubascos de nieve'],86:['🌨️','Chubascos de nieve'],95:['⛈️','Tormenta'],96:['⛈️','Tormenta con granizo'],99:['⛈️','Tormenta con granizo']},wmo=c=>WMO[c]||['🌡️',''];
+async function wxF(k,g){WXS[k]={l:1};try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.la}&longitude=${g.lo}&timezone=auto&forecast_days=16&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m`,{credentials:'omit'});if(!r.ok)throw 0;const j=await r.json(),y=j.daily,h=j.hourly,D={};
+ y.time.forEach((d,i)=>D[d]={c:y.weather_code[i],mx:y.temperature_2m_max[i],mn:y.temperature_2m_min[i],pp:y.precipitation_probability_max[i],ps:y.precipitation_sum[i],w:y.wind_speed_10m_max[i],h:[]});
+ h.time.forEach((x,i)=>{const d=D[x.slice(0,10)];if(d)d.h.push([x.slice(11,16),h.weather_code[i],h.temperature_2m[i],h.precipitation_probability[i],h.precipitation[i],h.wind_speed_10m[i]])});
+ WX[k]={at:Date.now(),D};const ks=Object.keys(WX).sort((a,b)=>WX[b].at-WX[a].at);ks.slice(20).forEach(x=>delete WX[x]);Object.values(WX).forEach(w=>Object.keys(w.D).forEach(d=>{if(d<addD(today(),-2))delete w.D[d]}));lsS('wx',WX);WXS[k]={ok:1}}catch(e){WXS[k]={e:Date.now()}}}
+let WXT=null;const wxRun=()=>{clearTimeout(WXT);WXT=setTimeout(wxGo,60)};
+async function wxGo(){if(!S||!S.trips.length||!navigator.onLine)return;const t=T(),td=today(),lim=addD(td,15),all=new Set(),near=new Set();let ch=false;
+ t.days.forEach(d=>pobs(d).forEach(p=>{all.add(p);if(d.date&&d.date>=td&&d.date<=lim)near.add(p)}));
+ for(const p of all){const k=nrm(p),c=GEO[k];if(c&&(!c.x||Date.now()-c.at<864e5))continue;if((WXS['g'+k]||0)>Date.now()-6e5)continue;try{await geoF(p);ch=true}catch(e){WXS['g'+k]=Date.now();ch=true}}
+ for(const p of near){const k=nrm(p),g=GEO[k],st=WXS[k]||{},w=WX[k];if(!g||g.x||st.l||(st.e&&Date.now()-st.e<6e5)||(w&&Date.now()-w.at<3*36e5))continue;await wxF(k,g);ch=true}
+ const a=document.activeElement;if(ch&&(tab=='it'||tab=='mas')&&!document.querySelector('dialog[open]')&&!(a&&a.closest&&a.closest('#main')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}
+addEventListener('online',()=>{Object.keys(WXS).forEach(k=>{if(typeof WXS[k]=='number'||(WXS[k]&&WXS[k].e))delete WXS[k]});if(S&&S.trips.length)wxRun()});
+function wxH(d,E){if(!d.date)return'';const P=pobs(d),td=today(),n=dDiff(td,d.date);
+ if(!P.length)return E&&n>=0?`<button class="mini wxa" onclick="dayDlg('${d.id}')">🌦️ Añadir población para ver el tiempo</button>`:'';
+ if(n<0)return'';if(n>15)return`<div class="wx m">🌦️ ${esc(P.join(', '))}: la previsión aparecerá unos 15 días antes.${E?` <a href="#" onclick="dayDlg('${d.id}');return false">Cambiar</a>`:''}</div>`;
+ return'<div class="wx">'+P.map((p,i)=>{const k=nrm(p),w=WX[k],x=w&&w.D[d.date],st=WXS[k]||{},g=GEO[k],o=WXO.has(d.id+'|'+i);
+  if(g&&g.x)return`<div class="m">🌦️ No encuentro «${esc(p)}». ${E?`<a href="#" onclick="dayDlg('${d.id}');return false">Corrígela</a> (por ejemplo «${esc(p)}, Francia»).`:'Corrígela en Editar día.'}</div>`;
+  if(!x)return`<div class="m">🌦️ ${esc(p)}: ${navigator.onLine&&!st.e&&!WXS['g'+k]?'cargando el tiempo…':'sin datos del tiempo (sin conexión)'}</div>`;
+  const W=wmo(x.c),age=Date.now()-w.at;
+  return`<button class="wxl" onclick="wxT('${d.id}',${i})" aria-expanded="${o}"><span class="wi">${W[0]}</span><span class="wt"><b>${esc(g&&!g.x?g.n:p)}</b> ${Math.round(x.mn)}° / ${Math.round(x.mx)}° · ${esc(W[1])}<br><span class="m">💧 ${x.pp??'–'} %${x.ps?' · '+fmt1(x.ps)+' mm':''} · 💨 ${Math.round(x.w)} km/h${age>6*36e5?' · de hace '+Math.round(age/36e5)+' h':''}</span></span><span class="wc">${o?'▾':'▸ por horas'}</span></button>${o?wxHr(x,d.date==td):''}`}).join('')+'</div>'}
+function wxHr(x,tdy){const h0=tdy?new Date().getHours():7,R=x.h.filter(r=>+r[0].slice(0,2)>=h0);return`<div class="wxh">${R.map(r=>{const W=wmo(r[1]);return`<div><span>${r[0].slice(0,2)} h</span><span title="${esc(W[1])}">${W[0]}</span><b>${Math.round(r[2])}°</b><span>💧 ${r[3]??'–'} %${r[4]?' · '+fmt1(r[4]):''}</span><span>💨 ${Math.round(r[5])}</span></div>`}).join('')||'<span class="m">Sin más horas hoy.</span>'}</div>`}
+function wxT(id,i){const k=id+'|'+i;WXO.has(k)?WXO.delete(k):WXO.add(k);render()}
+
+/* ---------- Diálogo de día: fecha, título y poblaciones ---------- */
+const CTRY=/^(france|francia|españa|espana|spain|italia|italy|portugal|deutschland|germany|alemania|uk|united kingdom|reino unido|scotland|escocia|england|inglaterra|österreich|austria|schweiz|suiza|belgique|bélgica|nederland|países bajos|holanda|grecia|greece|ελλάδα)$/i;
+function pobSug(d){const c={},k={};d.it.forEach(i=>pls(i.pl).forEach(x=>{if(isRt(x)||!/,/.test(x))return;const P=x.split(',').slice(1).map(y=>y.split(/\s+/).filter(w=>!/\d/.test(w)).join(' ').trim()).filter(y=>y.length>1&&!CTRY.test(y));const s=P.pop();if(!s)return;const n=nrm(s);k[n]=k[n]||s;c[n]=(c[n]||0)+1}));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>k[x[0]]).join('; ')}
+function dayDlg(id){const t=T(),d=id?t.days.find(x=>x.id==id):null,l=t.days[t.days.length-1];let d0='';if(!d){const b=l&&l.date?new Date(l.date+'T12:00'):new Date();if(l&&l.date)b.setDate(b.getDate()+1);d0=b.toLocaleDateString('sv')}const sg=d?pobSug(d):'';
+ dg.innerHTML=`<h2 style="margin-top:0">${d?'Editar día':'Nuevo día'}</h2><div class="m">Fecha</div><input id="d_date" type="date" value="${d?d.date||'':d0}"><div class="m">Título (opcional)</div><input id="d_ti" value="${esc(d?d.ti:'')}" placeholder="p. ej. Castillos del Loira"><div class="m">Población(es) del día, para ver el tiempo (separadas por ;)</div><input id="d_pob" value="${esc(d?d.pob||'':'')}" placeholder="p. ej. ${esc(sg||'Angers; Saumur')}">${sg&&!(d&&d.pob)?`<div class="r"><button type="button" class="mini" data-v="${esc(sg)}" onclick="d_pob.value=this.dataset.v">Usar «${esc(sg)}»</button></div>`:''}<p class="m">Si el nombre es ambiguo, añade el país: «Valencia, España». La primera población sirve también para la hora y la moneda del destino.</p><div class="r"><button class="p" onclick="daySv('${d?d.id:''}')">Guardar</button><button onclick="dg.close()">Cancelar</button>${d?`<button onclick="dg.close();dDel('${d.id}')">Borrar día</button>`:''}</div>`;dg.showModal()}
+function daySv(id){const t=T(),v=d_date.value;if(v&&!okD(v))return d_date.focus();let d=id?t.days.find(x=>x.id==id):null;const pb=d_pob.value.split(/[;\n]/).map(x=>x.trim()).filter(Boolean).join('; ');
+ if(!d){d={id:uid(),date:v,ti:d_ti.value.trim(),pob:pb,it:[]};t.days.push(d)}else{d.date=v;d.ti=d_ti.value.trim();d.pob=pb}sd(t);vw=t.days.indexOf(d);dg.close();save();render()}
+
+/* ---------- Reloj dual (solo si el destino tiene otra hora y estamos cerca de las fechas del viaje) ---------- */
+const HOME='Europe/Madrid';
+const tzOff=(tz,d=new Date())=>{try{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d),g=k=>+p.find(x=>x.type==k).value;return Math.round((Date.UTC(g('year'),g('month')-1,g('day'),g('hour'),g('minute'))-d.getTime())/6e4)}catch(e){return null}};
+const hhmm=tz=>new Date().toLocaleTimeString('es',{timeZone:tz,hour:'2-digit',minute:'2-digit'}),dfH=m=>{const a=Math.abs(m);return(m>0?'+':'−')+Math.floor(a/60)+(a%60?':'+String(a%60).padStart(2,'0'):'')+' h'};
+function tzInfo(t){const tz=tzOf(t);if(!tz)return null;const a=tzOff(tz),b=tzOff(HOME);if(a==null||b==null)return null;const g=geoT(t);return{tz,df:a-b,nm:(g&&g.tz==tz&&g.n)||tz.split('/').pop().replace(/_/g,' ')}}
+function clk(){const e=$('#clk');if(!e)return;let h='';const t=S&&S.trips.length?T():null;if(t){const z=tzInfo(t),D=t.days.map(d=>d.date).filter(Boolean).sort(),td=today();if(z&&z.df&&D.length&&td>=addD(D[0],-3)&&td<=D[D.length-1])h=`🕐 ${esc(z.nm)} <b>${hhmm(z.tz)}</b> · España <b>${hhmm(HOME)}</b> <span class="m">(${dfH(z.df)})</span>`}
+ if(e.innerHTML!==h){e.innerHTML=h;e.hidden=!h;hhSet()}}
+setInterval(()=>{if(!document.hidden)clk()},20000);
+
+/* ---------- Texto en grande (para el taxi) ---------- */
+function bigA(b){const t=T();bigShow(b.dataset.n,b.dataset.a,langOf(t))}
+function bigShow(n,a,lg){let e=$('#big');if(!e){e=document.createElement('div');e.id='big';document.body.appendChild(e)}const L=a.length,fs=L<25?'clamp(30px,12vw,110px)':L<50?'clamp(26px,9.5vw,90px)':L<90?'clamp(22px,7.5vw,70px)':'clamp(19px,6vw,56px)',X=TXL[lg];
+ e.innerHTML=`${X?`<div class="bp">${esc(X[1])}</div>`:''}<div class="ba" style="font-size:${fs}">${esc(a)}</div>${n?`<div class="bn">${esc(n)}</div>`:''}${X?`<div class="bs">Por favor, lléveme a esta dirección (${esc(X[0].toLowerCase())})</div>`:''}<div class="bb"><button onclick="copyTx($('#big .ba').textContent,this)">Copiar</button><button class="p" onclick="bigX()">Cerrar</button></div><div class="bs">Gira el móvil para verlo aún más grande.</div>`;e.hidden=false;e.scrollTop=0}
+const bigX=()=>{const e=$('#big');if(e)e.hidden=true};
+function bigAsk(){const s=prompt('Texto que quieres enseñar en grande (una dirección, el nombre de un sitio…)');if(s&&s.trim())bigShow('',s.trim(),langOf(T()))}
+addEventListener('keydown',e=>{if(e.key=='Escape'){const b=$('#big');if(b&&!b.hidden)bigX()}});
+
+/* ---------- Lugares guardados (📍): para ir después o como recuerdo ---------- */
+let PLF='all',PLE=null,PLW='';
+function plEd(id){const t=T();if(!t||ro())return;const x=id?t.places.find(p=>p.id==id):null,n=new Date();PLE=x?{...x}:{id:uid(),ti:'',n:'',ty:'ir',la:null,lo:null,ac:null,ad:'',d:today(),h:n.toTimeString().slice(0,5)};PLW='';
+ dg.innerHTML=`<h2 style="margin-top:0">${x?'Editar lugar':'📍 Guardar este sitio'}</h2><input id="p_ti" placeholder="Qué es (p. ej. pastelería que recomendó el guía)" value="${esc(PLE.ti)}" enterkeyhint="done"><textarea id="p_n" placeholder="Nota (opcional)">${esc(PLE.n)}</textarea><div class="seg">${[['ir','📌 Para ir'],['rec','⭐ Recuerdo (me gustó)']].map(([v,l])=>`<label><input type="radio" name="p_ty" value="${v}" ${PLE.ty==v?'checked':''}>${l}</label>`).join('')}</div><div class="m">Fecha</div><input id="p_d" type="date" value="${PLE.d||''}"><div class="m">Ubicación</div><div id="p_loc" class="m"></div><div class="r"><button type="button" class="mini" onclick="plGps()">📡 ${x?'Usar mi posición actual':'Volver a leer mi posición'}</button></div><div class="m">Dirección (opcional; se rellena sola si hay conexión)</div><textarea id="p_ad" rows="2" placeholder="Calle, número, ciudad">${esc(PLE.ad)}</textarea><div class="r"><button class="p" onclick="plSv()">Guardar</button><button onclick="PLE=null;dg.close()">Cancelar</button>${x?'<button onclick="plDel()">Borrar</button>':''}</div>`;
+ dg.showModal();plLoc();if(!x)plGps();p_ti.focus()}
+function plGps(){const my=PLE;if(!my)return;if(!navigator.geolocation){PLW='Este navegador no da la ubicación: escribe la dirección.';return plLoc()}PLW='Buscando tu posición…';plLoc();
+ navigator.geolocation.getCurrentPosition(p=>{if(PLE!==my)return;my.la=+p.coords.latitude.toFixed(6);my.lo=+p.coords.longitude.toFixed(6);my.ac=Math.round(p.coords.accuracy);my.ad='';const e=$('#p_ad');if(e&&e.dataset.auto)e.value='';PLW='';plLoc();plRev(my)},
+  e=>{if(PLE!==my)return;PLW=e.code==1?'Permiso de ubicación denegado. Actívalo para esta app en el navegador o escribe la dirección.':'No se pudo obtener la posición (¿en un interior o sin GPS?). Prueba otra vez o escribe la dirección.';plLoc()},{enableHighAccuracy:true,timeout:20000,maximumAge:15000})}
+function plLoc(){const e=$('#p_loc');if(!e||!PLE)return;e.innerHTML=(PLE.la!=null?`📍 ${PLE.la.toFixed(5)}, ${PLE.lo.toFixed(5)}${PLE.ac?' (±'+PLE.ac+' m)':''} <button type="button" class="mini" onclick="PLE.la=PLE.lo=PLE.ac=null;plLoc()">Quitar</button>`:'Sin coordenadas: se usará la dirección escrita.')+(PLW?`<div class="wn">${esc(PLW)}</div>`:'')}
+async function plRev(my){if(!navigator.onLine)return;try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=es&lat=${my.la}&lon=${my.lo}`,{referrerPolicy:'strict-origin',credentials:'omit'});if(!r.ok)return;const j=await r.json(),a=j.address||{},c=a.city||a.town||a.village||a.municipality||'',s=[[a.road||a.pedestrian||a.footway||a.square||a.place,a.house_number].filter(Boolean).join(' '),[a.postcode,c].filter(Boolean).join(' ')].filter(Boolean).join(', ')||j.display_name||'';if(!s)return;
+ const e=$('#p_ad');if(PLE===my){if(e&&!e.value.trim()){e.value=s;e.dataset.auto=1}}else{const p=(T().places||[]).find(q=>q.id==my.id);if(p&&!p.ad&&p.la==my.la){p.ad=s;save();render()}}}catch(e){}}
+function plSv(){const t=T(),x=PLE;if(!x)return;x.ti=p_ti.value.trim()||'Sitio guardado'+(x.h?' a las '+x.h:'');x.n=p_n.value.trim();x.ty=(document.querySelector('[name=p_ty]:checked')||{}).value||'ir';x.d=p_d.value;x.ad=p_ad.value.trim();
+ if(x.la==null&&!x.ad&&!confirm('Este lugar no tiene ubicación ni dirección. ¿Guardarlo igualmente?'))return;const k=t.places.findIndex(p=>p.id==x.id);k<0?t.places.unshift(x):t.places[k]=x;PLE=null;dg.close();save();render();toast(k<0?'Guardado en Notas › Lugares guardados':'Lugar actualizado',2500)}
+function plDel(){if(!PLE)return;U('Lugar borrado');const t=T();t.places=t.places.filter(p=>p.id!=PLE.id);PLE=null;dg.close();save();render()}
+function plTo(id,did){if(!did)return;const t=T(),p=t.places.find(x=>x.id==id),d=t.days.find(x=>x.id==did);if(!p||!d)return;U('Lugar pasado al itinerario');d.it.push({id:uid(),t:'',ty:'visita',ti:p.ti,st:'opc',pl:p.ad||(p.la!=null?p.la+','+p.lo:''),u:'',n:p.n||''});t.places=t.places.filter(x=>x.id!=id);save();render()}
+function plCard(p,t,E){const q=p.la!=null?p.la+','+p.lo:p.ad,lb=p.ad||(p.la!=null?p.la.toFixed(5)+', '+p.lo.toFixed(5):'');
+ return`<div class="card ${p.ty=='rec'?'rec':'opc'}"><div class="r"><b>${p.ty=='rec'?'⭐':'📌'} ${esc(p.ti)}</b><span class="m" style="margin-left:auto">${fd(p.d)}${p.h?' · '+esc(p.h):''}</span></div>${nt(p)}${q?`<div class="r">${adrH(lb,p.ti,q)}</div>`:''}${E?`<div class="r"><button class="mini" onclick="plEd('${p.id}')">Editar</button>${ce()&&p.ty=='ir'&&t.days.length?`<select onchange="plTo('${p.id}',this.value)"><option value="">Pasar al itinerario…</option>${t.days.map(d=>`<option value="${d.id}">${esc(dl(d))}</option>`).join('')}</select>`:''}</div>`:''}</div>`}
+function plUI(t){const E=!ro(),A=t.places||[],L=A.filter(p=>PLF=='all'||p.ty==PLF),c=k=>A.filter(p=>p.ty==k).length;
+ return`<h2>📍 Lugares guardados</h2>${A.length?`<div class="r">${[['all','Todos',A.length],['ir','📌 Para ir',c('ir')],['rec','⭐ Recuerdos',c('rec')]].map(([v,l,n])=>`<button class="mini ${PLF==v?'on':''}" onclick="PLF='${v}';render()">${l} (${n})</button>`).join('')}</div>`:''}${L.map(p=>plCard(p,t,E)).join('')||`<p class="m">${A.length?'Ninguno con este filtro.':E?'Aún no hay lugares. Pulsa 📍 arriba para guardar el sitio donde estás: lo que os recomienda el guía, una pastelería, un sitio que os ha encantado…':'Sin lugares guardados.'}</p>`}${E&&A.length?'<button onclick="plEd()">📍 Guardar este sitio</button>':''}`}
+
+/* ---------- Herramientas de viaje ---------- */
+function toolsUI(t){const R=ro(),g=geoT(t),lg=langOf(t),z=tzInfo(t),A=[];t.days.forEach(d=>d.it.forEach(i=>{if(i.ty=='alojamiento')pls(i.pl).forEach(x=>{if(!isRt(x)&&!A.some(a=>a[0]==x))A.push([x,i.ti])})}));
+ return`<h3>🚕 Direcciones para el taxi</h3><p class="m">Toca «🔍 En grande» para enseñarla al conductor${lg&&TXL[lg]?' (con la frase en '+TXL[lg][0].toLowerCase()+')':''}. Tocar la dirección la copia, para pegarla en Uber o similar.</p>${A.map(a=>`<div class="r">${adrH(a[0],a[1])}</div>`).join('')||'<p class="m">Las actividades de tipo 🏨 alojamiento con dirección aparecerán aquí.</p>'}<div class="r"><button onclick="bigAsk()">🔍 Mostrar otro texto en grande</button></div>
+<h3>🕐 Hora</h3><p>España: <b>${hhmm(HOME)}</b>${z?` · ${esc(z.nm)}: <b>${hhmm(z.tz)}</b> ${z.df?'('+dfH(z.df)+')':'(misma hora)'}`:''}</p>${z&&z.df?'<p class="m">Mientras dura el viaje (y 3 días antes), las dos horas salen también arriba, en la cabecera.</p>':''}
+<h3>💱 Conversor de moneda</h3>${fxUI(t)}
+<h3>🌍 Ficha práctica del país</h3><p class="m">Emergencias, enchufes y voltaje, propinas, horarios, costumbres y frases útiles. La prepara tu IA y la guardas como nota del viaje.</p><div class="r"><button class="p" onclick="copyTx(fichaPr(T()),this)">Copiar prompt</button><button onclick="pShow('Ficha práctica del país',fichaPr(T()))">Ver</button>${R?'':`<button onclick="noteE(null,'Ficha práctica de ${esc(jsq((g&&g.co)||T().dest||T().name))}')">Crear nota con la respuesta</button>`}</div>
+<h3>Datos del destino</h3><p class="m">${g?'Se deducen de la población de los días ('+esc(g.n+', '+g.co)+'). ':'Pon la población de cada día (Itinerario › Editar día) y se deducen solos. '}Idioma: <b>${lg&&TXL[lg]?TXL[lg][0]:lg||'—'}</b>${t.lang?' (elegido)':''} · Hora: <b>${esc(tzOf(t)||'—')}</b>${t.tz?' (elegida)':''} · Moneda: <b>${esc(curOf(t)||'—')}</b></p>${R?'':'<div class="r"><button onclick="dstEd()">Cambiar</button></div>'}`}
+const jsq=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+function dstEd(){const t=T();let tzs=[];try{tzs=Intl.supportedValuesOf('timeZone')}catch(e){}
+ dg.innerHTML=`<h2 style="margin-top:0">Datos del destino</h2><p class="m">Déjalos en «Automático» y se deducen de la población de los días. Cámbialos solo si salen mal.</p><div class="m">Idioma (frase para el taxi)</div><select id="x_lg"><option value="">Automático</option>${Object.entries(TXL).map(([k,v])=>`<option value="${k}" ${t.lang==k?'selected':''}>${v[0]}</option>`).join('')}<option value="-" ${t.lang=='-'?'selected':''}>Ninguno (sin frase)</option></select><div class="m">Zona horaria (vacío = automática), p. ej. Europe/London</div><input id="x_tz" list="x_tzl" value="${esc(t.tz)}" autocomplete="off"><datalist id="x_tzl">${tzs.map(z=>`<option value="${z}">`).join('')}</datalist><div class="m">Moneda (código de 3 letras, vacío = automática), p. ej. GBP</div><input id="x_cu" value="${esc(t.cur)}" maxlength="3" autocomplete="off" style="text-transform:uppercase"><div class="r"><button class="p" onclick="dstSv()">Guardar</button><button onclick="dg.close()">Cancelar</button></div>`;dg.showModal()}
+function dstSv(){const t=T(),z=x_tz.value.trim(),c=x_cu.value.trim().toUpperCase();if(z&&tzOff(z)==null)return alert('Esa zona horaria no existe. Escríbela como en la lista (p. ej. Europe/London) o déjala vacía.');if(c&&!/^[A-Z]{3}$/.test(c))return alert('La moneda va con su código de 3 letras (p. ej. GBP, CHF, USD).');t.lang=x_lg.value;t.tz=z;t.cur=c;if(t.rate&&c&&t.rate.c!=c)t.rate=null;dg.close();save();render()}
+/* Conversor: el cambio se guarda en el viaje (funciona sin conexión). «Actualizar» lo pide al BCE vía Frankfurter */
+function fxUI(t){const c=curOf(t),r=t.rate&&t.rate.c==c&&t.rate.r?t.rate:null,cs=r?r.c:c;
+ if(!c||c=='EUR')return`<p class="m">${c=='EUR'?'El destino usa euros: no hace falta convertir.':'Aún no sé la moneda del destino.'} Si quieres otra, ponla aquí:</p><div class="r"><input id="fx_c" maxlength="3" placeholder="GBP" style="width:90px;text-transform:uppercase"><button onclick="fxCur(fx_c.value)">Usar esta moneda</button></div>`;
+ return`<p>${r?`1 € = <b>${r.r.toLocaleString('es',{maximumFractionDigits:4})} ${esc(cs)}</b> · 1 ${esc(cs)} = ${(1/r.r).toLocaleString('es',{maximumFractionDigits:4})} € <span class="m">(${r.src=='BCE'?'BCE':'puesto a mano'}, ${fd(r.d)})</span>`:`<span class="m">Falta el cambio de ${esc(cs)}.</span>`}</p><div class="r"><button onclick="fxGet('${esc(cs)}')">Actualizar (BCE)</button><button onclick="fxMan('${esc(cs)}')">Poner a mano</button><button class="mini" onclick="fxCur(prompt('Otra moneda (código de 3 letras)','${esc(cs)}')||'')">Otra moneda</button></div>
+ ${r?`<div class="fx"><label>€ <input id="fx_e" type="text" inputmode="decimal" oninput="fxC(0)" placeholder="0"></label><label>${esc(cs)} <input id="fx_x" type="text" inputmode="decimal" oninput="fxC(1)" placeholder="0"></label></div><div class="fxt">${[1,5,10,20,50,100].map(v=>`<span>${v} ${esc(cs)} = <b>${(v/r.r).toLocaleString('es',{maximumFractionDigits:2})} €</b></span>`).join('')}</div>`:''}`}
+function fxC(w){const r=T().rate;if(!r||!r.r)return;const a=$('#fx_e'),b=$('#fx_x'),f=v=>isFinite(v)?(Math.round(v*100)/100).toLocaleString('es'):'';if(w)a.value=f(num(b.value)/r.r);else b.value=f(num(a.value)*r.r)}
+function fxCur(c){c=String(c||'').trim().toUpperCase();if(!c)return;if(!/^[A-Z]{3}$/.test(c))return alert('Usa el código de 3 letras de la moneda (GBP, CHF, USD…).');const t=T();t.rate={c};save(2);render()}
+async function fxGet(c){if(!navigator.onLine)return toast('Sin conexión: pon el cambio a mano');toast('Consultando el cambio…',6e4);try{const r=await fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols='+encodeURIComponent(c),{credentials:'omit'});const j=r.ok?await r.json():null,v=j&&j.rates&&j.rates[c];toast('');if(!v)return alert('El BCE no publica el cambio de '+c+'. Ponlo a mano (lo ves en tu banco o en Google: «1 euro en '+c+'»).');T().rate={c,r:v,d:j.date||today(),src:'BCE'};save(2);render();toast('Cambio actualizado',2000)}catch(e){toast('');alert('No se pudo consultar el cambio. Ponlo a mano.')}}
+function fxMan(c){const t=T(),o=t.rate&&t.rate.c==c&&t.rate.r?t.rate.r:'',v=num(prompt('¿Cuántos '+c+' te dan por 1 €?',o?String(o).replace('.',','):''));if(!(v>0))return;t.rate={c,r:v,d:today(),src:'mano'};save(2);render()}
+function fichaPr(t){const V=pvals(t),g=geoT(t);return`Prepárame una ficha práctica de viaje para ${g?g.co:'el país de '+V.destino} (vamos a ${V.destino} ${V.fechas}; somos ${V.viajeros}; viajamos desde España). En texto plano, breve y ordenada, con estos apartados:
+1. Teléfonos de emergencia (general, policía, ambulancia) y teléfono y dirección del consulado o embajada de España más cercanos a ${V.destino}.
+2. Enchufes (tipos) y voltaje: ¿hace falta adaptador desde España?
+3. Diferencia horaria con España en esas fechas.
+4. Moneda, si se paga bien con tarjeta y propinas habituales.
+5. Horarios típicos de comidas y comercios, y festivos en esas fechas.
+6. Tarjeta sanitaria europea o seguro médico, y roaming del móvil.
+7. Normas y costumbres que conviene conocer, y timos habituales a turistas.
+8. Diez frases útiles en el idioma local con su pronunciación aproximada (saludar, dar las gracias, pedir la cuenta, ¿cuánto cuesta?, no entiendo, lléveme a esta dirección…).
+No inventes datos. Si algo puede haber cambiado (teléfonos, requisitos), dime que lo compruebe y dónde.`}
+
+/* ---------- Audioguías: la IA escribe el guion; la app lo lee en voz alta por paradas ---------- */
+let AU=null,AUWL=null,AUTOK=0;
+const auPref=()=>Object.assign({rate:1,v:'',cont:false},lsG('aus'));
+function auSeg(tx){const L=String(tx||'').replace(/\r/g,'').split('\n'),S=[];let cur={ti:'Introducción',p:[]};
+ L.forEach(l=>{if(/^\s*(AUDIOGU[IÍ]A|DURACI[OÓ]N)\s*:/i.test(l))return;const m=/^\s*(?:#{1,4}\s*|\*\*\s*)?parada\s*\d+\s*[:.\-–—]?\s*(.*?)\s*\**\s*$/i.exec(l)||/^\s*#{1,4}\s+(.+?)\s*$/.exec(l);if(m){if(cur.p.join('').trim())S.push(cur);cur={ti:(m[1]||'').replace(/[#*]/g,'').trim()||'Parada '+(S.length+1),p:[]}}else cur.p.push(l)});
+ if(cur.p.join('').trim())S.push(cur);return S.map(s=>({ti:s.ti,tx:s.p.join('\n').trim()}))}
+const auTi=tx=>{const m=/^\s*AUDIOGU[IÍ]A\s*:\s*(.+)$/im.exec(tx||'');return m?m[1].replace(/[*#]/g,'').trim():''};
+const auClean=s=>s.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#>`|]/g,'').replace(/[ \t]+/g,' ');
+function auChunks(s){const out=[],M=220;auClean(s).split('\n').map(p=>p.trim()).filter(Boolean).forEach(p=>{let c='';p.split(/(?<=[.!?…])\s+/).forEach(x=>{x=x.trim();if(!x)return;while(x.length>M){let k=x.lastIndexOf(', ',M);if(k<60)k=x.lastIndexOf(' ',M);if(k<1)k=M;if(c){out.push(c);c=''}out.push(x.slice(0,k+1).trim());x=x.slice(k+1).trim()}if(c&&(c+' '+x).length>M){out.push(c);c=x}else c=c?c+' '+x:x});if(c)out.push(c)});return out}
+const auWords=tx=>(auClean(tx).match(/\S+/g)||[]).length,auMin=tx=>Math.max(1,Math.round(auWords(tx)/150));
+function auSec(t){const E=!ro(),A=t.aud||[];
+ return`<p class="m">La app lee en voz alta el guion que escribe tu IA, por paradas, con ▶ pausa y saltos atrás y adelante. Como no escucha, vuestras conversaciones no la interrumpen. Funciona sin conexión.</p>${A.map(g=>{const S=auSeg(g.tx);return`<div class="card"><b>🎧 ${esc(g.ti)}</b><div class="m">${S.length} ${S.length==1?'parte':'paradas'} · unos ${auMin(g.tx)} min</div><div class="r"><button class="p" onclick="auOpen('${g.id}')">▶ Escuchar</button>${E?`<button class="mini" onclick="auAddDlg('${g.id}')">Añadir texto</button><button class="mini" onclick="auRen('${g.id}')">Renombrar</button><button class="mini" onclick="auDel('${g.id}')">Borrar</button>`:''}</div></div>`}).join('')||'<p class="m">Aún no hay audioguías.</p>'}
+${E?`<h3>Crear una audioguía</h3><ol class="m" style="padding-left:18px;margin:4px 0"><li>Copia el prompt (te pregunta el lugar y los minutos).</li><li>Pégalo en tu IA. Te dará un archivo .txt: descárgalo.</li><li>Ábrelo aquí abajo (o pega el texto) y pulsa ▶ Escuchar.</li></ol><div class="r"><button class="p" onclick="auPrDlg('a')">Prompt de audioguía</button></div><div class="m" style="margin-top:6px">Archivo de la IA (.txt o .md)</div><input type="file" accept=".txt,.md,text/plain,text/markdown" onchange="auFile(this.files[0]);this.value=''"><textarea id="au_tx" placeholder="…o pega aquí el texto de la audioguía"></textarea><button onclick="auPaste()">Guardar audioguía</button>
+<h3>Guía en directo (modo voz de la IA)</h3><p class="m">Para hablar con la IA durante la visita y poder preguntarle. Responde solo si empezáis la frase con «Guía…». Aviso: los modos de voz se cortan cuando oyen hablar; si os molesta, silenciad el micrófono de la app de la IA mientras escucháis.</p><div class="r"><button onclick="auPrDlg('v')">Prompt de guía en directo</button></div>`:''}`}
+function auPrDlg(k){const t=T(),o=[];t.days.forEach(d=>d.it.forEach(i=>{if(i.ty=='visita'||i.ty=='paseo')o.push(i.ti)}));(t.places||[]).forEach(p=>o.push(p.ti));
+ dg.innerHTML=`<h2 style="margin-top:0">${k=='a'?'Prompt de audioguía':'Prompt de guía en directo'}</h2><div class="m">Lugar de la visita (elige o escribe; añade la ciudad)</div><input id="a_lu" list="a_lul" placeholder="p. ej. Castillo de los Duques de Bretaña, Nantes"><datalist id="a_lul">${[...new Set(o)].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="m">Duración</div><select id="a_mi">${[20,30,45,60,90].map(m=>`<option value="${m}" ${m==45?'selected':''}>${m} minutos</option>`).join('')}</select><div class="m">Algo más que quieras pedir (opcional)</div><input id="a_ex" placeholder="p. ej. más historias de personajes, que haya algo para niños…"><div class="r"><button class="p" onclick="auPrGo('${k}',this)">Copiar prompt</button><button onclick="auPrGo('${k}',null)">Ver</button><button onclick="dg.close()">Cerrar</button></div>`;dg.showModal();a_lu.focus()}
+function auPrGo(k,b){const lu=a_lu.value.trim();if(!lu)return a_lu.focus();const x=(k=='a'?auPrA:auPrV)(T(),lu,+a_mi.value,a_ex.value.trim());if(b)copyTx(x,b);else pShow(k=='a'?'Prompt de audioguía':'Prompt de guía en directo',x)}
+function auPrA(t,lu,mi,ex){const V=pvals(t),f=lu.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'').slice(0,40).toLowerCase();return`Actúa como un guía turístico experto en ${lu} (${V.destino}) y escribe el guion completo de una audioguía para escucharla con auriculares mientras hacemos la visita a pie. Somos ${V.viajeros}.
+
+DURACIÓN
+Unos ${mi} minutos de audio. Se leerá en voz alta a unas 140 palabras por minuto, así que el texto debe tener alrededor de ${mi*140} palabras en total. No lo resumas ni lo acortes.
+
+CONTENIDO Y TONO
+- Ameno y cercano, como un buen guía que sabe contar historias: lo esencial de la historia, anécdotas, curiosidades, leyendas y personajes, sin listas de fechas que aburran.
+- Organízalo como un recorrido real a pie, en paradas y en el orden lógico de la visita. Al empezar cada parada di dónde estamos y qué hay que mirar («fijaos en…»); al terminar, hacia dónde ir para la siguiente.
+- Distingue lo que es un hecho de lo que es leyenda o tradición. No inventes datos, fechas ni nombres: si no estás seguro de algo, no lo cuentes.
+- Escrito para el oído: frases no muy largas, sin tablas, emojis, enlaces ni abreviaturas. Escribe números y siglos como se leen («siglo quince», «mil quinientos veinte»).${ex?'\n- Además: '+ex:''}
+
+FORMATO (lo leerá una app, respétalo exactamente)
+- Primera línea: AUDIOGUÍA: ${lu}
+- Cada parada empieza en una línea propia, así: ## Parada 1: nombre de la parada
+- Debajo, solo el texto que se leerá, en párrafos. Sin comentarios tuyos antes ni después.
+
+ENTREGA
+- Dámelo como archivo de texto descargable llamado audioguia_${f||'visita'}.txt, para que no se corte por la longitud de la respuesta.
+- Si no puedes crear archivos, escríbelo en el chat en varias partes («Parte 1 de 3»…), con el mismo formato, y espera a que te diga «sigue» para darme la siguiente.`}
+function auPrV(t,lu,mi,ex){const V=pvals(t);return`Vas a ser nuestro guía turístico en ${lu} (${V.destino}). Nos acompañarás por voz, con auriculares, durante una visita a pie de unos ${mi} minutos. Somos ${V.viajeros}.
+
+CÓMO QUEREMOS LA VISITA
+- Cuéntala como un guía experto y ameno: lo esencial de la historia, anécdotas, curiosidades y leyendas (diciendo cuándo algo es leyenda). No inventes datos; si no estás seguro de algo, dilo.
+- Divide la visita en paradas. En cada una habla dos o tres minutos como máximo y termina diciendo: «Cuando queráis, decid sigue».
+- Empieza preguntándonos en qué punto exacto estamos y adapta el recorrido a partir de ahí.${ex?'\n- Además: '+ex:''}
+
+MUY IMPORTANTE: HABLAREMOS ENTRE NOSOTROS
+- A menudo hablaremos entre nosotros (para una foto, un comentario rápido). Eso NO va dirigido a ti: no lo contestes, no lo comentes y no cambies de tema.
+- Responde solo cuando una frase empiece por la palabra «Guía» (por ejemplo: «Guía, ¿quién construyó esto?») o cuando digamos «sigue», «repite» o «para».
+- Con «sigue» pasas a la siguiente parada; con «repite», repites lo último; con «para», esperas en silencio.
+- Si dudas de si te hablamos a ti, quédate callado.
+
+Cuando estés listo, preséntate en una frase y pregúntanos dónde estamos.`}
+function auSave(tx,id){tx=String(tx||'').replace(/^﻿/,'').trim();const t=T();if(tx.length<80)return alert('El texto es demasiado corto para una audioguía.'),false;
+ if(id){const g=t.aud.find(x=>x.id==id);if(!g)return false;g.tx=g.tx.replace(/\s+$/,'')+'\n\n'+tx;save();render();toast('Texto añadido a la audioguía',2500);return true}
+ const ti=prompt('Nombre de la audioguía',auTi(tx)||'Audioguía');if(ti===null)return false;const g={id:uid(),ti:ti.trim()||'Audioguía',tx,at:new Date().toISOString()};t.aud.push(g);MO.aud=true;save();render();
+ const S=auSeg(tx);toast(`Audioguía guardada: ${S.length} ${S.length==1?'parte':'paradas'}, unos ${auMin(tx)} min`,3500);return true}
+function auFile(f){if(f)f.text().then(x=>auSave(x))}
+function auPaste(){const e=$('#au_tx');if(e&&auSave(e.value))e.value=''}
+function auAddDlg(id){dg.innerHTML=`<h2 style="margin-top:0">Añadir texto</h2><p class="m">Para cuando la IA te da la audioguía en varias partes: se añade al final.</p><input type="file" accept=".txt,.md,text/plain,text/markdown" onchange="this.files[0]&&this.files[0].text().then(x=>{if(auSave(x,'${id}'))dg.close()})"><textarea id="au_add" placeholder="…o pega aquí la parte siguiente" style="min-height:180px"></textarea><div class="r"><button class="p" onclick="if(auSave(au_add.value,'${id}'))dg.close()">Añadir</button><button onclick="dg.close()">Cancelar</button></div>`;dg.showModal()}
+function auRen(id){const g=T().aud.find(x=>x.id==id),n=g&&prompt('Nombre',g.ti);if(n&&n.trim()){g.ti=n.trim();save();render()}}
+function auDel(id){const t=T(),g=t.aud.find(x=>x.id==id);if(!g||!confirm('¿Borrar «'+g.ti+'»?'))return;U('Audioguía borrada');t.aud=t.aud.filter(x=>x.id!=id);save();render()}
+/* Reproductor. Cada parada se manda entera a la voz del móvil, en frases cortas: así sigue sonando aunque la pantalla se apague */
+function auVoices(){try{return speechSynthesis.getVoices().filter(v=>/^es(-|_|$)/i.test(v.lang))}catch(e){return[]}}
+function auVoice(){const P=auPref(),V=auVoices();return V.find(v=>v.voiceURI==P.v)||V.find(v=>/es[-_]ES/i.test(v.lang)&&v.localService)||V.find(v=>/es[-_]ES/i.test(v.lang))||V[0]||null}
+if(window.speechSynthesis)try{speechSynthesis.addEventListener('voiceschanged',()=>{if(AU)auUI()})}catch(e){}
+function auOpen(id){if(!window.speechSynthesis)return alert('Este navegador no puede leer en voz alta.');const g=T().aud.find(x=>x.id==id);if(!g)return;const S0=auSeg(g.tx),hI=S0.length>1&&/^introducci/i.test(S0[0].ti),S=S0.map((s,i)=>({ti:s.ti,ch:[...(S0.length>1&&!(hI&&i==0)?['Parada '+(hI?i:i+1)+'. '+s.ti+'.']:[]),...auChunks(s.tx)].filter(Boolean)})).filter(s=>s.ch.length);if(!S.length)return alert('Esta audioguía no tiene texto que leer.');
+ const p=lsG('aup')[id]||{};AU={id,ti:g.ti,S,s:Math.min(p.s||0,S.length-1),c:0,play:false};const sg=AU.S[AU.s];AU.c=Math.min(p.c||0,sg.ch.length-1);let e=$('#au');if(!e){e=document.createElement('div');e.id='au';document.body.appendChild(e)}e.hidden=false;auUI();if(AU.s||AU.c)toast('Sigue donde lo dejaste. ⏮ vuelve al principio de la parada.',3500)}
+function auUI(){const e=$('#au');if(!e||!AU)return;const P=auPref(),V=auVoices(),v=auVoice(),sg=AU.S[AU.s],tot=AU.S.reduce((a,s)=>a+s.ch.length,0),done=AU.S.slice(0,AU.s).reduce((a,s)=>a+s.ch.length,0)+AU.c,rest=AU.S.slice(AU.s).reduce((a,s,i)=>a+s.ch.slice(i?0:AU.c).join(' ').split(/\s+/).length,0);
+ e.innerHTML=`<div class="aut"><b>🎧 ${esc(AU.ti)}</b><button onclick="auClose()">✕ Cerrar</button></div><select id="au_s" onchange="auGo(+this.value)">${AU.S.map((s,i)=>`<option value="${i}" ${i==AU.s?'selected':''}>${AU.S.length>1?(i+1)+'/'+AU.S.length+' · ':''}${esc(s.ti)}</option>`).join('')}</select>
+<div class="aux" id="au_x">${sg.ch.map((c,i)=>`<span data-i="${i}" class="${i==AU.c?'on':''}" onclick="auAt(${i})">${esc(c)} </span>`).join('')}</div>
+<div class="m aup">${Math.round(done/Math.max(1,tot)*100)} % · quedan unos ${Math.max(1,Math.round(rest/(150*(P.rate||1))))} min${!V.length?' · ⚠️ no encuentro voz en español: instálala en los ajustes del móvil (Texto a voz)':''}</div>
+<div class="auc"><button onclick="auSk(-1,1)" aria-label="Parada anterior o principio">⏮</button><button onclick="auSk(-3)" aria-label="Retroceder">⏪</button><button class="p" id="au_p" onclick="auTg()" aria-label="${AU.play?'Pausa':'Reproducir'}">${AU.play?'⏸':'▶'}</button><button onclick="auSk(3)" aria-label="Avanzar">⏩</button><button onclick="auSk(1,1)" aria-label="Parada siguiente">⏭</button></div>
+<div class="r"><label>Velocidad <select onchange="auSet('rate',+this.value)">${[0.8,0.9,1,1.1,1.2,1.35,1.5].map(x=>`<option value="${x}" ${x==(P.rate||1)?'selected':''}>${String(x).replace('.',',')}×</option>`).join('')}</select></label>${V.length>1?`<label>Voz <select onchange="auSet('v',this.value)">${V.map(x=>`<option value="${esc(x.voiceURI)}" ${v&&x.voiceURI==v.voiceURI?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}</div>
+<label><input type="checkbox" ${P.cont?'checked':''} onchange="auSet('cont',this.checked)">Seguir sin parar entre paradas (si no, se para al acabar cada una)</label><p class="m">Mientras suena, la pantalla se mantiene encendida (puedes bajar el brillo). Toca una frase para saltar a ella.</p>`;
+ auHi(1)}
+function auHi(sc){const x=$('#au_x');if(!x)return;x.querySelectorAll('span.on').forEach(s=>s.classList.remove('on'));const s=x.querySelector(`span[data-i="${AU.c}"]`);if(s){s.classList.add('on');if(sc||AU.play)s.scrollIntoView({block:'center',behavior:sc?'auto':'smooth'})}}
+function auPos(){if(!AU)return;const p=lsG('aup');p[AU.id]={s:AU.s,c:AU.c};lsS('aup',p)}
+function auSet(k,v){const p=auPref();p[k]=v;lsS('aus',p);if(AU&&AU.play&&k!='cont')auSpeak();auUI()}
+async function auWL(on){try{if(on&&!AUWL&&navigator.wakeLock){AUWL=await navigator.wakeLock.request('screen');AUWL.addEventListener('release',()=>AUWL=null)}else if(!on&&AUWL){await AUWL.release();AUWL=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&AU&&AU.play)auWL(1)});
+function auSpeak(){const ss=speechSynthesis,tok=++AUTOK;ss.cancel();if(!AU||!AU.play)return;const P=auPref(),v=auVoice(),sg=AU.S[AU.s];if(!sg){AU.play=false;return auUI()}
+ setTimeout(()=>{if(tok!==AUTOK)return;for(let i=AU.c;i<sg.ch.length;i++){if(!sg.ch[i])continue;const u=new SpeechSynthesisUtterance(sg.ch[i]);u.lang=v?v.lang:'es-ES';if(v)u.voice=v;u.rate=P.rate||1;
+  u.onstart=()=>{if(tok!==AUTOK)return;AU.c=i;auPos();auHi()};u.onerror=e=>{if(tok!==AUTOK||e.error=='interrupted'||e.error=='canceled')return;AU.play=false;auWL(0);auUI();toast('La voz del móvil ha fallado: pulsa ▶ para seguir',3000)};
+  if(i==sg.ch.length-1)u.onend=()=>{if(tok===AUTOK)auEnd()};ss.speak(u)}},80)}
+function auEnd(){if(!AU)return;if(AU.s<AU.S.length-1){AU.s++;AU.c=0;auPos();if(auPref().cont){auUI();auSpeak()}else{AU.play=false;auWL(0);auUI();toast('Fin de la parada. Pulsa ▶ cuando estéis en la siguiente.',4000)}}else{AU.play=false;AU.c=0;AU.s=0;auPos();auWL(0);auUI();toast('Fin de la audioguía',3000)}}
+function auTg(){if(!AU)return;AU.play=!AU.play;if(AU.play){auWL(1);auSpeak()}else{AUTOK++;speechSynthesis.cancel();auWL(0)}auUI()}
+function auGo(s){AU.s=s;AU.c=0;auPos();auUI();if(AU.play)auSpeak()}
+function auAt(i){AU.c=i;auPos();auHi();if(AU.play)auSpeak();else auUI()}
+function auSk(n,seg){if(!AU)return;const L=AU.S[AU.s].ch.length;if(seg){if(n<0&&AU.c>1)AU.c=0;else{const s=AU.s+n;if(s<0||s>=AU.S.length){AU.c=0}else{AU.s=s;AU.c=0}}}else{const c=AU.c+n;if(c>=L){if(AU.s<AU.S.length-1){AU.s++;AU.c=0}else AU.c=L-1}else AU.c=Math.max(0,c)}auPos();auUI();if(AU.play)auSpeak()}
+function auClose(){AUTOK++;try{speechSynthesis.cancel()}catch(e){}auWL(0);if(AU)auPos();AU=null;const e=$('#au');if(e){e.hidden=true;e.innerHTML=''}}
+
+boot();
+</script></body></html>
