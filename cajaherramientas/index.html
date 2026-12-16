@@ -1,1 +1,1123 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f172a">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Herramientas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Caja de herramientas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+  :root,[data-theme="dark"]{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --line:#334155; --text:#f1f5f9; --muted:#94a3b8;
+    --accent:#f59e0b; --accent-tx:#111827; --ok:#22c55e; --bad:#ef4444; --ruler:#fde68a; --ruler-tx:#111827; --tick:#111827;
+    --overlay:rgba(2,6,23,.9);
+  }
+  [data-theme="light"]{
+    --bg:#f1f5f9; --card:#ffffff; --card2:#e2e8f0; --line:#cbd5e1; --text:#0f172a; --muted:#475569;
+    --accent:#d97706; --accent-tx:#ffffff; --ok:#16a34a; --bad:#dc2626; --ruler:#fef3c7; --ruler-tx:#111827; --tick:#111827;
+    --overlay:rgba(15,23,42,.5);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;height:100dvh}
+  button,input,select,textarea{font:inherit;color:inherit}
 
+  .view{flex:1;min-height:0;display:none;flex-direction:column;position:relative}
+  .view.on{display:flex}
+  .bar{display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .bar h2{margin:0;font-size:1rem;flex:1;white-space:nowrap}
+  .btn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:9px;padding:7px 11px;font-size:.84rem;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn.pri{background:var(--accent);color:var(--accent-tx);border-color:var(--accent)}
+  .btn.on{background:var(--accent);color:var(--accent-tx);border-color:var(--accent)}
+  .btn.danger{color:var(--bad)}
+  .btn:active{transform:scale(.96)}
+  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+
+  /* Barra inferior */
+  nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;border:0;background:none;color:var(--muted);padding:7px 0 6px;font-size:.68rem;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+  nav button b{font-size:1.25rem;line-height:1.2}
+  nav button.on{color:var(--accent)}
+  body.fs nav, body.fs .bar{display:none}
+
+  /* Regla */
+  #rulerWrap{flex:1;position:relative;background:var(--ruler);touch-action:none;overflow:hidden}
+  #rulerCv{position:absolute;inset:0;width:100%;height:100%}
+  .rl-read{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;background:rgba(255,255,255,.55);border-radius:12px;padding:6px 12px;color:var(--ruler-tx);pointer-events:none}
+  .rl-read b{display:block;font-size:2.4rem;font-variant-numeric:tabular-nums;line-height:1}
+  .rl-read small{font-size:.8rem;opacity:.75}
+  .rl-tools{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .rl-tools .row{display:flex;gap:6px}
+  .rl-tools .btn{background:rgba(255,255,255,.85);color:#111827;border-color:#d6d3d1}
+  .rl-tools .btn.pri{background:#d97706;color:#fff;border-color:#d97706}
+  .calib{background:#111827;color:#f8fafc;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:7px;font-size:.82rem;line-height:1.35}
+  body.calibrating nav, body.calibrating #vRegla .bar{display:none}
+  .calib input[type=range]{width:100%}
+  .calib .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .calib select{background:#1e293b;border:1px solid #475569;border-radius:7px;padding:5px}
+  .warn{position:absolute;left:10px;right:90px;top:10px;background:#b45309;color:#fff;border-radius:8px;padding:7px 10px;font-size:.8rem}
+
+  /* Nivel */
+  .lv-stage{flex:1;position:relative;min-height:0}
+  #levelCv{position:absolute;inset:0;width:100%;height:100%}
+  .lv-read{text-align:center;padding:6px 10px 10px}
+  .lv-big{font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
+  .lv-big.ok{color:var(--ok)}
+  .lv-sub{font-size:.9rem;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;font-size:.7rem;font-weight:800;border-radius:5px;padding:1px 7px;background:var(--accent);color:var(--accent-tx);margin-left:4px;vertical-align:middle}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0 10px 10px}
+  .notice{margin:10px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+
+  /* Plomada */
+  #camWrap{flex:1;position:relative;background:#000;overflow:hidden}
+  #camVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #camCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .cam-read{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:5px 12px;font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
+  .cam-read.ok{color:#4ade80}
+
+  /* Listas */
+  .item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+  .item .ic{font-size:1.4rem}
+  .item .val{font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums}
+  .item .dt{font-size:.72rem;color:var(--muted)}
+  .item input{width:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:.86rem}
+  .x{border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:6px}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .sec{margin-bottom:20px}
+  .sec h3{font-size:.9rem;color:var(--accent);margin:0 0 8px}
+  .sec p{font-size:.8rem;color:var(--muted);margin:5px 0}
+  .opt{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:6px;font-size:.88rem}
+  .opt input[type=checkbox]{width:20px;height:20px}
+  .opt select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+  .seg button{flex:1;border:0;background:none;border-radius:7px;padding:7px;font-weight:600;color:var(--muted);cursor:pointer}
+  .seg button.on{background:var(--accent);color:var(--accent-tx)}
+  #pmLines button{padding:6px 8px;font-size:.78rem}
+  .link{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px;font-size:.92rem;font-weight:600;cursor:pointer;margin-bottom:6px}
+  .soon{opacity:.55}
+  .idea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+  .idea.done .itx{text-decoration:line-through;color:var(--muted)}
+  .itx{white-space:pre-wrap;font-size:.9rem}
+  .idea .meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.72rem;color:var(--muted);gap:6px;flex-wrap:wrap}
+  textarea{width:100%;min-height:90px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.92rem;resize:vertical}
+
+  .modal{position:fixed;inset:0;background:var(--overlay);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal.open{display:flex}
+  .box{background:var(--bg);border:1px solid var(--line);border-radius:14px;max-width:420px;width:100%;padding:16px}
+  .box h3{margin:0 0 8px;font-size:1.05rem}
+  .box p{font-size:.9rem;color:var(--muted);margin:6px 0 12px}
+  .box .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .man{line-height:1.5;font-size:.92rem}
+  .man h3{color:var(--accent);font-size:1.05rem;margin:22px 0 6px;scroll-margin-top:10px}
+  .man h4{font-size:.95rem;margin:14px 0 4px}
+  .man p,.man li{color:var(--text)}
+  .man ul,.man ol{padding-left:20px;margin:6px 0}
+  .man .tip{background:var(--card);border-left:3px solid var(--accent);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:.86rem}
+  .man .idx a{display:inline-block;margin:3px 6px 3px 0;color:var(--accent);text-decoration:none;font-weight:600}
+  .man table{border-collapse:collapse;font-size:.84rem;margin:6px 0}
+  .man td,.man th{border:1px solid var(--line);padding:4px 8px;text-align:left}
+  .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:9px 15px;border-radius:10px;font-size:.86rem;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+  .toast.on{opacity:1}
+</style>
+<script>(function(){var l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=l?'light':'dark';})();</script>
+</head>
+<body>
+
+<!-- ============ REGLA ============ -->
+<section class="view" id="vRegla">
+  <div class="bar" style="flex-wrap:nowrap">
+    <h2 id="rlTitle" style="overflow:hidden;text-overflow:ellipsis;min-width:0">📏 Regla</h2>
+    <select class="btn" id="rlScale" title="Escala" style="max-width:104px;padding:7px 6px"></select>
+    <button class="btn" id="rlCalBtn">Calibrar</button>
+    <button class="btn" id="rlFs" title="Pantalla completa">⛶</button>
+    <button class="btn" data-help="regla" title="Ayuda">?</button>
+  </div>
+    <div class="calib" id="rlCalib" hidden>
+      <div id="rlCalText"></div>
+      <div class="row">
+        <select id="rlRef">
+          <option value="ruler">Con una regla física</option>
+          <option value="card">Con una tarjeta bancaria</option>
+        </select>
+        <button class="btn" data-help="calregla" style="background:#334155;color:#fff;border-color:#475569">? Cómo</button>
+      </div>
+      <div class="row" style="flex-wrap:nowrap"><input type="range" id="rlSlider" min="2" max="12" step="0.002" style="flex:1"><span id="rlCalInfo" style="opacity:.7;font-size:.74rem;white-space:nowrap"></span></div>
+      <div class="row" style="justify-content:space-between">
+        <div class="row"><button class="btn" data-cal="-0.05">−−</button><button class="btn" data-cal="-0.005">−</button><button class="btn" data-cal="0.005">+</button><button class="btn" data-cal="0.05">++</button></div>
+        <div class="row"><button class="btn" id="rlCalCancel">Cancelar</button><button class="btn pri" id="rlCalOk">Guardar</button></div>
+      </div>
+    </div>
+  <div id="rulerWrap">
+    <canvas id="rulerCv"></canvas>
+    <div class="warn" id="rlWarn" hidden></div>
+    <div class="rl-read" id="rlRead"><b>0,0</b><small>cm</small></div>
+    <div class="rl-tools" id="rlTools">
+      <div class="row"><button class="btn" data-nudge="-0.5">−½ mm</button><button class="btn" data-nudge="0.5">+½ mm</button></div>
+      <div class="row"><button class="btn" id="rlReset">↺ 0</button><button class="btn pri" id="rlSave">💾 Guardar</button></div>
+      <button class="btn" id="rlExitFs" hidden>✕ Salir</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NIVEL ============ -->
+<section class="view" id="vNivel">
+  <div class="bar">
+    <h2>📐 Nivel <span id="lvMode" style="font-size:.78rem;color:var(--muted);font-weight:600"></span></h2>
+    <button class="btn" id="lvCal">Calibrar</button>
+    <button class="btn" data-help="nivel" title="Ayuda">?</button>
+  </div>
+  <div class="notice" id="lvNoSensor" hidden></div>
+  <div class="lv-stage"><canvas id="levelCv"></canvas></div>
+  <div class="lv-read">
+    <div class="lv-big" id="lvBig">–</div>
+    <div class="lv-sub" id="lvSub">&nbsp;</div>
+  </div>
+  <div class="tools">
+    <button class="btn" id="lvEdge" hidden>Apoyo: borde corto</button>
+    <button class="btn" id="lvRef">0 aquí (ángulo relativo)</button>
+    <button class="btn" id="lvFreeze">❄ Congelar</button>
+    <button class="btn pri" id="lvSave">💾 Guardar</button>
+  </div>
+</section>
+
+<!-- ============ PLOMADA ============ -->
+<section class="view" id="vPlomada">
+  <div class="bar" style="flex-wrap:nowrap">
+    <h2>📷 Plomada</h2>
+    <div class="seg" id="pmLines" style="flex:0 1 auto;font-size:.78rem">
+      <button data-v="v">Vertical</button><button data-v="h">Horizontal</button><button data-v="b">Ambas</button>
+    </div>
+    <button class="btn" id="pmFreeze">❄</button>
+    <button class="btn" data-help="plomada" title="Ayuda">?</button>
+  </div>
+  <div id="camWrap">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <canvas id="camCv"></canvas>
+    <div class="cam-read" id="pmRead">–</div>
+    <div class="notice" id="pmMsg" hidden style="position:absolute;left:0;right:0;top:60px"></div>
+  </div>
+</section>
+
+<!-- ============ GUARDADAS ============ -->
+<section class="view" id="vGuardadas">
+  <div class="bar"><h2>💾 Medidas guardadas</h2><button class="btn danger" id="gdClear">Borrar todas</button><button class="btn" data-help="guardadas" title="Ayuda">?</button></div>
+  <div class="scroll" id="gdList"></div>
+</section>
+
+<!-- ============ MÁS ============ -->
+<section class="view" id="vMas">
+  <div class="bar"><h2>⋯ Más</h2></div>
+  <div class="scroll" id="masBody"></div>
+</section>
+
+<!-- ============ IDEAS ============ -->
+<section class="view" id="vIdeas">
+  <div class="bar"><button class="btn" id="ideasBack">← Más</button><h2>💡 Ideas de mejora</h2></div>
+  <div class="scroll">
+    <textarea id="ideaNew" placeholder="Escribe una idea… (admite varias líneas)"></textarea>
+    <div style="display:flex;justify-content:flex-end;margin:6px 0 14px"><button class="btn pri" id="ideaAdd">Añadir idea</button></div>
+    <div id="ideasList"></div>
+  </div>
+</section>
+
+<!-- ============ MANUAL ============ -->
+<section class="view" id="vManual">
+  <div class="bar"><button class="btn" id="manBack">← Volver</button><h2>📖 Manual de uso</h2></div>
+  <div class="scroll man" id="manBody"></div>
+</section>
+
+<nav id="nav">
+  <button data-v="vRegla"><b>📏</b>Regla</button>
+  <button data-v="vNivel"><b>📐</b>Nivel</button>
+  <button data-v="vPlomada"><b>📷</b>Plomada</button>
+  <button data-v="vGuardadas"><b>💾</b>Guardadas</button>
+  <button data-v="vMas"><b>⋯</b>Más</button>
+</nav>
+
+<!-- Modal genérico -->
+<div class="modal" id="modal"><div class="box"><h3 id="mTitle"></h3><p id="mText"></p><div class="row" id="mBtns"></div></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ================= BASE ================= */
+const APP = 'caja-herramientas', VERSION = '1.1.0';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const fmt = (n, d = 1) => Number(n).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+const nowStr = ts => new Date(ts).toLocaleString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+let toastT;
+function toast(m, ms = 2500){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+function ask(title, text, buttons){
+  return new Promise(res => {
+    $('#mTitle').textContent = title; $('#mText').innerHTML = text;
+    $('#mBtns').innerHTML = buttons.map((b, i) => `<button class="btn ${b.pri ? 'pri' : ''} ${b.danger ? 'danger' : ''}" data-i="${i}">${esc(b.label)}</button>`).join('');
+    $('#modal').classList.add('open');
+    $('#mBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#modal').classList.remove('open'); res(buttons[+b.dataset.i].value); };
+  });
+}
+
+/* ================= DATOS (IndexedDB propia) ================= */
+const DB_NAME = 'caja-herramientas';
+let dbp;
+function db(){ return dbp ||= new Promise((res, rej) => { const r = indexedDB.open(DB_NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kvGet(k){ const d = await db(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function kvSet(k, v){ const d = await db(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+
+const DEF_S = { theme: 'auto', inches: true, scale: 1, customScale: 0, calRef: 'ruler', vibrate: true, tol: 0.2, backupMonths: 1, backupChanges: 1, lastTab: 'vRegla' };
+let S = { ...DEF_S };
+let CAL = { ruler: null, level: { flat: { x: 0, y: 0 }, edge: 0, done: false } };
+let MEAS = [], IDEAS = [], STARTED_WITH_DATA = false;
+let META = { lastBackup: 0, changes: 0 };
+const saveS = () => kvSet('settings', S).catch(() => {});
+const saveCal = () => kvSet('calib', CAL).catch(() => {});
+async function changed(){ META.changes++; await kvSet('meta', META).catch(() => {}); }
+const saveMeas = async () => { await kvSet('measures', MEAS).catch(() => {}); changed(); };
+const saveIdeas = async () => { await kvSet('ideas', IDEAS).catch(() => {}); changed(); };
+
+/* ================= TEMA ================= */
+const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+function applyTheme(){
+  const t = S.theme === 'auto' ? (mq && mq.matches ? 'light' : 'dark') : S.theme;
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#ffffff' : '#0f172a';
+}
+mq?.addEventListener?.('change', () => S.theme === 'auto' && applyTheme());
+
+/* ================= PANTALLA ENCENDIDA ================= */
+let wake = null;
+async function keepAwake(on){
+  try {
+    if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); }
+    if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) {}
+}
+
+/* ================= NAVEGACIÓN ================= */
+let current = null;
+function show(id){
+  if (current === id) return;
+  const prev = current; current = id;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === id || ((id === 'vIdeas' || id === 'vManual') && b.dataset.v === 'vMas')));
+  if (prev === 'vPlomada') stopCamera();
+  if (id === 'vNivel' || id === 'vPlomada') startSensors(); else stopSensors();
+  keepAwake(['vRegla', 'vNivel', 'vPlomada'].includes(id));
+  if (id === 'vRegla') requestAnimationFrame(drawRuler);
+  if (id === 'vPlomada') startCamera();
+  if (id === 'vGuardadas') renderMeas();
+  if (id === 'vMas') renderMas();
+  if (id === 'vIdeas') renderIdeas();
+  if (id !== 'vIdeas' && id !== 'vManual') { S.lastTab = id; saveS(); }
+  MAN.prev = prev && prev !== 'vManual' ? prev : MAN.prev;
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { keepAwake(['vRegla', 'vNivel', 'vPlomada'].includes(current)); if (current === 'vPlomada') startCamera(); }
+  else if (current === 'vPlomada') stopCamera();
+});
+
+/* =====================================================================
+   REGLA
+   ===================================================================== */
+const RL = { a: 0, b: 50, drag: null, calib: false, ppmTmp: 0, spanCm: 8 };
+const CARD_W = 53.98, CARD_H = 85.60;
+function screenKey(){ return `${screen.width}x${screen.height}@${(window.devicePixelRatio || 1).toFixed(3)}`; }
+function ppm(){ return RL.calib ? RL.ppmTmp : (CAL.ruler ? CAL.ruler.ppm : 6.3); }
+function rulerGeom(){
+  const cv = $('#rulerCv'), W = cv.clientWidth, H = cv.clientHeight;
+  return { cv, W, H, vert: H >= W, L: Math.max(W, H) };
+}
+const SCALE_GROUPS = [['Regla', [1]], ['Planos', [20, 25, 50, 75, 100, 125, 200, 250, 300, 500]], ['Urbanismo', [1000, 2000, 5000]], ['Mapas', [10000, 25000, 50000, 100000, 200000]]];
+const scaleName = k => k === 1 ? 'Real 1:1' : '1:' + String(k).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+function fillScales(){
+  const all = SCALE_GROUPS.flatMap(g => g[1]);
+  let html = SCALE_GROUPS.map(([g, ks]) => `<optgroup label="${g}">${ks.map(k => `<option value="${k}">${scaleName(k)}</option>`).join('')}</optgroup>`).join('');
+  const custom = S.customScale && !all.includes(S.customScale) ? `<option value="${S.customScale}">${scaleName(S.customScale)} (personal)</option>` : '';
+  html += `<optgroup label="Otra">${custom}<option value="custom">Personalizada…</option></optgroup>`;
+  $('#rlScale').innerHTML = html; $('#rlScale').value = String(S.scale);
+  $('#rlTitle').textContent = S.scale === 1 ? '📏 Regla' : '📏 Escalímetro';
+}
+$('#rlScale').addEventListener('change', e => {
+  let v = e.target.value;
+  if (v === 'custom') {
+    const r = prompt('Escala personalizada: escribe solo el número de después de «1:» (por ejemplo 33 para 1:33)', S.customScale || '');
+    const n = Math.round(parseFloat(String(r || '').replace(/\./g, '').replace(',', '.')));
+    if (!n || n < 2 || n > 10000000) { fillScales(); return; }
+    S.customScale = n; v = n;
+  }
+  S.scale = +v; saveS(); fillScales(); drawRuler();
+  if (S.scale !== 1) toast(`Escalímetro ${scaleName(S.scale)}: las medidas se muestran en tamaño real`);
+});
+function niceStep(min){ const e = 10 ** Math.floor(Math.log10(min)); for (const m of [1, 2, 5, 10]) if (m * e >= min - 1e-9) return m * e; return 10 * e; }
+function scaleLabel(real, major){
+  if (major >= 1e6) return fmt(real / 1e6, major % 1e6 ? 1 : 0) + ' km';
+  return fmt(real / 1000, major % 1000 === 0 ? 0 : major % 100 === 0 ? 1 : 2) + ' m';
+}
+function realOut(mm){ return mm >= 1e6 ? fmt(mm / 1e6, 2) + ' km' : mm >= 1000 ? fmt(mm / 1000, 2) + ' m' : fmt(mm / 10, 1) + ' cm'; }
+function drawRuler(){
+  if (current !== 'vRegla') return;
+  const { cv, W, H, vert, L } = rulerGeom();
+  if (!W || !H) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  const p = ppm(), maxMm = L / p, tick = getComputedStyle(document.documentElement).getPropertyValue('--tick').trim() || '#111';
+  const k = RL.calib ? 1 : S.scale;
+  // (posición a lo largo, distancia desde el borde, ¿borde opuesto?) -> coordenadas
+  const P = (along, across, far) => vert ? [far ? W - across : across, along] : [along, far ? H - across : across];
+  c.strokeStyle = tick; c.fillStyle = tick; c.lineWidth = 1; c.font = '600 13px system-ui, sans-serif'; c.textBaseline = 'middle';
+  const tickAt = (pos, len, far) => { c.beginPath(); c.moveTo(...P(pos, 0, far)); c.lineTo(...P(pos, len, far)); c.stroke(); };
+  const label = (pos, txt, far) => {
+    c.textAlign = far ? 'right' : 'left';
+    const [x, y] = P(pos, far ? 31 : 36, far);
+    c.fillText(txt, vert ? x : x + (far ? 6 : 0), vert ? y : y + (far ? -6 : 6));
+  };
+  const mmScale = far => {
+    for (let mm = 0; mm <= maxMm; mm++) {
+      const pos = Math.round(mm * p) + 0.5;
+      tickAt(pos, mm % 10 === 0 ? 30 : mm % 5 === 0 ? 20 : 11, far);
+      if (mm % 10 === 0 && mm > 0) label(pos, String(mm / 10), far);
+    }
+  };
+  if (k === 1) {
+    mmScale(false);
+    if (S.inches) {
+      const ppi = p * 25.4;
+      for (let s = 0; s <= L / ppi * 16; s++) {
+        const pos = Math.round(s / 16 * ppi) + 0.5;
+        tickAt(pos, s % 16 === 0 ? 26 : s % 8 === 0 ? 19 : s % 4 === 0 ? 14 : s % 2 === 0 ? 10 : 6, true);
+        if (s % 16 === 0 && s > 0) label(pos, (s / 16) + '″', true);
+      }
+    }
+  } else {
+    // Escalímetro: marcas en medidas reales en el borde principal y cm del papel en el opuesto
+    const major = niceStep(8 * k);
+    let minor = major / 10; if (minor / k < 0.9) minor = major / 5; if (minor / k < 0.9) minor = major / 2;
+    const n = Math.floor(maxMm * k / minor + 1e-9);
+    for (let i = 0; i <= n; i++) {
+      const real = i * minor, pos = Math.round(real / k * p) + 0.5;
+      const q = real / major, isMaj = Math.abs(q - Math.round(q)) < 1e-6;
+      const q2 = real * 2 / major, isMid = !isMaj && Math.abs(q2 - Math.round(q2)) < 1e-6;
+      tickAt(pos, isMaj ? 30 : isMid ? 20 : 11, false);
+      if (isMaj && i > 0) label(pos, scaleLabel(real, major), false);
+    }
+    c.globalAlpha = .55; mmScale(true); c.globalAlpha = 1;
+  }
+  if (RL.calib) {
+    c.strokeStyle = '#dc2626'; c.lineWidth = 2; c.fillStyle = 'rgba(220,38,38,.08)';
+    if ($('#rlRef').value === 'card') {
+      const w = CARD_W * p, hh = CARD_H * p;
+      c.fillRect(0, 0, vert ? w : hh, vert ? hh : w); c.strokeRect(1, 1, (vert ? w : hh) - 2, (vert ? hh : w) - 2);
+      c.fillStyle = '#dc2626'; c.font = '700 14px system-ui'; c.textAlign = 'left'; c.fillText('Tarjeta', 46, 50);
+    } else {
+      const full = vert ? W : H;
+      [[10 * p, 1], [(1 + RL.spanCm) * 10 * p, 1 + RL.spanCm]].forEach(([pos, cm]) => {
+        c.strokeStyle = '#dc2626'; c.lineWidth = 2; c.beginPath(); c.moveTo(...P(pos, 0)); c.lineTo(...P(pos, full)); c.stroke();
+        c.fillStyle = '#dc2626'; c.font = '700 15px system-ui'; c.textAlign = 'left';
+        const [x, y] = P(pos - 12, 70); c.fillText(`marca ${cm} cm de tu regla`, x, y);
+      });
+    }
+    $('#rlRead').hidden = true; $('#rlCalInfo').textContent = `${fmt(p, 3)} px/mm`;
+    return;
+  }
+  // Marcas A y B y zona medida
+  const a = RL.a * p, b = RL.b * p, lo = Math.min(a, b), hi = Math.max(a, b);
+  c.fillStyle = 'rgba(217,119,6,.18)';
+  if (vert) c.fillRect(0, lo, W, hi - lo); else c.fillRect(lo, 0, hi - lo, H);
+  [[a, '#2563eb'], [b, '#dc2626']].forEach(([pos, col]) => {
+    c.strokeStyle = col; c.lineWidth = 2; c.beginPath();
+    if (vert) { c.moveTo(0, pos); c.lineTo(W, pos); } else { c.moveTo(pos, 0); c.lineTo(pos, H); }
+    c.stroke();
+    c.fillStyle = col; c.beginPath();
+    if (vert) c.arc(W / 2, pos, 9, 0, Math.PI * 2); else c.arc(pos, H / 2, 9, 0, Math.PI * 2);
+    c.fill();
+  });
+  const d = Math.abs(RL.b - RL.a);
+  $('#rlRead').hidden = false;
+  $('#rlRead').innerHTML = k === 1
+    ? `<b>${fmt(d / 10, d < 100 ? 2 : 1)}</b><small>cm · ${fmt(d, 1)} mm${S.inches ? ' · ' + fmt(d / 25.4, 2) + '″' : ''}</small>`
+    : `<b>${realOut(d * k)}</b><small>${scaleName(k)} · ${fmt(d, 1)} mm en el plano</small>`;
+  checkRulerScreen();
+}
+function checkRulerScreen(){
+  const w = $('#rlWarn');
+  if (!CAL.ruler) { w.hidden = false; w.textContent = 'Sin calibrar: pulsa «Calibrar» para que la regla mida bien.'; return; }
+  if (CAL.ruler.key !== screenKey()) { w.hidden = false; w.textContent = 'La pantalla o el zoom han cambiado desde la calibración: conviene recalibrar.'; return; }
+  w.hidden = true;
+}
+function rulerPos(e){
+  const r = $('#rulerCv').getBoundingClientRect(), { vert } = rulerGeom();
+  return (vert ? e.clientY - r.top : e.clientX - r.left) / ppm();
+}
+const wrapR = $('#rulerWrap');
+wrapR.addEventListener('pointerdown', e => {
+  if (RL.calib || e.target.closest('.rl-tools,.calib,.warn')) return;
+  const mm = rulerPos(e);
+  RL.drag = Math.abs(mm - RL.a) < Math.abs(mm - RL.b) && RL.a !== RL.b ? 'a' : 'b';
+  if (RL.a === RL.b) RL.drag = mm < RL.a ? 'a' : 'b';
+  wrapR.setPointerCapture(e.pointerId); moveMarker(e);
+});
+wrapR.addEventListener('pointermove', e => { if (RL.drag) moveMarker(e); });
+wrapR.addEventListener('pointerup', () => RL.drag = null);
+wrapR.addEventListener('pointercancel', () => RL.drag = null);
+function moveMarker(e){
+  const { L } = rulerGeom();
+  const mm = Math.max(0, Math.min(L / ppm(), Math.round(rulerPos(e) * 2) / 2));
+  RL[RL.drag] = mm; drawRuler();
+}
+$('#rlTools').addEventListener('click', e => {
+  const n = e.target.closest('[data-nudge]');
+  if (n) { const { L } = rulerGeom(); RL.b = Math.max(0, Math.min(L / ppm(), RL.b + +n.dataset.nudge)); drawRuler(); }
+});
+$('#rlReset').addEventListener('click', () => { RL.a = 0; RL.b = 0; drawRuler(); });
+$('#rlSave').addEventListener('click', () => {
+  const d = Math.abs(RL.b - RL.a);
+  if (!d) { toast('Mueve la marca roja hasta el final de lo que quieres medir'); return; }
+  const k = S.scale;
+  addMeas(k === 1 ? { type: 'len', mm: d, label: `${fmt(d / 10, 2)} cm` } : { type: 'len', mm: d, scale: k, label: realOut(d * k), extra: `Escala ${scaleName(k)}` });
+});
+// Pantalla completa (más longitud de regla)
+async function setFs(on){
+  try {
+    if (on) { await document.documentElement.requestFullscreen?.(); screen.orientation?.lock?.('portrait').catch(() => {}); }
+    else if (document.fullscreenElement) await document.exitFullscreen();
+  } catch (e) {}
+  document.body.classList.toggle('fs', on);
+  $('#rlExitFs').hidden = !on;
+  setTimeout(drawRuler, 250);
+}
+$('#rlFs').addEventListener('click', () => setFs(true));
+$('#rlExitFs').addEventListener('click', () => setFs(false));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('fs')) setFs(false); });
+// Calibración
+function updCalText(){
+  $('#rlCalText').innerHTML = $('#rlRef').value === 'card'
+    ? '<b>Calibrar con tarjeta</b> · apoya una tarjeta bancaria <b>en vertical</b> en la esquina superior izquierda de la pantalla y ajusta hasta que el rectángulo rojo coincida con ella.'
+    : `<b>Calibrar con regla</b> · apoya tu regla sobre la pantalla, pon su marca de <b>1 cm</b> justo en la línea roja de arriba y ajusta con la barra hasta que su marca de <b>${1 + RL.spanCm} cm</b> quede en la línea roja de abajo.`;
+}
+function openCalib(){
+  RL.calib = true; RL.ppmTmp = CAL.ruler ? CAL.ruler.ppm : 6.3;
+  document.body.classList.add('calibrating');
+  $('#rlRef').value = S.calRef || 'ruler';
+  RL.spanCm = 8; updCalText();
+  $('#rlSlider').value = RL.ppmTmp; $('#rlCalib').hidden = false; $('#rlTools').hidden = true; $('#rlWarn').hidden = true;
+  // Tras recolocar la pantalla, elegir cuántos cm caben a la vista entre las dos líneas
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    RL.spanCm = Math.max(3, Math.min(10, Math.floor(rulerGeom().L / RL.ppmTmp / 10 - 0.6) - 1));
+    updCalText(); drawRuler();
+  }));
+}
+function closeCalib(){ RL.calib = false; document.body.classList.remove('calibrating'); $('#rlCalib').hidden = true; $('#rlTools').hidden = false; requestAnimationFrame(drawRuler); }
+$('#rlCalBtn').addEventListener('click', openCalib);
+$('#rlSlider').addEventListener('input', e => { RL.ppmTmp = +e.target.value; drawRuler(); });
+$('#rlRef').addEventListener('change', () => { S.calRef = $('#rlRef').value; saveS(); updCalText(); drawRuler(); });
+$('#rlCalib').addEventListener('click', e => {
+  const b = e.target.closest('[data-cal]'); if (!b) return;
+  RL.ppmTmp = Math.max(2, Math.min(12, RL.ppmTmp + +b.dataset.cal)); $('#rlSlider').value = RL.ppmTmp; drawRuler();
+});
+$('#rlCalCancel').addEventListener('click', closeCalib);
+$('#rlCalOk').addEventListener('click', () => {
+  CAL.ruler = { ppm: RL.ppmTmp, key: screenKey(), ts: Date.now() }; saveCal(); changed(); closeCalib(); toast('Regla calibrada en este dispositivo');
+});
+window.addEventListener('resize', () => { if (current === 'vRegla') drawRuler(); });
+
+/* =====================================================================
+   SENSORES (inclinación)
+   ===================================================================== */
+const SEN = { u: null, on: false, motion: false, last: 0, perm: !IS_IOS || typeof DeviceMotionEvent?.requestPermission !== 'function' };
+function feed(x, y, z){
+  const n = Math.hypot(x, y, z); if (!n) return;
+  x /= n; y /= n; z /= n;
+  if (!SEN.u) SEN.u = { x, y, z };
+  else { const k = 0.12; SEN.u.x += (x - SEN.u.x) * k; SEN.u.y += (y - SEN.u.y) * k; SEN.u.z += (z - SEN.u.z) * k; }
+  SEN.last = performance.now();
+}
+// En Android se usa el acelerómetro (vector "arriba"); en iPhone, la orientación del sistema
+function onMotion(e){
+  if (IS_IOS) return;
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  SEN.motion = true; feed(a.x, a.y, a.z);
+}
+function onOrient(e){
+  if (SEN.motion || e.beta == null) return;
+  const b = e.beta * D2R, g = e.gamma * D2R;
+  feed(-Math.sin(g) * Math.cos(b), Math.sin(b), Math.cos(g) * Math.cos(b));
+}
+function startSensors(){
+  if (SEN.on) return; SEN.on = true;
+  window.addEventListener('devicemotion', onMotion); window.addEventListener('deviceorientation', onOrient);
+  requestAnimationFrame(loop);
+  setTimeout(checkSensor, 1500);
+}
+function stopSensors(){ SEN.on = false; window.removeEventListener('devicemotion', onMotion); window.removeEventListener('deviceorientation', onOrient); }
+function checkSensor(){
+  const box = $('#lvNoSensor');
+  if (performance.now() - SEN.last < 1500 && SEN.u) { box.hidden = true; $('#pmMsg').hidden = true; return; }
+  const html = !SEN.perm
+    ? 'Para usar el nivel hay que permitir los sensores de movimiento. <button class="btn pri" id="permBtn">Permitir</button>'
+    : 'No llegan datos de inclinación. En Brave: toca el candado de la barra de direcciones → Permisos → <b>Sensores de movimiento</b> → Permitir, y recarga. En un ordenador sin sensores el nivel no funciona.';
+  box.innerHTML = html; box.hidden = false;
+  if (current === 'vPlomada') { $('#pmMsg').innerHTML = html; $('#pmMsg').hidden = false; }
+  document.querySelectorAll('#permBtn').forEach(b => b.onclick = async () => {
+    try {
+      if (typeof DeviceMotionEvent?.requestPermission === 'function') await DeviceMotionEvent.requestPermission();
+      if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission();
+      SEN.perm = true; setTimeout(checkSensor, 1200);
+    } catch (e) { toast('Permiso denegado'); }
+  });
+}
+// Ángulo de la pantalla respecto a su orientación natural (para dibujar bien en horizontal)
+function scrAngle(){ return (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0); }
+function toScreen(x, y){ const a = scrAngle() * D2R; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; }
+
+/* =====================================================================
+   NIVEL
+   ===================================================================== */
+const LV = { mode: null, edgeBase: 0, ref: null, frozen: false, last: null, wasLevel: false };
+function readings(){
+  const u = SEN.u; if (!u) return null;
+  const flat = Math.abs(u.z) > 0.82;                       // tumbado (pantalla arriba o abajo)
+  const fx = Math.atan2(u.x, Math.abs(u.z)) * R2D - CAL.level.flat.x;
+  const fy = Math.atan2(u.y, Math.abs(u.z)) * R2D - CAL.level.flat.y;
+  const theta = Math.atan2(u.x, u.y) * R2D;                // giro en el plano de la pantalla
+  return { flat, fx, fy, theta };
+}
+const norm180 = a => ((a + 180) % 360 + 360) % 360 - 180;
+function edgeValue(r){ return norm180(r.theta - LV.edgeBase - CAL.level.edge); }
+function pickEdgeBase(theta){
+  const cands = [0, 90, -90, 180];
+  LV.edgeBase = cands.reduce((best, c) => Math.abs(norm180(theta - c)) < Math.abs(norm180(theta - best)) ? c : best, 0);
+  $('#lvEdge').textContent = 'Apoyo: ' + (Math.abs(LV.edgeBase) === 90 ? 'borde largo' : 'borde corto');
+}
+function loop(){
+  if (!SEN.on) return;
+  requestAnimationFrame(loop);
+  if (current === 'vNivel') drawLevel();
+  else if (current === 'vPlomada') drawPlumb();
+}
+function mmPerM(deg){ return Math.tan(Math.abs(deg) * D2R) * 1000; }
+function drawLevel(){
+  const cv = $('#levelCv'), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  let r = LV.frozen ? LV.last : readings();
+  if (!r) return;
+  if (!LV.frozen) LV.last = r;
+  const mode = r.flat ? 'flat' : 'edge';
+  if (mode !== LV.mode) { LV.mode = mode; LV.ref = null; if (mode === 'edge') pickEdgeBase(r.theta); updRefBtn(); }
+  $('#lvEdge').hidden = mode !== 'edge';
+  $('#lvMode').textContent = mode === 'flat' ? '· tumbado' : '· de canto';
+  const css = getComputedStyle(document.documentElement);
+  const colLine = css.getPropertyValue('--line'), colText = css.getPropertyValue('--muted'), colOk = css.getPropertyValue('--ok'), colAcc = css.getPropertyValue('--accent');
+  const tol = S.tol;
+  let big, sub, level;
+  if (mode === 'flat') {
+    let x = r.fx, y = r.fy;
+    if (LV.ref) { x -= LV.ref.x; y -= LV.ref.y; }
+    const tot = Math.hypot(x, y); level = tot <= tol;
+    const R = Math.min(W, H) / 2 - 14, cx = W / 2, cy = H / 2, max = 10;
+    c.strokeStyle = colLine; c.lineWidth = 2;
+    [1, 0.5].forEach(f => { c.beginPath(); c.arc(cx, cy, R * f, 0, Math.PI * 2); c.stroke(); });
+    c.beginPath(); c.moveTo(cx - R, cy); c.lineTo(cx + R, cy); c.moveTo(cx, cy - R); c.lineTo(cx, cy + R); c.stroke();
+    c.strokeStyle = colOk; c.beginPath(); c.arc(cx, cy, Math.max(10, R * tol / max), 0, Math.PI * 2); c.stroke();
+    const [sx, sy] = toScreen(x, y);           // la burbuja va hacia el lado más alto
+    const bx = sx / max * R, by = -sy / max * R;
+    const f = Math.min(1, (R - 22) / Math.max(1, Math.hypot(bx, by)));
+    const px = cx + bx * f, py = cy + by * f;
+    c.fillStyle = level ? colOk : colAcc; c.globalAlpha = .85;
+    c.beginPath(); c.arc(px, py, 22, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+    big = `${fmt(tot)}°`;
+    sub = `↔ ${fmt(Math.abs(sx))}° (${fmt(mmPerM(sx), 0)} mm/m) · ↕ ${fmt(Math.abs(sy))}° (${fmt(mmPerM(sy), 0)} mm/m)`;
+  } else {
+    let v = edgeValue(r);
+    if (LV.ref) v = norm180(v - LV.ref.e);
+    level = Math.abs(v) <= tol;
+    // Horizonte real dibujado sobre la pantalla
+    const [hx, hy] = toScreen(Math.cos(Math.atan2(SEN.u.y, SEN.u.x) - Math.PI / 2), Math.sin(Math.atan2(SEN.u.y, SEN.u.x) - Math.PI / 2));
+    const cx = W / 2, cy = H / 2, L = Math.hypot(W, H);
+    c.strokeStyle = level ? colOk : colAcc; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(cx - hx * L, cy + hy * L); c.lineTo(cx + hx * L, cy - hy * L); c.stroke();
+    c.fillStyle = colText; c.font = '600 12px system-ui'; c.textAlign = 'center'; c.fillText('horizonte real', cx, cy - 12);
+    // Tubo de burbuja
+    const tw = Math.min(W - 40, 420), th = 44, tx = cx - tw / 2, ty = H - th - 16, max = 10;
+    c.strokeStyle = colLine; c.lineWidth = 2; c.beginPath(); c.roundRect ? c.roundRect(tx, ty, tw, th, 22) : c.rect(tx, ty, tw, th); c.stroke();
+    c.beginPath(); c.moveTo(cx - 26, ty); c.lineTo(cx - 26, ty + th); c.moveTo(cx + 26, ty); c.lineTo(cx + 26, ty + th); c.stroke();
+    // La burbuja se desplaza hacia el extremo más alto del borde inferior de la pantalla
+    const sDeg = Math.atan2(hy, hx) * R2D, sDev = norm180(sDeg - Math.round(sDeg / 90) * 90);
+    const off = Math.min(1, Math.abs(v) / max) * (tw / 2 - 24) * (sDev > 0 ? -1 : 1);
+    c.fillStyle = level ? colOk : colAcc; c.globalAlpha = .85; c.beginPath(); c.arc(cx + off, ty + th / 2, 18, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+    big = `${v <= -0.05 ? '−' : ''}${fmt(Math.abs(v))}°`;
+    sub = `Pendiente ${fmt(Math.tan(Math.abs(v) * D2R) * 100, 1)} % · ${fmt(mmPerM(v), 0)} mm por metro`;
+  }
+  const bigEl = $('#lvBig');
+  bigEl.innerHTML = big + (LV.ref ? '<span class="tag">RELATIVO</span>' : '') + (LV.frozen ? '<span class="tag">❄</span>' : '');
+  bigEl.classList.toggle('ok', level);
+  $('#lvSub').textContent = level ? '✓ Nivelado · ' + sub : sub;
+  if (level && !LV.wasLevel && S.vibrate && !LV.frozen) navigator.vibrate?.(40);
+  LV.wasLevel = level;
+}
+$('#lvEdge').addEventListener('click', () => {
+  const order = [0, 90, 180, -90], i = order.indexOf(LV.edgeBase);
+  LV.edgeBase = order[(i + 1) % 4]; LV.ref = null; updRefBtn();
+  $('#lvEdge').textContent = 'Apoyo: ' + (Math.abs(LV.edgeBase) === 90 ? 'borde largo' : 'borde corto') + (Math.abs(LV.edgeBase) === 180 ? ' (invertido)' : '');
+});
+function updRefBtn(){ $('#lvRef').textContent = LV.ref ? 'Quitar referencia' : '0 aquí (ángulo relativo)'; $('#lvRef').classList.toggle('on', !!LV.ref); }
+$('#lvRef').addEventListener('click', () => {
+  const r = readings(); if (!r) return;
+  if (LV.ref) LV.ref = null;
+  else { LV.ref = r.flat ? { x: r.fx, y: r.fy } : { e: edgeValue(r) }; toast('Referencia fijada: ahora mide el ángulo respecto a esta posición'); }
+  updRefBtn();
+});
+$('#lvFreeze').addEventListener('click', () => { LV.frozen = !LV.frozen; $('#lvFreeze').classList.toggle('on', LV.frozen); });
+$('#lvSave').addEventListener('click', () => {
+  const t = $('#lvBig').textContent.replace('RELATIVO', '').replace('❄', '').trim();
+  if (t === '–') return;
+  addMeas({ type: 'ang', label: t, extra: (LV.mode === 'flat' ? 'Tumbado' : 'De canto') + (LV.ref ? ' · relativo' : '') + ' · ' + $('#lvSub').textContent });
+});
+// Calibración en dos pasos (anula el error del sensor y el bulto de la cámara/funda)
+$('#lvCal').addEventListener('click', async () => {
+  const r0 = readings();
+  if (!r0) { toast('No hay datos de inclinación'); return; }
+  const flat = r0.flat;
+  const how = flat
+    ? 'Apoya el móvil <b>tumbado</b> sobre una superficie firme (con la funda que uses) y no lo toques.'
+    : 'Apoya el móvil <b>de canto</b> sobre una superficie firme y sujétalo quieto.';
+  const go = await ask('Calibrar nivel · paso 1 de 2', how, [{ label: 'Cancelar', value: false }, { label: 'Medir', value: true, pri: true }]);
+  if (!go) return;
+  const m1 = await sample(flat);
+  const go2 = await ask('Calibrar nivel · paso 2 de 2', flat
+    ? 'Ahora <b>gíralo 180°</b> (que la parte de arriba quede abajo) <b>en el mismo sitio</b> y vuelve a medir.'
+    : 'Ahora <b>dale la vuelta</b> de forma que veas la otra cara, apoyado en el mismo borde y en el mismo sitio, y vuelve a medir.',
+    [{ label: 'Cancelar', value: false }, { label: 'Medir', value: true, pri: true }]);
+  if (!go2) return;
+  const m2 = await sample(flat);
+  if (flat) { CAL.level.flat = { x: CAL.level.flat.x + (m1.x + m2.x) / 2, y: CAL.level.flat.y + (m1.y + m2.y) / 2 }; }
+  else { CAL.level.edge = CAL.level.edge + (m1.e + m2.e) / 2; }
+  CAL.level.done = true; saveCal(); changed(); LV.ref = null; updRefBtn();
+  toast('Nivel calibrado');
+});
+function sample(flat){
+  return new Promise(res => {
+    const acc = { x: 0, y: 0, e: 0, n: 0 };
+    toast('Midiendo… no muevas el móvil', 1600);
+    const t0 = performance.now();
+    (function tick(){
+      const r = readings();
+      if (r) { acc.x += r.fx; acc.y += r.fy; acc.e += flat ? 0 : edgeValue(r); acc.n++; }
+      if (performance.now() - t0 < 1500) requestAnimationFrame(tick);
+      else res({ x: acc.x / acc.n, y: acc.y / acc.n, e: acc.e / acc.n });
+    })();
+  });
+}
+
+/* =====================================================================
+   PLOMADA (cámara)
+   ===================================================================== */
+const PM = { stream: null, lines: 'b', frozen: false, lastU: null };
+async function startCamera(){
+  if (PM.stream || current !== 'vPlomada') return;
+  const msg = $('#pmMsg');
+  try {
+    PM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    if (current !== 'vPlomada') { stopCamera(); return; }
+    const v = $('#camVideo'); v.srcObject = PM.stream; await v.play().catch(() => {});
+  } catch (e) {
+    msg.innerHTML = 'No se puede usar la cámara. Permite el acceso a la cámara para esta web (en Brave: candado de la barra de direcciones → Permisos → Cámara).';
+    msg.hidden = false;
+  }
+}
+function stopCamera(){ if (PM.stream) { PM.stream.getTracks().forEach(t => t.stop()); PM.stream = null; } $('#camVideo').srcObject = null; }
+function drawPlumb(){
+  const cv = $('#camCv'), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  if (!PM.frozen && SEN.u) PM.lastU = { ...SEN.u };
+  const u = PM.lastU; if (!u) return;
+  // Dirección "arriba" real en coordenadas de pantalla (corregida con la calibración de canto)
+  const ang = Math.atan2(u.y, u.x) + CAL.level.edge * D2R;
+  let [vx, vy] = toScreen(Math.cos(ang), Math.sin(ang));
+  const n = Math.hypot(vx, vy) || 1; vx /= n; vy /= n;
+  const dev = norm180(Math.atan2(vx, vy) * R2D);
+  const d = norm180(dev - Math.round(dev / 90) * 90);
+  const ok = Math.abs(d) <= S.tol;
+  const cx = W / 2, cy = H / 2, L = Math.hypot(W, H);
+  const line = (dx, dy, col) => { c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 5; c.beginPath(); c.moveTo(cx - dx * L, cy + dy * L); c.lineTo(cx + dx * L, cy - dy * L); c.stroke(); c.strokeStyle = col; c.lineWidth = 2; c.stroke(); };
+  const col = ok ? '#4ade80' : '#fbbf24';
+  if (PM.lines !== 'h') line(vx, vy, col);
+  if (PM.lines !== 'v') line(vy, -vx, col);
+  c.fillStyle = col; c.beginPath(); c.arc(cx, cy, 4, 0, Math.PI * 2); c.fill();
+  const el = $('#pmRead'); el.textContent = (ok ? '✓ ' : '') + fmt(Math.abs(d)) + '°' + (PM.frozen ? ' ❄' : ''); el.classList.toggle('ok', ok);
+  if (SEN.u && !$('#pmMsg').innerHTML.includes('cámara')) $('#pmMsg').hidden = true;
+}
+$('#pmLines').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; PM.lines = b.dataset.v; syncPm(); });
+function syncPm(){ document.querySelectorAll('#pmLines button').forEach(b => b.classList.toggle('on', b.dataset.v === PM.lines)); }
+$('#pmFreeze').addEventListener('click', () => {
+  PM.frozen = !PM.frozen; $('#pmFreeze').classList.toggle('on', PM.frozen);
+  const v = $('#camVideo'); PM.frozen ? v.pause() : v.play().catch(() => {});
+});
+
+/* =====================================================================
+   MEDIDAS GUARDADAS
+   ===================================================================== */
+async function addMeas(m){
+  MEAS.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), note: '', ...m });
+  await saveMeas();
+  toast('Guardado · puedes añadir una nota en «Guardadas»');
+}
+function renderMeas(){
+  const el = $('#gdList');
+  $('#gdClear').hidden = !MEAS.length;
+  if (!MEAS.length) { el.innerHTML = '<div class="empty">Aún no has guardado medidas.<br>Usa «💾 Guardar» en la regla o en el nivel.</div>'; return; }
+  el.innerHTML = MEAS.map(m => `<div class="item" data-id="${m.id}">
+      <div class="ic">${m.type === 'len' ? '📏' : '📐'}</div>
+      <div><div class="val">${esc(m.label)}${m.type === 'len' ? ` <span class="dt">(${fmt(m.mm, 1)} mm${m.scale ? ' en el plano' : ''})</span>` : ''}</div>
+        <div class="dt">${esc(nowStr(m.ts))}${m.extra ? ' · ' + esc(m.extra) : ''}</div>
+        <input type="text" value="${esc(m.note)}" placeholder="Añadir nota (p. ej. hueco de la estantería)" data-note></div>
+      <button class="x" data-del title="Borrar">✕</button></div>`).join('');
+}
+$('#gdList').addEventListener('change', e => {
+  if (!e.target.matches('[data-note]')) return;
+  const m = MEAS.find(x => x.id === e.target.closest('.item').dataset.id); if (m) { m.note = e.target.value.trim(); saveMeas(); }
+});
+$('#gdList').addEventListener('click', async e => {
+  if (!e.target.closest('[data-del]')) return;
+  const id = e.target.closest('.item').dataset.id;
+  if (!await ask('Borrar medida', '¿Seguro que quieres borrarla?', [{ label: 'Cancelar', value: false }, { label: 'Borrar', value: true, danger: true }])) return;
+  MEAS = MEAS.filter(m => m.id !== id); await saveMeas(); renderMeas();
+});
+$('#gdClear').addEventListener('click', async () => {
+  if (!await ask('Borrar todas', `Se borrarán ${MEAS.length} medidas guardadas.`, [{ label: 'Cancelar', value: false }, { label: 'Borrar todas', value: true, danger: true }])) return;
+  MEAS = []; await saveMeas(); renderMeas();
+});
+
+/* =====================================================================
+   MÁS: ajustes, calibraciones, copia de seguridad, ideas
+   ===================================================================== */
+function renderMas(){
+  const rc = CAL.ruler ? `Calibrada el ${nowStr(CAL.ruler.ts)}${CAL.ruler.key !== screenKey() ? ' · ⚠ la pantalla ha cambiado' : ''}` : 'Sin calibrar';
+  const lc = CAL.level.done ? `Calibrado (tumbado ${fmt(CAL.level.flat.x, 2)}° / ${fmt(CAL.level.flat.y, 2)}°, de canto ${fmt(CAL.level.edge, 2)}°)` : 'Sin calibrar';
+  $('#masBody').innerHTML = `
+    <div class="sec"><h3>Apariencia</h3>
+      <div class="seg" id="setTheme">${[['light', '☀️ Día'], ['dark', '🌙 Noche'], ['auto', '🌗 Automático']].map(([v, l]) => `<button data-v="${v}" class="${S.theme === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="sec"><h3>Regla</h3>
+      <label class="opt">Mostrar pulgadas en el otro borde<input type="checkbox" id="setInch" ${S.inches ? 'checked' : ''}></label>
+      <div class="opt"><span>${esc(rc)}</span><button class="btn" id="goCalR">Calibrar</button></div>
+    </div>
+    <div class="sec"><h3>Nivel y plomada</h3>
+      <label class="opt">Vibrar al quedar nivelado<input type="checkbox" id="setVib" ${S.vibrate ? 'checked' : ''}></label>
+      <label class="opt">Margen para «nivelado»<select id="setTol">${[0.1, 0.2, 0.5, 1].map(v => `<option value="${v}" ${S.tol === v ? 'selected' : ''}>${fmt(v)}°</option>`).join('')}</select></label>
+      <div class="opt"><span>${esc(lc)}</span><button class="btn danger" id="resetLv" ${CAL.level.done ? '' : 'hidden'}>Borrar</button></div>
+      <p>Calibra desde la pantalla del nivel con el botón «Calibrar», con la funda puesta. Hazlo una vez tumbado y otra de canto.</p>
+    </div>
+    <div class="sec"><h3>Copia de seguridad</h3>
+      <p>Última copia: ${META.lastBackup ? esc(nowStr(META.lastBackup)) : 'nunca'} · cambios desde entonces: ${META.changes}</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn pri" id="doBackup">⬇ Hacer copia</button><button class="btn" id="doRestore">⬆ Restaurar copia</button></div>
+      <label class="opt">Proponer copia si pasan (meses)<select id="setBm">${[1, 2, 3, 6, 12].map(v => `<option ${S.backupMonths === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <label class="opt">… o si hay datos nuevos (cantidad)<select id="setBc">${[1, 3, 5, 10, 20, 50].map(v => `<option ${S.backupChanges === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    </div>
+    <div class="sec"><h3>Otros</h3>
+      <button class="link" data-help="inicio">📖 Manual de uso <span>›</span></button>
+      <button class="link" id="goIdeas">💡 Ideas de mejora <span>${IDEAS.filter(i => !i.done).length} pendientes ›</span></button>
+      <div class="link soon">📷 Medir con foto y tarjeta <span>próximamente</span></div>
+      <div class="link soon">🎨 Colores y muestrarios <span>próximamente</span></div>
+      <p>Caja de herramientas v${VERSION}. Los datos se guardan solo en este dispositivo, en una base de datos propia («${DB_NAME}») que no toca las de tus otras apps.</p>
+    </div>`;
+}
+$('#masBody').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.closest('#setTheme')) { S.theme = t.dataset.v; applyTheme(); saveS(); renderMas(); }
+  else if (t.id === 'goCalR') { show('vRegla'); setTimeout(openCalib, 100); }
+  else if (t.id === 'resetLv') { CAL.level = { flat: { x: 0, y: 0 }, edge: 0, done: false }; saveCal(); renderMas(); toast('Calibración del nivel borrada'); }
+  else if (t.id === 'doBackup') { await backup(); renderMas(); }
+  else if (t.id === 'doRestore') $('#fileIn').click();
+  else if (t.id === 'goIdeas') show('vIdeas');
+});
+$('#masBody').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'setInch') S.inches = t.checked;
+  else if (t.id === 'setVib') S.vibrate = t.checked;
+  else if (t.id === 'setTol') S.tol = +t.value;
+  else if (t.id === 'setBm') S.backupMonths = +t.value;
+  else if (t.id === 'setBc') S.backupChanges = +t.value;
+  saveS();
+});
+
+// --- Copia de seguridad (archivo JSON) ---
+async function backup(){
+  const data = { app: APP, version: VERSION, date: new Date().toISOString(), settings: S, calib: CAL, measures: MEAS, ideas: IDEAS };
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  const name = `caja-herramientas-${new Date().toISOString().slice(0, 10)}.json`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  META.lastBackup = Date.now(); META.changes = 0; await kvSet('meta', META);
+  toast('Copia descargada: ' + name);
+}
+$('#fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== APP) throw new Error('no es una copia de esta app');
+    const ok = await ask('Restaurar copia', `Copia del ${esc(nowStr(d.date))}: ${d.measures?.length || 0} medidas y ${d.ideas?.length || 0} ideas.<br>Sustituirá los datos actuales de este dispositivo.`, [{ label: 'Cancelar', value: false }, { label: 'Restaurar', value: true, pri: true }]);
+    if (!ok) return;
+    S = { ...DEF_S, ...d.settings }; MEAS = d.measures || []; IDEAS = d.ideas || [];
+    if (d.calib) CAL = d.calib;
+    await Promise.all([kvSet('settings', S), kvSet('calib', CAL), kvSet('measures', MEAS), kvSet('ideas', IDEAS)]);
+    META.changes = 0; await kvSet('meta', META);
+    applyTheme(); renderMas(); toast('Copia restaurada');
+  } catch (err) { toast('No se pudo restaurar: ' + err.message, 4000); }
+});
+async function maybeAskBackup(){
+  if (!STARTED_WITH_DATA) return;
+  const hasData = MEAS.length || IDEAS.length || CAL.ruler || CAL.level.done;
+  if (!hasData) return;
+  const months = META.lastBackup ? (Date.now() - META.lastBackup) / (30.44 * 86400e3) : Infinity;
+  if (months < S.backupMonths && META.changes < S.backupChanges) return;
+  const why = !META.lastBackup ? 'Aún no has hecho ninguna copia.' : (META.changes >= S.backupChanges ? `Hay ${META.changes} cambios desde la última copia.` : 'Ha pasado tiempo desde la última copia.');
+  const r = await ask('¿Hacer copia de seguridad?', why + '<br>Se descargará un archivo con tus medidas, calibraciones e ideas.', [{ label: 'Ahora no', value: false }, { label: 'Hacer copia', value: true, pri: true }]);
+  if (r) backup();
+}
+
+// --- Ideas de mejora ---
+function renderIdeas(){
+  const el = $('#ideasList');
+  if (!IDEAS.length) { el.innerHTML = '<div class="empty">Sin ideas todavía.</div>'; return; }
+  const list = [...IDEAS].sort((a, b) => (a.done - b.done) || b.ts - a.ts);
+  el.innerHTML = list.map(i => `<div class="idea ${i.done ? 'done' : ''}" data-id="${i.id}">
+      <div class="itx">${esc(i.text)}</div>
+      <div class="meta"><span>${esc(nowStr(i.ts))}${i.done ? ' · ✓ implementada' : ''}</span>
+        <span style="display:flex;gap:6px"><button class="btn" data-a="done">${i.done ? '↺ Pendiente' : '✓ Implementada'}</button><button class="btn" data-a="edit">✎</button><button class="btn danger" data-a="del">✕</button></span></div></div>`).join('');
+}
+$('#ideaAdd').addEventListener('click', async () => {
+  const t = $('#ideaNew').value.trim(); if (!t) return;
+  IDEAS.push({ id: Date.now().toString(36), text: t, ts: Date.now(), done: false });
+  $('#ideaNew').value = ''; await saveIdeas(); renderIdeas();
+});
+$('#ideasList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const box = b.closest('.idea'), it = IDEAS.find(i => i.id === box.dataset.id); if (!it) return;
+  if (b.dataset.a === 'done') { it.done = !it.done; await saveIdeas(); renderIdeas(); }
+  else if (b.dataset.a === 'del') {
+    if (!await ask('Borrar idea', '¿Seguro?', [{ label: 'Cancelar', value: false }, { label: 'Borrar', value: true, danger: true }])) return;
+    IDEAS = IDEAS.filter(i => i !== it); await saveIdeas(); renderIdeas();
+  } else if (b.dataset.a === 'edit') {
+    box.querySelector('.itx').outerHTML = `<textarea class="ied">${esc(it.text)}</textarea>`;
+    b.textContent = '💾'; b.dataset.a = 'savedit';
+  } else if (b.dataset.a === 'savedit') {
+    const v = box.querySelector('.ied').value.trim(); if (v) { it.text = v; await saveIdeas(); } renderIdeas();
+  }
+});
+$('#ideasBack').addEventListener('click', () => show('vMas'));
+
+/* =====================================================================
+   MANUAL DE USO (se actualiza con cada función nueva)
+   ===================================================================== */
+const MAN = { prev: 'vMas' };
+const MANUAL_HTML = `
+<div class="idx" id="m-inicio">
+  <a href="#m-primeros">Primeros pasos</a><a href="#m-regla">Regla</a><a href="#m-calregla">Calibrar la regla</a><a href="#m-escala">Escalímetro</a>
+  <a href="#m-nivel">Nivel</a><a href="#m-calnivel">Calibrar el nivel</a><a href="#m-angulos">Ángulos</a><a href="#m-plomada">Plomada</a>
+  <a href="#m-guardadas">Guardadas</a><a href="#m-copia">Copia de seguridad</a><a href="#m-ideas">Ideas</a><a href="#m-permisos">Permisos</a><a href="#m-precision">Precisión</a><a href="#m-tarjeta">Tarjeta de referencia</a>
+</div>
+
+<h3 id="m-primeros">Primeros pasos</h3>
+<ol>
+  <li><b>Instala la app:</b> en el navegador, menú ⋮ → «Añadir a pantalla de inicio». Así se abre como una app, a pantalla completa y sin conexión.</li>
+  <li><b>Calibra la regla</b> una vez en cada dispositivo (móvil y tablet por separado). Ver <a href="#m-calregla">Calibrar la regla</a>.</li>
+  <li><b>Calibra el nivel</b> con la funda que uses habitualmente. Ver <a href="#m-calnivel">Calibrar el nivel</a>.</li>
+  <li>Abajo tienes las herramientas: Regla, Nivel, Plomada, Guardadas y Más. La app recuerda la última que usaste.</li>
+</ol>
+<div class="tip">En cada herramienta, el botón <b>?</b> te trae directamente a su apartado de este manual.</div>
+
+<h3 id="m-regla">📏 Regla</h3>
+<ul>
+  <li>Apoya el objeto sobre la pantalla. La <b>marca azul</b> es el inicio y la <b>roja</b> el final: arrastra cualquiera de las dos con el dedo (se mueve la que esté más cerca).</li>
+  <li>La medida aparece en el centro en cm, mm y pulgadas.</li>
+  <li><b>−½ mm / +½ mm</b> afinan la marca roja. <b>↺ 0</b> pone las dos marcas en cero.</li>
+  <li><b>⛶ Pantalla completa</b> oculta las barras y gana unos centímetros: el cero queda justo en el borde de la pantalla. «✕ Salir» vuelve al modo normal.</li>
+  <li><b>💾 Guardar</b> guarda la medida en «Guardadas», donde puedes añadirle una nota.</li>
+  <li>En Más → Regla puedes ocultar la escala de pulgadas.</li>
+</ul>
+<div class="tip">La regla solo mide lo que cabe en la pantalla (unos 10-12 cm en un móvil y unos 20 en una tablet). Para medidas mayores, mide por tramos o usa la futura función «Medir con foto».</div>
+
+<h3 id="m-calregla">Calibrar la regla</h3>
+<p>Cada pantalla tiene un tamaño de punto distinto, así que la regla necesita una referencia real una vez por dispositivo. Pulsa <b>Calibrar</b> en la regla y elige el método:</p>
+<h4>Con una regla física (recomendado)</h4>
+<ol>
+  <li>Apoya tu regla sobre la pantalla, a lo largo, con los números hacia la regla de la app.</li>
+  <li>Coloca su marca de <b>1 cm</b> justo sobre la <b>línea roja de arriba</b>. No uses el 0: en muchas reglas el 0 no coincide con el borde.</li>
+  <li>Mueve la barra deslizante (y luego afina con <b>−</b> / <b>+</b>) hasta que la marca indicada de tu regla (por ejemplo 9 cm) quede exactamente sobre la <b>línea roja de abajo</b>.</li>
+  <li>Pulsa <b>Guardar</b>.</li>
+</ol>
+<h4>Con una tarjeta</h4>
+<ol>
+  <li>Apoya una tarjeta bancaria (o la <a href="#m-tarjeta">tarjeta de referencia</a>), <b>en vertical</b>, en la esquina superior izquierda de la zona amarilla.</li>
+  <li>Ajusta hasta que el rectángulo rojo coincida con sus bordes y pulsa <b>Guardar</b>.</li>
+</ol>
+<div class="tip"><b>Compruébalo:</b> tras calibrar, mide algo conocido, por ejemplo el lado corto de un folio A4 (210 mm) por tramos, o el ancho de una tarjeta (85,6 mm). Si no cuadra, recalibra con más cuidado mirando la pantalla de frente.</div>
+<p>Si cambias el zoom del navegador o el tamaño de letra del sistema, la app avisa de que conviene recalibrar.</p>
+
+<h3 id="m-escala">📏 Escalímetro (planos y mapas)</h3>
+<p>En la regla, el selector de escala (arriba, junto a «Calibrar») convierte la regla en un escalímetro:</p>
+<ul>
+  <li><b>Planos:</b> 1:20, 1:25, 1:50, 1:75, 1:100, 1:125, 1:200, 1:250, 1:300, 1:500.</li>
+  <li><b>Urbanismo:</b> 1:1.000, 1:2.000, 1:5.000.</li>
+  <li><b>Mapas:</b> 1:10.000, 1:25.000, 1:50.000 (mapas topográficos habituales), 1:100.000, 1:200.000.</li>
+  <li><b>Personalizada…</b>: escribe cualquier escala (por ejemplo 33 para 1:33). Queda guardada en la lista.</li>
+</ul>
+<p>Con una escala elegida, el borde izquierdo marca <b>medidas reales</b> (metros o kilómetros) y el derecho, en gris, los centímetros del papel. La lectura central da la medida real y lo que mide en el plano.</p>
+<div class="tip"><b>Ejemplo (caso inventado):</b> en un plano a 1:75 de un dormitorio, apoyas el móvil sobre el papel con la marca azul en una pared y llevas la roja a la otra: si en el papel hay 48 mm, la app muestra <b>3,60 m</b>.</div>
+<ul>
+  <li>La regla tiene que estar <b>bien calibrada</b>: un error del 1 % en la calibración es un 1 % en la medida real.</li>
+  <li>Comprueba que el plano esté impreso <b>a su escala</b>: muchos planos se imprimen «ajustados a página» y la escala deja de ser válida. Si el plano tiene una barra de escala gráfica, mídela primero para comprobarlo.</li>
+  <li>Las marcas están en la pantalla y no tocan el papel: el borde del móvil deja unos milímetros. Mira de frente para alinear.</li>
+  <li>Vuelve a «Real 1:1» para usar la regla normal.</li>
+</ul>
+
+<h3 id="m-nivel">📐 Nivel</h3>
+<p>El nivel detecta solo cómo está apoyado el móvil:</p>
+<ul>
+  <li><b>Tumbado</b> (sobre una mesa, una balda, el suelo): burbuja redonda. Muestra la inclinación total y, por separado, la de izquierda-derecha (↔) y la de arriba-abajo (↕), en grados y en milímetros por metro.</li>
+  <li><b>De canto</b> (apoyado sobre un borde, contra un marco o un tablón): tubo de burbuja, la línea del <b>horizonte real</b> y la lectura en grados, % de pendiente y mm por metro.</li>
+</ul>
+<ul>
+  <li>Cuando está nivelado, el número se pone <b>verde</b>, aparece «✓ Nivelado» y el móvil vibra (se puede desactivar en Más).</li>
+  <li>El margen para considerar «nivelado» (0,1°, 0,2°, 0,5° o 1°) se elige en Más.</li>
+  <li><b>Apoyo: borde corto / largo</b> (solo de canto): indica sobre qué borde está apoyado el móvil. Se elige solo al ponerlo de canto; púlsalo si no acierta.</li>
+  <li><b>❄ Congelar</b> fija la lectura para leerla con calma después de retirar el móvil.</li>
+  <li><b>💾 Guardar</b> guarda la lectura en «Guardadas».</li>
+</ul>
+<div class="tip"><b>mm por metro</b> es lo práctico en obra: «3 mm/m» significa que en una balda de 1 metro un extremo está 3 mm más alto que el otro.</div>
+
+<h3 id="m-calnivel">Calibrar el nivel</h3>
+<p>Los sensores tienen un pequeño error de fábrica, y el bulto de la cámara inclina el móvil cuando está tumbado. La calibración en dos pasos elimina ambas cosas, aunque la superficie no esté nivelada:</p>
+<ol>
+  <li>Pon la <b>funda que uses</b> habitualmente.</li>
+  <li><b>Tumbado:</b> apoya el móvil en una superficie firme, pulsa <b>Calibrar → Medir</b> y no lo toques durante 2 segundos.</li>
+  <li>Gíralo <b>180°</b> (la parte de arriba queda abajo) en el <b>mismo sitio</b> y pulsa <b>Medir</b> otra vez.</li>
+  <li><b>De canto:</b> repite con el móvil apoyado de canto. En el segundo paso, dale la vuelta para ver la otra cara, apoyado en el mismo borde y en el mismo sitio.</li>
+</ol>
+<p>El estado de la calibración se ve en Más → Nivel y plomada, donde también puedes borrarla. Si cambias de funda, recalibra.</p>
+
+<h3 id="m-angulos">Medir ángulos</h3>
+<ul>
+  <li><b>Ángulo respecto a la horizontal</b> (inclinación de una rampa, un tejado, una escalera): apoya el móvil de canto sobre la superficie y lee los grados.</li>
+  <li><b>Ángulo entre dos superficies</b> (por ejemplo, para cortar un rodapié o comprobar una escuadra): apoya el móvil en la primera superficie y pulsa <b>«0 aquí»</b>. Apóyalo en la segunda: la lectura (marcada RELATIVO) es el ángulo entre ambas. Pulsa «Quitar referencia» para volver a lo normal.</li>
+</ul>
+<div class="tip"><b>Ejemplo (caso inventado):</b> para comprobar si una puerta está aplomada, apoya el móvil de canto en el larguero: si marca 0,6° con «borde largo», el larguero está desplomado unos 10 mm por metro.</div>
+
+<h3 id="m-plomada">📷 Plomada</h3>
+<ul>
+  <li>Abre la cámara trasera y dibuja encima una línea <b>vertical</b> y otra <b>horizontal</b> perfectas, que se mantienen aunque inclines el móvil.</li>
+  <li>Elige arriba Vertical, Horizontal o Ambas.</li>
+  <li>El número de arriba indica cuánto está torcido el propio móvil. En verde, está recto.</li>
+  <li><b>❄</b> congela la imagen y las líneas para mirarlas con calma.</li>
+  <li>Útil para colgar cuadros o estanterías, alinear azulejos o ver si una pared o un marco están torcidos.</li>
+  <li>Usa la calibración «de canto» del nivel, así que conviene haberla hecho.</li>
+</ul>
+
+<h3 id="m-guardadas">💾 Medidas guardadas</h3>
+<ul>
+  <li>Aquí aparecen las medidas guardadas desde la regla, el escalímetro y el nivel, con fecha y hora.</li>
+  <li>Escribe una <b>nota</b> en cada una (por ejemplo «hueco del armario») para saber a qué corresponde. Se guarda sola.</li>
+  <li>✕ borra una medida; «Borrar todas» las borra todas (pide confirmación).</li>
+</ul>
+
+<h3 id="m-copia">Copia de seguridad</h3>
+<ul>
+  <li>Los datos (medidas, notas, calibraciones, ajustes e ideas) se guardan solo en este dispositivo, en una base de datos propia de la app.</li>
+  <li><b>Más → Hacer copia</b> descarga un archivo <i>caja-herramientas-fecha.json</i>. Guárdalo donde guardes tus copias.</li>
+  <li><b>Restaurar copia</b> carga ese archivo y <b>sustituye</b> los datos actuales.</li>
+  <li>Al abrir la app, te propone hacer copia si ha pasado <b>1 mes</b> o hay <b>1 dato nuevo</b> desde la última. Ambos valores se cambian en Más.</li>
+</ul>
+<div class="tip">La calibración de la regla es propia de cada pantalla: si restauras la copia en otro dispositivo, recalibra la regla allí.</div>
+
+<h3 id="m-ideas">💡 Ideas de mejora</h3>
+<p>En Más → Ideas de mejora puedes apuntar ideas (admiten varias líneas), marcarlas como implementadas, editarlas o borrarlas.</p>
+
+<h3 id="m-permisos">Permisos (Brave y otros navegadores)</h3>
+<ul>
+  <li><b>Nivel y plomada:</b> necesitan los sensores de movimiento. Si el nivel dice que no llegan datos: candado de la barra de direcciones → Permisos → <b>Sensores de movimiento</b> → Permitir, y recarga.</li>
+  <li><b>Plomada:</b> la primera vez el navegador pide permiso para la <b>cámara</b>. Si lo denegaste: candado → Permisos → Cámara.</li>
+  <li>Mientras usas la regla, el nivel o la plomada, la pantalla no se apaga sola.</li>
+</ul>
+
+<h3 id="m-precision">Precisión y consejos</h3>
+<table>
+  <tr><th>Herramienta</th><th>Precisión esperable</th></tr>
+  <tr><td>Regla bien calibrada</td><td>± 0,5 mm</td></tr>
+  <tr><td>Escalímetro</td><td>± 0,5 mm del papel × escala (a 1:75, ± 4 cm reales)</td></tr>
+  <tr><td>Nivel calibrado</td><td>± 0,1-0,2°</td></tr>
+  <tr><td>Plomada</td><td>± 0,5° aprox. (depende de lo quieto que lo sujetes)</td></tr>
+</table>
+<ul>
+  <li>Mira la pantalla <b>de frente</b> al alinear marcas: de lado se comete error de paralaje.</li>
+  <li>Para el nivel, apoya el móvil en superficies limpias y firmes y espera un segundo a que se estabilice la lectura.</li>
+  <li>Es una herramienta muy útil para el día a día, pero para trabajos que exijan precisión de obra, contrasta con un nivel o una cinta de verdad.</li>
+</ul>
+
+<h3 id="m-tarjeta">Tarjeta de referencia</h3>
+<p>La tarjeta a cuadros (PDF aparte) tiene el tamaño de una tarjeta bancaria para llevarla en la funda o en la cartera:</p>
+<ul>
+  <li>Imprímela <b>a tamaño real</b> (100 %, sin «ajustar a página») y comprueba con una regla la barra de 10 cm del PDF.</li>
+  <li>El dibujo a cuadros mide exactamente <b>70 × 40 mm</b> (cuadros de 10 mm).</li>
+  <li>Sirve ya para calibrar la regla (opción «Con una tarjeta»: su tamaño exterior es el de una tarjeta bancaria, si la recortas por la línea) y servirá para la próxima función <b>Medir con foto</b>.</li>
+  <li>Plastificada aguanta mucho mejor. Usa plástico <b>mate</b> si puedes: el brillo dificulta las fotos.</li>
+</ul>
+
+<h3>Próximamente</h3>
+<ul><li>📷 Medir con foto usando la tarjeta de referencia.</li><li>🎨 Colores y muestrarios.</li></ul>
+<p style="color:var(--muted);font-size:.8rem">Caja de herramientas v${VERSION}</p>`;
+function openManual(sec){
+  show('vManual');
+  const body = $('#manBody');
+  if (!body.dataset.ok) { body.innerHTML = MANUAL_HTML; body.dataset.ok = '1'; }
+  requestAnimationFrame(() => {
+    const el = document.getElementById('m-' + sec);
+    if (el) el.scrollIntoView({ block: 'start' }); else body.scrollTop = 0;
+  });
+}
+document.addEventListener('click', e => {
+  const h = e.target.closest('[data-help]');
+  if (h) { e.preventDefault(); if (RL.calib && current === 'vRegla') closeCalib(); openManual(h.dataset.help); return; }
+  const a = e.target.closest('#manBody a[href^="#m-"]');
+  if (a) { e.preventDefault(); document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+});
+$('#manBack').addEventListener('click', () => show(MAN.prev || 'vMas'));
+
+/* ================= ARRANQUE ================= */
+(async function init(){
+  try {
+    const [s, c, m, i, me] = await Promise.all(['settings', 'calib', 'measures', 'ideas', 'meta'].map(kvGet));
+    if (s) S = { ...DEF_S, ...s };
+    if (c) CAL = { ...CAL, ...c, level: { ...CAL.level, ...(c.level || {}) } };
+    if (m) MEAS = m; if (i) IDEAS = i; if (me) META = me;
+  } catch (e) { console.warn('IndexedDB no disponible', e); }
+  STARTED_WITH_DATA = !!(MEAS.length || IDEAS.length || CAL.ruler || CAL.level.done);
+  applyTheme(); syncPm(); fillScales();
+  show(['vRegla', 'vNivel', 'vPlomada', 'vGuardadas', 'vMas'].includes(S.lastTab) ? S.lastTab : 'vRegla');
+  if (!CAL.ruler && current === 'vRegla') setTimeout(openCalib, 300);
+  setTimeout(maybeAskBackup, 800);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
