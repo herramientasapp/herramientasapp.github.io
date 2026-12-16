@@ -28,8 +28,9 @@ let S,tab='it',ed_={},AVO=false;
 /* V11: un lugar por línea. Cada línea es un punto del mapa con su «Mapa» y «Cómo llegar» */
 const pls=p=>String(p||'').split('\n').map(x=>x.trim()).filter(Boolean),pl1=p=>pls(p).join('; ');
 /* V12: la dirección se ve como texto (tocar = copiar), con Mapa, Cómo llegar y «En grande» (para el taxi) */
-const adrH=(x,n,q)=>`<div class="pli"><button class="adr" data-a="${esc(x)}" data-n="${esc(n||'')}" onclick="copyTx(this.dataset.a);toast('Dirección copiada',1500)" title="Copiar la dirección">📍 ${esc(x)}</button><span class="adl"><a href="${mapU(q||x)}" target="_blank" rel="noopener">Mapa</a><a href="${dirU(q||x)}" target="_blank" rel="noopener">Cómo llegar</a><button class="mini" onclick="bigA(this.closest('.pli').querySelector('.adr'))">🔍 En grande</button></span></div>`;
-const plH=(p,n)=>pls(p).map(x=>adrH(x,n)).join('');
+/* V12.0.2: la ficha queda como antes (Mapa · Cómo llegar) con un 🚕 que abre la ficha del taxista (dirección en grande, copiar y girar) */
+const adrH=(x,n,q,lb)=>`<div class="pli">${lb?`<span>📍 ${esc(x)}</span>`:''}<a href="${mapU(q||x)}" target="_blank" rel="noopener">Mapa</a><a href="${dirU(q||x)}" target="_blank" rel="noopener">Cómo llegar</a><button class="tx" data-a="${esc(x)}" data-n="${esc(n||'')}" onclick="bigA(this)" title="Ficha para el taxi (dirección en grande)" aria-label="Ficha para el taxi">🚕</button></div>`;
+const plH=(p,n)=>{const L=pls(p);return L.map(x=>adrH(x,n,'',L.length>1)).join('')};
 const cfv=()=>f_cf.style.display=f_st.value=='pend'?'':'none';
 const nu=u=>{u=String(u||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,'');if(!u)return'';while(/^https?:\/\/https?:\/\//i.test(u))u=u.replace(/^https?:\/\//i,'');return/^(https?:\/\/|mailto:|tel:)/i.test(u)?u:'https://'+u.replace(/^\/+/,'')};
 const dt=(o,t)=>{if(o.due)return o.due;const d0=t.days[0]&&t.days[0].date;if(o.rb!==''&&o.rb!=null&&d0){const d=new Date(d0+'T12:00');d.setDate(d.getDate()-o.rb);return d.toLocaleDateString('sv')}return''};
@@ -49,7 +50,7 @@ f_ty.innerHTML=Object.keys(TY).map(k=>`<option value="${k}">${TY[k]} ${k}</optio
 f_st.innerHTML=Object.keys(ST).map(k=>`<option value="${k}">${ST[k]}</option>`).join('');
 const APP_V=12;
 /* Parámetros de «Seguridad solo para el puente» (sección 3 del MD) */
-const APP='Gestor de viajes',VER='12.0.1',FN='gestor_viajes',APPS=['Gestor de viajes'];
+const APP='Gestor de viajes',VER='12.0.2',FN='gestor_viajes',APPS=['Gestor de viajes'];
 let GO=false,gFil='all',ge0={};
 let BKM=[],SUG=[],IP=null,LSMODE=false,DB=null,LOADED=false,svT=null,MIGMSG='';
 /* ---------- Almacenamiento: IndexedDB (con localStorage solo como último recurso) ---------- */
@@ -742,10 +743,11 @@ let GEO={},WX={},WXS={};const WXO=new Set();
 const pobs=d=>String(d.pob||'').split(/[;\n]/).map(x=>x.trim()).filter(Boolean);
 function geoT(t){for(const d of t.days)for(const p of pobs(d)){const g=GEO[nrm(p)];if(g&&!g.x)return g}return null}
 const tzOf=t=>t.tz||((geoT(t)||{}).tz)||'',langOf=t=>t.lang||CC2L[(geoT(t)||{}).cc]||'',curOf=t=>(t.rate&&t.rate.c)||t.cur||(c=>c?(EZ.includes(c)?'EUR':CC2C[c]||''):'')((geoT(t)||{}).cc);
-async function geoF(q){const k=nrm(q),c=GEO[k];if(c&&(!c.x||Date.now()-c.at<864e5))return c;
+async function geoF(q,cc0){const k=nrm(q),c=GEO[k];if(c&&c.v==2&&(!c.x||Date.now()-c.at<864e5))return c;
  const[nm,...rest]=q.split(',').map(x=>x.trim()),hint=nrm(rest.join(' '));const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=es&format=json&name='+encodeURIComponent(nm),{credentials:'omit'});if(!r.ok)throw'net';
  let L=(await r.json()).results||[];if(hint){const m=v=>{v=nrm(v);return!!v&&(v.includes(hint)||hint.includes(v))},f=L.filter(x=>[x.country,x.country_code,x.admin1,x.admin2].some(m));if(f.length)L=f}
- const x=L[0];GEO[k]=x?{n:x.name,la:x.latitude,lo:x.longitude,cc:x.country_code||'',co:x.country||'',tz:x.timezone||'',a1:x.admin1||''}:{x:1,at:Date.now()};lsS('geo',GEO);return GEO[k]}
+ const cc=hint?'':cc0||'';L=L.map((x,i)=>[x,i]).sort((a,b)=>((a[0].country_code==cc?0:1)-(b[0].country_code==cc?0:1))||((b[0].population||0)-(a[0].population||0))||(a[1]-b[1])).map(x=>x[0]);
+ const x=L[0];GEO[k]=x?{n:x.name,la:x.latitude,lo:x.longitude,cc:x.country_code||'',co:x.country||'',tz:x.timezone||'',a1:x.admin1||'',v:2}:{x:1,at:Date.now(),v:2};lsS('geo',GEO);return GEO[k]}
 
 /* ---------- Tiempo (Open-Meteo, sin clave). Se guarda en este móvil para verlo sin conexión ---------- */
 const WMO={0:['☀️','Despejado'],1:['🌤️','Poco nuboso'],2:['⛅','Nubes y claros'],3:['☁️','Nublado'],45:['🌫️','Niebla'],48:['🌫️','Niebla con escarcha'],51:['🌦️','Llovizna débil'],53:['🌦️','Llovizna'],55:['🌧️','Llovizna intensa'],56:['🌧️','Llovizna helada'],57:['🌧️','Llovizna helada'],61:['🌦️','Lluvia débil'],63:['🌧️','Lluvia'],65:['🌧️','Lluvia fuerte'],66:['🌧️','Lluvia helada'],67:['🌧️','Lluvia helada'],71:['🌨️','Nieve débil'],73:['🌨️','Nieve'],75:['❄️','Nieve fuerte'],77:['🌨️','Granos de nieve'],80:['🌦️','Chubascos'],81:['🌧️','Chubascos'],82:['⛈️','Chubascos fuertes'],85:['🌨️','Chubascos de nieve'],86:['🌨️','Chubascos de nieve'],95:['⛈️','Tormenta'],96:['⛈️','Tormenta con granizo'],99:['⛈️','Tormenta con granizo']},wmo=c=>WMO[c]||['🌡️',''];
@@ -756,7 +758,7 @@ async function wxF(k,g){WXS[k]={l:1};try{const r=await fetch(`https://api.open-m
 let WXT=null;const wxRun=()=>{clearTimeout(WXT);WXT=setTimeout(wxGo,60)};
 async function wxGo(){if(!S||!S.trips.length||!navigator.onLine)return;const t=T(),td=today(),lim=addD(td,15),all=new Set(),near=new Set();let ch=false;
  t.days.forEach(d=>pobs(d).forEach(p=>{all.add(p);if(d.date&&d.date>=td&&d.date<=lim)near.add(p)}));
- for(const p of all){const k=nrm(p),c=GEO[k];if(c&&(!c.x||Date.now()-c.at<864e5))continue;if((WXS['g'+k]||0)>Date.now()-6e5)continue;try{await geoF(p);ch=true}catch(e){WXS['g'+k]=Date.now();ch=true}}
+ for(const p of all){const k=nrm(p),c=GEO[k];if(c&&c.v==2&&(!c.x||Date.now()-c.at<864e5))continue;if((WXS['g'+k]||0)>Date.now()-6e5)continue;const o=[...all].map(x=>GEO[nrm(x)]).find(g=>g&&!g.x&&g.v==2&&nrm(g.n)!=k);try{await geoF(p,o&&o.cc);if(c&&GEO[k]&&(c.la!=GEO[k].la)&&WX[k]){delete WX[k];lsS('wx',WX)}ch=true}catch(e){WXS['g'+k]=Date.now();ch=true}}
  for(const p of near){const k=nrm(p),g=GEO[k],st=WXS[k]||{},w=WX[k];if(!g||g.x||st.l||(st.e&&Date.now()-st.e<6e5)||(w&&Date.now()-w.at<3*36e5))continue;await wxF(k,g);ch=true}
  const a=document.activeElement;if(ch&&(tab=='it'||tab=='mas')&&!document.querySelector('dialog[open]')&&!(a&&a.closest&&a.closest('#main')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}
 addEventListener('online',()=>{Object.keys(WXS).forEach(k=>{if(typeof WXS[k]=='number'||(WXS[k]&&WXS[k].e))delete WXS[k]});if(S&&S.trips.length)wxRun()});
@@ -767,7 +769,7 @@ function wxH(d,E){if(!d.date)return'';const P=pobs(d),td=today(),n=dDiff(td,d.da
   if(g&&g.x)return`<div class="m">🌦️ No encuentro «${esc(p)}». ${E?`<a href="#" onclick="dayDlg('${d.id}');return false">Corrígela</a> (por ejemplo «${esc(p)}, Francia»).`:'Corrígela en Editar día.'}</div>`;
   if(!x)return`<div class="m">🌦️ ${esc(p)}: ${navigator.onLine&&!st.e&&!WXS['g'+k]?'cargando el tiempo…':'sin datos del tiempo (sin conexión)'}</div>`;
   const W=wmo(x.c),age=Date.now()-w.at;
-  return`<button class="wxl" onclick="wxT('${d.id}',${i})" aria-expanded="${o}"><span class="wi">${W[0]}</span><span class="wt"><b>${esc(g&&!g.x?g.n:p)}</b> ${Math.round(x.mn)}° / ${Math.round(x.mx)}° · ${esc(W[1])}<br><span class="m">💧 ${x.pp??'–'} %${x.ps?' · '+fmt1(x.ps)+' mm':''} · 💨 ${Math.round(x.w)} km/h${age>6*36e5?' · de hace '+Math.round(age/36e5)+' h':''}</span></span><span class="wc">${o?'▾':'▸ por horas'}</span></button>${o?wxHr(x,d.date==td):''}`}).join('')+'</div>'}
+  return`<button class="wxl" onclick="wxT('${d.id}',${i})" aria-expanded="${o}"><span class="wi">${W[0]}</span><span class="wt"><b>${esc(g&&!g.x?g.n:p)}</b>${g&&g.co?' <span class="m">· '+esc(g.co)+'</span>':''}<br>${Math.round(x.mn)}° / ${Math.round(x.mx)}° · ${esc(W[1])}<br><span class="m">💧 ${x.pp??'–'} %${x.ps?' · '+fmt1(x.ps)+' mm':''} · 💨 ${Math.round(x.w)} km/h${age>6*36e5?' · de hace '+Math.round(age/36e5)+' h':''}</span></span><span class="wc">${o?'▾':'▸ por horas'}</span></button>${o?wxHr(x,d.date==td):''}`}).join('')+'</div>'}
 function wxHr(x,tdy){const h0=tdy?new Date().getHours():7,R=x.h.filter(r=>+r[0].slice(0,2)>=h0);return`<div class="wxh">${R.map(r=>{const W=wmo(r[1]);return`<div><span>${r[0].slice(0,2)} h</span><span title="${esc(W[1])}">${W[0]}</span><b>${Math.round(r[2])}°</b><span>💧 ${r[3]??'–'} %${r[4]?' · '+fmt1(r[4]):''}</span><span>💨 ${Math.round(r[5])}</span></div>`}).join('')||'<span class="m">Sin más horas hoy.</span>'}</div>`}
 function wxT(id,i){const k=id+'|'+i;WXO.has(k)?WXO.delete(k):WXO.add(k);render()}
 
@@ -775,7 +777,7 @@ function wxT(id,i){const k=id+'|'+i;WXO.has(k)?WXO.delete(k):WXO.add(k);render()
 const CTRY=/^(france|francia|españa|espana|spain|italia|italy|portugal|deutschland|germany|alemania|uk|united kingdom|reino unido|scotland|escocia|england|inglaterra|österreich|austria|schweiz|suiza|belgique|bélgica|nederland|países bajos|holanda|grecia|greece|ελλάδα)$/i;
 function pobSug(d){const c={},k={};d.it.forEach(i=>pls(i.pl).forEach(x=>{if(isRt(x)||!/,/.test(x))return;const P=x.split(',').slice(1).map(y=>y.split(/\s+/).filter(w=>!/\d/.test(w)).join(' ').trim()).filter(y=>y.length>1&&!CTRY.test(y));const s=P.pop();if(!s)return;const n=nrm(s);k[n]=k[n]||s;c[n]=(c[n]||0)+1}));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>k[x[0]]).join('; ')}
 function dayDlg(id){const t=T(),d=id?t.days.find(x=>x.id==id):null,l=t.days[t.days.length-1];let d0='';if(!d){const b=l&&l.date?new Date(l.date+'T12:00'):new Date();if(l&&l.date)b.setDate(b.getDate()+1);d0=b.toLocaleDateString('sv')}const sg=d?pobSug(d):'';
- dg.innerHTML=`<h2 style="margin-top:0">${d?'Editar día':'Nuevo día'}</h2><div class="m">Fecha</div><input id="d_date" type="date" value="${d?d.date||'':d0}"><div class="m">Título (opcional)</div><input id="d_ti" value="${esc(d?d.ti:'')}" placeholder="p. ej. Castillos del Loira"><div class="m">Población(es) del día, para ver el tiempo (separadas por ;)</div><input id="d_pob" value="${esc(d?d.pob||'':'')}" placeholder="p. ej. ${esc(sg||'Angers; Saumur')}">${sg&&!(d&&d.pob)?`<div class="r"><button type="button" class="mini" data-v="${esc(sg)}" onclick="d_pob.value=this.dataset.v">Usar «${esc(sg)}»</button></div>`:''}<p class="m">Si el nombre es ambiguo, añade el país: «Valencia, España». La primera población sirve también para la hora y la moneda del destino.</p><div class="r"><button class="p" onclick="daySv('${d?d.id:''}')">Guardar</button><button onclick="dg.close()">Cancelar</button>${d?`<button onclick="dg.close();dDel('${d.id}')">Borrar día</button>`:''}</div>`;dg.showModal()}
+ dg.innerHTML=`<h2 style="margin-top:0">${d?'Editar día':'Nuevo día'}</h2><div class="m">Fecha</div><input id="d_date" type="date" value="${d?d.date||'':d0}"><div class="m">Título (opcional)</div><input id="d_ti" value="${esc(d?d.ti:'')}" placeholder="p. ej. Castillos del Loira"><div class="m">Población(es) del día, para ver el tiempo. Separa las poblaciones con «;» y, si hace falta, el país con «,»</div><input id="d_pob" value="${esc(d?d.pob||'':'')}" placeholder="p. ej. ${esc(sg||'Angers; Saumur')}">${sg&&!(d&&d.pob)?`<div class="r"><button type="button" class="mini" data-v="${esc(sg)}" onclick="d_pob.value=this.dataset.v">Usar «${esc(sg)}»</button></div>`:''}<p class="m">Ejemplo: «Nantes; Angers, Francia». Si sale una ciudad de otro país, escribe el país detrás. La primera población sirve también para la hora y la moneda del destino.</p><div class="r"><button class="p" onclick="daySv('${d?d.id:''}')">Guardar</button><button onclick="dg.close()">Cancelar</button>${d?`<button onclick="dg.close();dDel('${d.id}')">Borrar día</button>`:''}</div>`;dg.showModal()}
 function daySv(id){const t=T(),v=d_date.value;if(v&&!okD(v))return d_date.focus();let d=id?t.days.find(x=>x.id==id):null;const pb=d_pob.value.split(/[;\n]/).map(x=>x.trim()).filter(Boolean).join('; ');
  if(!d){d={id:uid(),date:v,ti:d_ti.value.trim(),pob:pb,it:[]};t.days.push(d)}else{d.date=v;d.ti=d_ti.value.trim();d.pob=pb}sd(t);vw=t.days.indexOf(d);dg.close();save();render()}
 
@@ -790,9 +792,10 @@ setInterval(()=>{if(!document.hidden)clk()},20000);
 
 /* ---------- Texto en grande (para el taxi) ---------- */
 function bigA(b){const t=T();bigShow(b.dataset.n,b.dataset.a,langOf(t))}
-function bigShow(n,a,lg){let e=$('#big');if(!e){e=document.createElement('div');e.id='big';document.body.appendChild(e)}const L=a.length,fs=L<25?'clamp(30px,12vw,110px)':L<50?'clamp(26px,9.5vw,90px)':L<90?'clamp(22px,7.5vw,70px)':'clamp(19px,6vw,56px)',X=TXL[lg];
- e.innerHTML=`${X?`<div class="bp">${esc(X[1])}</div>`:''}<div class="ba" style="font-size:${fs}">${esc(a)}</div>${n?`<div class="bn">${esc(n)}</div>`:''}${X?`<div class="bs">Por favor, lléveme a esta dirección (${esc(X[0].toLowerCase())})</div>`:''}<div class="bb"><button onclick="copyTx($('#big .ba').textContent,this)">Copiar</button><button class="p" onclick="bigX()">Cerrar</button></div><div class="bs">Gira el móvil para verlo aún más grande.</div>`;e.hidden=false;e.scrollTop=0}
-const bigX=()=>{const e=$('#big');if(e)e.hidden=true};
+let BIG=null;
+function bigShow(n,a,lg,rot){let e=$('#big');if(!e){e=document.createElement('div');e.id='big';document.body.appendChild(e)}BIG={n,a,lg,rot:!!rot};const L=a.length,u=rot?'vh':'vw',fs=L<25?`clamp(30px,12${u},130px)`:L<50?`clamp(26px,9.5${u},110px)`:L<90?`clamp(22px,7.5${u},86px)`:`clamp(19px,6${u},64px)`,X=TXL[lg];
+ e.className=rot?'rot':'';e.innerHTML=`${X?`<div class="bp">${esc(X[1])}</div>`:''}<div class="ba" style="font-size:${fs}" onclick="copyTx(BIG.a);toast('Dirección copiada',1500)">${esc(a)}</div>${n?`<div class="bn">${esc(n)}</div>`:''}${X?`<div class="bs">Por favor, lléveme a esta dirección (${esc(X[0].toLowerCase())})</div>`:''}<div class="bb"><button onclick="copyTx(BIG.a,this)">Copiar</button><button onclick="bigShow(BIG.n,BIG.a,BIG.lg,!BIG.rot)">↻ ${rot?'Vertical':'Girar'}</button><button class="p" onclick="bigX()">Cerrar</button></div>`;e.hidden=false;e.scrollTop=0}
+const bigX=()=>{const e=$('#big');if(e){e.hidden=true;e.className=''}BIG=null};
 function bigAsk(){const s=prompt('Texto que quieres enseñar en grande (una dirección, el nombre de un sitio…)');if(s&&s.trim())bigShow('',s.trim(),langOf(T()))}
 addEventListener('keydown',e=>{if(e.key=='Escape'){const b=$('#big');if(b&&!b.hidden)bigX()}});
 
@@ -818,7 +821,7 @@ function plUI(t){const E=!ro(),A=t.places||[],L=A.filter(p=>PLF=='all'||p.ty==PL
 
 /* ---------- Herramientas de viaje ---------- */
 function toolsUI(t){const R=ro(),g=geoT(t),lg=langOf(t),z=tzInfo(t),A=[];t.days.forEach(d=>d.it.forEach(i=>{if(i.ty=='alojamiento')pls(i.pl).forEach(x=>{if(!isRt(x)&&!A.some(a=>a[0]==x))A.push([x,i.ti])})}));
- return`<h3>🚕 Direcciones para el taxi</h3><p class="m">Toca «🔍 En grande» para enseñarla al conductor${lg&&TXL[lg]?' (con la frase en '+TXL[lg][0].toLowerCase()+')':''}. Tocar la dirección la copia, para pegarla en Uber o similar.</p>${A.map(a=>`<div class="r">${adrH(a[0],a[1])}</div>`).join('')||'<p class="m">Las actividades de tipo 🏨 alojamiento con dirección aparecerán aquí.</p>'}<div class="r"><button onclick="bigAsk()">🔍 Mostrar otro texto en grande</button></div>
+ return`<h3>🚕 Direcciones para el taxi</h3><p class="m">Toca 🚕 para enseñar la dirección en grande al conductor${lg&&TXL[lg]?' (con la frase en '+TXL[lg][0].toLowerCase()+')':''}, o para copiarla y pegarla en Uber o similar.</p>${A.map(a=>`<div class="r"><b style="flex-basis:100%">🏨 ${esc(a[1])}</b>${adrH(a[0],a[1])}</div>`).join('')||'<p class="m">Las actividades de tipo 🏨 alojamiento con dirección aparecerán aquí.</p>'}<div class="r"><button onclick="bigAsk()">🔍 Mostrar otro texto en grande</button></div>
 <h3>🕐 Hora</h3><p>España: <b>${hhmm(HOME)}</b>${z?` · ${esc(z.nm)}: <b>${hhmm(z.tz)}</b> ${z.df?'('+dfH(z.df)+')':'(misma hora)'}`:''}</p>${z&&z.df?'<p class="m">Mientras dura el viaje (y 3 días antes), las dos horas salen también arriba, en la cabecera.</p>':''}
 <h3>💱 Conversor de moneda</h3>${fxUI(t)}
 <h3>🌍 Ficha práctica del país</h3><p class="m">Emergencias, enchufes y voltaje, propinas, horarios, costumbres y frases útiles. La prepara tu IA y la guardas como nota del viaje.</p><div class="r"><button class="p" onclick="copyTx(fichaPr(T()),this)">Copiar prompt</button><button onclick="pShow('Ficha práctica del país',fichaPr(T()))">Ver</button>${R?'':`<button onclick="noteE(null,'Ficha práctica de ${esc(jsq((g&&g.co)||T().dest||T().name))}')">Crear nota con la respuesta</button>`}</div>
