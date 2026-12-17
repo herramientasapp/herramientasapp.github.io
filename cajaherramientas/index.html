@@ -97,6 +97,10 @@
   #fpTilt.ok{color:#4ade80}
   #fpCamName{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#e2e8f0;border-radius:8px;padding:3px 10px;font-size:.74rem;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
   #fpCamName:empty{display:none}
+  #fpTorch{position:absolute;right:10px;top:10px}
+  #fpTorch.on{background:#facc15;color:#111827}
+  #fpZoomBox{position:absolute;left:12px;right:12px;bottom:100px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);border-radius:10px;padding:6px 10px;color:#fff;font-weight:700}
+  #fpZoomBox input{flex:1}
   .fp-shoot{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:space-around;align-items:center}
   #fpShutter{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#ef4444;cursor:pointer}
   #fpShutter:active{transform:scale(.92)}
@@ -252,6 +256,8 @@
       <div class="fp-grid"></div>
       <div id="fpTilt">–</div>
       <div id="fpCamName"></div>
+      <button class="btn" id="fpTorch" hidden title="Linterna">🔦</button>
+      <div id="fpZoomBox" hidden><span id="fpZoomVal">1×</span><input type="range" id="fpZoom"></div>
       <div class="fp-shoot"><button class="btn" id="fpCamCancel">Cancelar</button><button id="fpShutter" aria-label="Hacer foto"></button><button class="btn" id="fpCamSwitch" hidden>⇄ Cámara</button></div>
     </div>
   </div>
@@ -323,7 +329,7 @@
 <script>
 'use strict';
 /* ================= BASE ================= */
-const APP = 'caja-herramientas', VERSION = '1.3.0';
+const APP = 'caja-herramientas', VERSION = '1.4.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
@@ -616,32 +622,51 @@ window.addEventListener('resize', () => { if (current === 'vRegla') drawRuler();
 /* =====================================================================
    SENSORES (inclinación)
    ===================================================================== */
-const SEN = { u: null, on: false, motion: false, last: 0, perm: !IS_IOS || typeof DeviceMotionEvent?.requestPermission !== 'function' };
-function feed(x, y, z){
+const SEN = { u: null, on: false, motion: false, generic: false, gen: null, src: '', buf: [], last: 0, perm: !IS_IOS || typeof DeviceMotionEvent?.requestPermission !== 'function' };
+// Promedio de las lecturas del último 0,4 s: lectura estable sin retraso apreciable
+function feed(x, y, z, src){
   const n = Math.hypot(x, y, z); if (!n) return;
-  x /= n; y /= n; z /= n;
-  if (!SEN.u) SEN.u = { x, y, z };
-  else { const k = 0.12; SEN.u.x += (x - SEN.u.x) * k; SEN.u.y += (y - SEN.u.y) * k; SEN.u.z += (z - SEN.u.z) * k; }
-  SEN.last = performance.now();
+  const t = performance.now();
+  SEN.buf.push({ t, x: x / n, y: y / n, z: z / n });
+  while (SEN.buf.length && SEN.buf[0].t < t - 400) SEN.buf.shift();
+  const m = SEN.buf.reduce((a, s) => ({ x: a.x + s.x, y: a.y + s.y, z: a.z + s.z }), { x: 0, y: 0, z: 0 });
+  const k = Math.hypot(m.x, m.y, m.z) || 1;
+  SEN.u = { x: m.x / k, y: m.y / k, z: m.z / k };
+  SEN.last = t; SEN.src = src;
 }
-// En Android se usa el acelerómetro (vector "arriba"); en iPhone, la orientación del sistema
-function onMotion(e){
+// Fuentes por orden de preferencia:
+//  1) sensor de gravedad del sistema (fusionado, el más estable)
+//  2) acelerómetro (evento devicemotion)
+//  3) orientación (deviceorientation): con el móvil de pie es inestable por cómo se calculan sus ángulos
+function startGeneric(){
   if (IS_IOS) return;
+  if (SEN.gen) { try { SEN.gen.start(); } catch (e) {} return; }
+  const Ctor = window.GravitySensor || window.Accelerometer; if (!Ctor) return;
+  try {
+    const s = new Ctor({ frequency: 60 }), name = window.GravitySensor ? 'sensor de gravedad' : 'acelerómetro';
+    s.addEventListener('reading', () => { if (s.x == null) return; SEN.generic = true; feed(s.x, s.y, s.z, name); });
+    s.addEventListener('error', () => { SEN.generic = false; });
+    s.start(); SEN.gen = s;
+  } catch (e) {}
+}
+function onMotion(e){
+  if (IS_IOS || SEN.generic) return;
   const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
-  SEN.motion = true; feed(a.x, a.y, a.z);
+  SEN.motion = true; feed(a.x, a.y, a.z, 'acelerómetro');
 }
 function onOrient(e){
-  if (SEN.motion || e.beta == null) return;
+  if (SEN.motion || SEN.generic || e.beta == null) return;
   const b = e.beta * D2R, g = e.gamma * D2R;
-  feed(-Math.sin(g) * Math.cos(b), Math.sin(b), Math.cos(g) * Math.cos(b));
+  feed(-Math.sin(g) * Math.cos(b), Math.sin(b), Math.cos(g) * Math.cos(b), 'orientación');
 }
 function startSensors(){
-  if (SEN.on) return; SEN.on = true;
+  if (SEN.on) return; SEN.on = true; SEN.buf = [];
+  startGeneric();
   window.addEventListener('devicemotion', onMotion); window.addEventListener('deviceorientation', onOrient);
   requestAnimationFrame(loop);
   setTimeout(checkSensor, 1500);
 }
-function stopSensors(){ SEN.on = false; window.removeEventListener('devicemotion', onMotion); window.removeEventListener('deviceorientation', onOrient); }
+function stopSensors(){ SEN.on = false; try { SEN.gen && SEN.gen.stop(); } catch (e) {} window.removeEventListener('devicemotion', onMotion); window.removeEventListener('deviceorientation', onOrient); }
 function checkSensor(){
   const box = $('#lvNoSensor');
   if (SEN.u) { box.hidden = true; if (!$('#pmMsg').innerHTML.includes('cámara')) $('#pmMsg').hidden = true; return; }
@@ -701,7 +726,7 @@ function drawLevel(){
   const mode = r.flat ? 'flat' : 'edge';
   if (mode !== LV.mode) { LV.mode = mode; LV.ref = null; if (mode === 'edge') pickEdgeBase(r.theta); updRefBtn(); }
   $('#lvEdge').hidden = mode !== 'edge';
-  $('#lvMode').textContent = mode === 'flat' ? '· tumbado' : '· de canto';
+  $('#lvMode').textContent = (mode === 'flat' ? '· tumbado' : '· de canto') + (SEN.src ? ' · ' + SEN.src : '');
   const css = getComputedStyle(document.documentElement);
   const colLine = css.getPropertyValue('--line'), colText = css.getPropertyValue('--muted'), colOk = css.getPropertyValue('--ok'), colAcc = css.getPropertyValue('--accent');
   const tol = S.tol;
@@ -738,8 +763,8 @@ function drawLevel(){
     c.strokeStyle = colLine; c.lineWidth = 2; c.beginPath(); c.roundRect ? c.roundRect(tx, ty, tw, th, 22) : c.rect(tx, ty, tw, th); c.stroke();
     c.beginPath(); c.moveTo(cx - 26, ty); c.lineTo(cx - 26, ty + th); c.moveTo(cx + 26, ty); c.lineTo(cx + 26, ty + th); c.stroke();
     // La burbuja se desplaza hacia el extremo más alto del borde inferior de la pantalla
-    const sDeg = Math.atan2(hy, hx) * R2D, sDev = norm180(sDeg - Math.round(sDeg / 90) * 90);
-    const off = Math.min(1, Math.abs(v) / max) * (tw / 2 - 24) * (sDev > 0 ? -1 : 1);
+    // v > 0 = el extremo derecho está más alto: la burbuja va a la derecha (usa la lectura ya calibrada)
+    const off = Math.max(-1, Math.min(1, v / max)) * (tw / 2 - 24);
     c.fillStyle = level ? colOk : colAcc; c.globalAlpha = .85; c.beginPath(); c.arc(cx + off, ty + th / 2, 18, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
     big = `${v <= -0.05 ? '−' : ''}${fmt(Math.abs(v))}°`;
     sub = `Pendiente ${fmt(Math.tan(Math.abs(v) * D2R) * 100, 1)} % · ${fmt(mmPerM(v), 0)} mm por metro`;
@@ -747,7 +772,7 @@ function drawLevel(){
   const bigEl = $('#lvBig');
   bigEl.innerHTML = big + (LV.ref ? '<span class="tag">RELATIVO</span>' : '') + (LV.frozen ? '<span class="tag">❄</span>' : '');
   bigEl.classList.toggle('ok', level);
-  $('#lvSub').textContent = level ? '✓ Nivelado · ' + sub : sub;
+  $('#lvSub').textContent = (level ? '✓ Nivelado · ' + sub : sub) + (mode === 'edge' && SEN.src === 'orientación' ? ' · ⚠ este navegador solo da la orientación: de canto la lectura puede bailar' : '');
   if (level && !LV.wasLevel && S.vibrate && !LV.frozen) navigator.vibrate?.(40);
   LV.wasLevel = level;
 }
@@ -1032,7 +1057,12 @@ function fpRef(){ const r = REFS[S.fpRef] || REFS.tablero; return r.w ? r : { na
 // --- Carga de la foto ---
 $('#fpCam').addEventListener('change', fpLoad);
 $('#fpGal').addEventListener('change', fpLoad);
-$('#fpNew').addEventListener('click', () => fpRenderPanel('choose'));
+$('#fpNew').addEventListener('click', () => {
+  if (!FP.img) return;
+  FP.stash = { img: FP.img, iw: FP.iw, ih: FP.ih, ref: FP.ref, segs: FP.segs, step: FP.step, H: FP.H, q: FP.q, dst: FP.dst, active: FP.active, fromId: FP.fromId, imgBlob: FP.imgBlob, shotTilt: FP.shotTilt };
+  FP.img = null; fpRenderPanel('choose'); fpDraw();
+});
+function fpUnstash(){ if (FP.stash) { Object.assign(FP, FP.stash); FP.stash = null; fpFit(); fpRenderPanel(); fpDraw(); } }
 $('#fpFit').addEventListener('click', () => { fpFit(); fpDraw(); });
 async function fpLoad(e){
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1047,7 +1077,7 @@ function fpLoadBlob(f, state, fromId){
     const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
     URL.revokeObjectURL(url);
-    FP.img = cv; FP.iw = cv.width; FP.ih = cv.height; FP.fromId = fromId || null;
+    FP.img = cv; FP.iw = cv.width; FP.ih = cv.height; FP.fromId = fromId || null; FP.stash = null;
     if (state && state.ref) {
       // Foto recuperada: se restauran las esquinas y las medidas tal como estaban
       FP.ref = state.ref; FP.segs = (state.segs || []).map(s => ({ a: s.a, b: s.b })); FP.active = Math.min(state.active || 0, Math.max(0, FP.segs.length - 1));
@@ -1281,10 +1311,11 @@ function fpRenderPanel(force){
   const pn = $('#fpPanel');
   $('#fpNew').hidden = $('#fpFit').hidden = !FP.img;
   if (force === 'choose' || !FP.img) {
+    const canBack = !!FP.stash;
     pn.innerHTML = `<div class="hint">Consejos: tarjeta y objeto en el <b>mismo plano</b>, foto <b>de frente</b>, tarjeta grande en la imagen y cerca de lo que mides.</div>
-      <div class="row"><button class="btn pri" id="fpTake2">📷 Cámara con nivel</button><button class="btn" id="fpSys2">📱 Sistema</button><button class="btn" id="fpPick2">🖼 Galería</button>${FP.img ? '<button class="btn" id="fpCancelNew">Cancelar</button>' : ''}</div>`;
+      <div class="row"><button class="btn pri" id="fpTake2">📷 Cámara con nivel</button><button class="btn" id="fpSys2">📱 Sistema</button><button class="btn" id="fpPick2">🖼 Galería</button>${canBack ? '<button class="btn" id="fpCancelNew">Volver a la foto anterior</button>' : ''}</div>`;
     $('#fpTake2').onclick = fpOpenCam; $('#fpSys2').onclick = () => $('#fpCam').click(); $('#fpPick2').onclick = () => $('#fpGal').click();
-    if ($('#fpCancelNew')) $('#fpCancelNew').onclick = () => fpRenderPanel();
+    if ($('#fpCancelNew')) $('#fpCancelNew').onclick = fpUnstash;
     return;
   }
   if (FP.step === 'ref') {
@@ -1329,11 +1360,33 @@ async function fcListCams(){
   const back = all.filter(d => !/front|frontal|user|delantera|selfie/i.test(d.label));
   return back.length ? back : all;
 }
+// Zoom de la cámara: en algunos móviles el mínimo es menor que 1× (= gran angular)
+function fcSetupZoom(){
+  const tr = FC.stream && FC.stream.getVideoTracks()[0], box = $('#fpZoomBox');
+  let caps = {}; try { caps = tr.getCapabilities ? tr.getCapabilities() : {}; } catch (e) {}
+  if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+    const z = $('#fpZoom'), cur = (tr.getSettings().zoom) || caps.zoom.min;
+    z.min = caps.zoom.min; z.max = Math.min(caps.zoom.max, 10); z.step = caps.zoom.step || 0.1; z.value = cur;
+    $('#fpZoomVal').textContent = fmt(cur, 1) + '×'; box.hidden = false;
+  } else box.hidden = true;
+  $('#fpTorch').hidden = !caps.torch; $('#fpTorch').classList.remove('on');
+}
+$('#fpZoom').addEventListener('input', e => {
+  const tr = FC.stream && FC.stream.getVideoTracks()[0]; if (!tr) return;
+  const v = +e.target.value; $('#fpZoomVal').textContent = fmt(v, 1) + '×';
+  tr.applyConstraints({ advanced: [{ zoom: v }] }).catch(() => {});
+});
+$('#fpTorch').addEventListener('click', () => {
+  const tr = FC.stream && FC.stream.getVideoTracks()[0]; if (!tr) return;
+  const on = !$('#fpTorch').classList.contains('on');
+  tr.applyConstraints({ advanced: [{ torch: on }] }).then(() => $('#fpTorch').classList.toggle('on', on)).catch(() => toast('La linterna no está disponible'));
+});
 function fcShowName(){
   const tr = FC.stream && FC.stream.getVideoTracks()[0]; if (!tr) return;
   const id = tr.getSettings().deviceId, i = FC.cams.findIndex(c => c.deviceId === id);
   $('#fpCamName').textContent = FC.cams.length > 1 ? `Cámara ${i + 1} de ${FC.cams.length}${tr.label ? ' · ' + tr.label : ''}` : '';
   $('#fpCamSwitch').hidden = FC.cams.length < 2;
+  fcSetupZoom();
 }
 async function fpOpenCam(){
   try {
@@ -1514,6 +1567,7 @@ const MANUAL_HTML = `
   <li><b>De canto:</b> repite con el móvil apoyado de canto. En el segundo paso, dale la vuelta para ver la otra cara, apoyado en el mismo borde y en el mismo sitio.</li>
 </ol>
 <p>El estado de la calibración se ve en Más → Nivel y plomada, donde también puedes borrarla. Si cambias de funda, recalibra.</p>
+<div class="tip"><b>Sensor usado:</b> junto a «tumbado / de canto» se indica de dónde saca la app la inclinación. Lo mejor es «sensor de gravedad» o «acelerómetro». Si pone «orientación», tu navegador no da otra cosa: tumbado funciona bien, pero de canto la lectura puede bailar.</div>
 <div class="tip"><b>¿Marca siempre el mismo ángulo con el móvil tumbado?</b> Es normal antes de calibrar: el bulto de la cámara inclina el móvil sobre la mesa (por ejemplo 1-2°). La calibración «tumbado» lo corrige. Algunos móviles solo envían datos cuando se mueven; con el móvil quieto la lectura se mantiene y es correcta.</div>
 
 <h3 id="m-angulos">Medir ángulos</h3>
@@ -1538,7 +1592,14 @@ const MANUAL_HTML = `
     </ul></li>
 </ol>
 <div class="tip">El nivel controla la inclinación hacia delante o atrás, pero no si estás girado a un lado: ponte de frente mirando el centro de lo que mides.</div>
-<div class="tip"><b>Gran angular:</b> permite acercarse más, pero deforma los bordes de la imagen (las rectas se curvan). Mantén la tarjeta y lo que mides <b>cerca del centro</b> de la foto. No todos los móviles dejan usar el gran angular desde el navegador: si solo aparece una cámara, usa «📱 Cámara del sistema».</div>
+<div class="tip"><b>Gran angular:</b> el navegador solo puede usar las cámaras que Android le deja ver, y muchos móviles no le muestran el gran angular. La app lo intenta de dos formas:
+  <ul>
+    <li><b>⇄ Cámara</b> cambia entre las cámaras traseras que el móvil ofrece al navegador.</li>
+    <li>Si el móvil lo permite, aparece una barra de <b>zoom</b>: si empieza por debajo de 1× (por ejemplo 0,6×), por ahí está el gran angular.</li>
+  </ul>
+  Si ninguna de las dos lo ofrece, usa <b>«📱 Cámara del sistema»</b>: es la cámara normal del móvil, donde sí puedes elegir el gran angular (0,5× / 0,6×), y la foto pasa a la app para medir.<br>
+  El gran angular permite acercarse más, pero deforma los bordes: mantén la tarjeta y lo que mides <b>cerca del centro</b> de la foto.</div>
+<div class="tip"><b>🔦 Linterna:</b> si el móvil lo permite, la cámara con nivel muestra un botón arriba a la derecha para encender la linterna.</div>
 <div class="tip">Con el móvil en <b>horizontal</b>, la app pone el menú a la izquierda y los pasos a la derecha, para que la foto ocupe casi toda la pantalla.</div>
 <h4>Paso 1: marcar la referencia</h4>
 <ul>
@@ -1553,6 +1614,7 @@ const MANUAL_HTML = `
   <li>Arrastra el punto <b>azul</b> y el <b>rojo</b> a los extremos de lo que quieres medir. La medida aparece sobre la línea y abajo, con su <b>precisión aproximada</b> (por ejemplo «92,4 cm ± 6 mm aprox.»).</li>
   <li><b>+ Otra medida</b> añade más líneas en la misma foto (ancho y alto de una puerta, por ejemplo). Toca los extremos de una línea para seleccionarla. <b>Quitar</b> borra la seleccionada.</li>
   <li><b>← Referencia</b> vuelve al paso 1 para corregir las esquinas: las medidas se recalculan.</li>
+  <li><b>Nueva foto</b> (arriba) quita la foto actual para hacer otra. Si te arrepientes, «Volver a la foto anterior» la recupera tal como estaba.</li>
   <li><b>💾 Guardar</b> guarda todas las medidas con una <b>miniatura</b> en «Guardadas», junto con la foto y las esquinas marcadas.</li>
 </ul>
 <h4>No perder la foto</h4>
