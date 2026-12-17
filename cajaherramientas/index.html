@@ -95,6 +95,8 @@
   .fp-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent calc(50% - 1px),rgba(255,255,255,.35) 50%,transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),rgba(255,255,255,.35) 50%,transparent calc(50% + 1px))}
   #fpTilt{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fbbf24;border-radius:10px;padding:6px 12px;font-weight:800;font-size:1rem;white-space:nowrap}
   #fpTilt.ok{color:#4ade80}
+  #fpCamName{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#e2e8f0;border-radius:8px;padding:3px 10px;font-size:.74rem;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+  #fpCamName:empty{display:none}
   .fp-shoot{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:space-around;align-items:center}
   #fpShutter{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#ef4444;cursor:pointer}
   #fpShutter:active{transform:scale(.92)}
@@ -149,6 +151,29 @@
   .man .idx a{display:inline-block;margin:3px 6px 3px 0;color:var(--accent);text-decoration:none;font-weight:600}
   .man table{border-collapse:collapse;font-size:.84rem;margin:6px 0}
   .man td,.man th{border:1px solid var(--line);padding:4px 8px;text-align:left}
+  /* ---------- Móvil en horizontal: menú a la izquierda y paneles a la derecha ---------- */
+  @media (orientation: landscape) and (max-height: 600px){
+    body{flex-direction:row}
+    nav{flex-direction:column;order:-1;width:60px;border-top:0;border-right:1px solid var(--line);padding-bottom:0;padding-left:env(safe-area-inset-left)}
+    nav button{font-size:.56rem;padding:2px 0}
+    nav button b{font-size:1.05rem}
+    .bar{padding:4px 8px;padding-top:calc(4px + env(safe-area-inset-top))}
+    .bar h2{font-size:.88rem}
+    .bar .btn{padding:4px 8px;font-size:.76rem}
+    #vFoto.on{display:grid;grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr)}
+    #vFoto .bar{grid-column:1 / -1}
+    #vFoto #fpStage{grid-column:1;grid-row:2}
+    #vFoto .fp-panel{grid-column:2;grid-row:2;border-top:0;border-left:1px solid var(--line);overflow-y:auto;padding:8px 10px}
+    .fp-read{font-size:1.35rem}
+    #fpShutter{width:60px;height:60px}
+    .fp-shoot{bottom:8px}
+    #vNivel.on{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto minmax(0,1fr) auto}
+    #vNivel .bar,#vNivel .notice{grid-column:1 / -1}
+    #vNivel .lv-stage{grid-column:1;grid-row:3 / 5}
+    #vNivel .lv-read{grid-column:2;grid-row:3;align-self:center}
+    #vNivel .tools{grid-column:2;grid-row:4}
+    body .toast{bottom:16px}
+  }
   .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:9px 15px;border-radius:10px;font-size:.86rem;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:90vw;text-align:center}
   .toast.on{opacity:1}
 </style>
@@ -226,7 +251,8 @@
       <video id="fpVid" playsinline muted autoplay></video>
       <div class="fp-grid"></div>
       <div id="fpTilt">–</div>
-      <div class="fp-shoot"><button class="btn" id="fpCamCancel">Cancelar</button><button id="fpShutter" aria-label="Hacer foto"></button><span style="width:84px"></span></div>
+      <div id="fpCamName"></div>
+      <div class="fp-shoot"><button class="btn" id="fpCamCancel">Cancelar</button><button id="fpShutter" aria-label="Hacer foto"></button><button class="btn" id="fpCamSwitch" hidden>⇄ Cámara</button></div>
     </div>
   </div>
   <div class="fp-panel" id="fpPanel"></div>
@@ -297,7 +323,7 @@
 <script>
 'use strict';
 /* ================= BASE ================= */
-const APP = 'caja-herramientas', VERSION = '1.2.0';
+const APP = 'caja-herramientas', VERSION = '1.3.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
@@ -321,8 +347,9 @@ let dbp;
 function db(){ return dbp ||= new Promise((res, rej) => { const r = indexedDB.open(DB_NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function kvGet(k){ const d = await db(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 async function kvSet(k, v){ const d = await db(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function kvDel(k){ const d = await db(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
 
-const DEF_S = { theme: 'auto', inches: true, scale: 1, customScale: 0, calRef: 'ruler', fpRef: 'tablero', fpRefW: 0, fpRefH: 0, vibrate: true, tol: 0.2, backupMonths: 1, backupChanges: 1, lastTab: 'vRegla' };
+const DEF_S = { camId: '', theme: 'auto', inches: true, scale: 1, customScale: 0, calRef: 'ruler', fpRef: 'tablero', fpRefW: 0, fpRefH: 0, vibrate: true, tol: 0.2, backupMonths: 1, backupChanges: 1, lastTab: 'vRegla' };
 let S = { ...DEF_S };
 let CAL = { ruler: null, level: { flat: { x: 0, y: 0 }, edge: 0, done: false } };
 let MEAS = [], IDEAS = [], STARTED_WITH_DATA = false;
@@ -617,7 +644,7 @@ function startSensors(){
 function stopSensors(){ SEN.on = false; window.removeEventListener('devicemotion', onMotion); window.removeEventListener('deviceorientation', onOrient); }
 function checkSensor(){
   const box = $('#lvNoSensor');
-  if (performance.now() - SEN.last < 1500 && SEN.u) { box.hidden = true; $('#pmMsg').hidden = true; return; }
+  if (SEN.u) { box.hidden = true; if (!$('#pmMsg').innerHTML.includes('cámara')) $('#pmMsg').hidden = true; return; }
   const html = !SEN.perm
     ? 'Para usar el nivel hay que permitir los sensores de movimiento. <button class="btn pri" id="permBtn">Permitir</button>'
     : 'No llegan datos de inclinación. En Brave: toca el candado de la barra de direcciones → Permisos → <b>Sensores de movimiento</b> → Permitir, y recarga. En un ordenador sin sensores el nivel no funciona.';
@@ -659,6 +686,7 @@ function loop(){
   requestAnimationFrame(loop);
   if (current === 'vNivel') drawLevel();
   else if (current === 'vPlomada') drawPlumb();
+  if (SEN.u && !$('#lvNoSensor').hidden) checkSensor();   // en cuanto llegan datos, se quita el aviso
 }
 function mmPerM(deg){ return Math.tan(Math.abs(deg) * D2R) * 1000; }
 function drawLevel(){
@@ -828,10 +856,12 @@ $('#pmFreeze').addEventListener('click', () => {
 /* =====================================================================
    MEDIDAS GUARDADAS
    ===================================================================== */
-async function addMeas(m){
-  MEAS.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), note: '', ...m });
+async function addMeas(m, quiet){
+  const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), note: '', ...m };
+  MEAS.unshift(it);
   await saveMeas();
-  toast('Guardado · puedes añadir una nota en «Guardadas»');
+  if (!quiet) toast('Guardado · puedes añadir una nota en «Guardadas»');
+  return it;
 }
 function renderMeas(){
   const el = $('#gdList');
@@ -842,6 +872,7 @@ function renderMeas(){
       <div><div class="val">${esc(m.label)}${m.type === 'len' ? ` <span class="dt">(${fmt(m.mm, 1)} mm${m.scale ? ' en el plano' : ''})</span>` : ''}</div>
         <div class="dt">${esc(nowStr(m.ts))}${m.extra ? ' · ' + esc(m.extra) : ''}</div>
         ${m.thumb ? `<img class="thumb" src="${m.thumb}" alt="" data-thumb>` : ''}
+        ${m.type === 'foto' ? '<button class="btn" data-reopen style="margin-top:6px">📷 Abrir y seguir midiendo</button>' : ''}
         <input type="text" value="${esc(m.note)}" placeholder="Añadir nota (p. ej. hueco de la estantería)" data-note></div>
       <button class="x" data-del title="Borrar">✕</button></div>`).join('');
 }
@@ -851,13 +882,15 @@ $('#gdList').addEventListener('change', e => {
 });
 $('#gdList').addEventListener('click', async e => {
   const th = e.target.closest('[data-thumb]'); if (th) { th.classList.toggle('big'); return; }
+  if (e.target.closest('[data-reopen]')) { fpReopen(e.target.closest('.item').dataset.id); return; }
   if (!e.target.closest('[data-del]')) return;
   const id = e.target.closest('.item').dataset.id;
   if (!await ask('Borrar medida', '¿Seguro que quieres borrarla?', [{ label: 'Cancelar', value: false }, { label: 'Borrar', value: true, danger: true }])) return;
-  MEAS = MEAS.filter(m => m.id !== id); await saveMeas(); renderMeas();
+  MEAS = MEAS.filter(m => m.id !== id); await saveMeas(); kvDel('photo:' + id).catch(() => {}); renderMeas();
 });
 $('#gdClear').addEventListener('click', async () => {
   if (!await ask('Borrar todas', `Se borrarán ${MEAS.length} medidas guardadas.`, [{ label: 'Cancelar', value: false }, { label: 'Borrar todas', value: true, danger: true }])) return;
+  MEAS.forEach(m => m.type === 'foto' && kvDel('photo:' + m.id).catch(() => {}));
   MEAS = []; await saveMeas(); renderMeas();
 });
 
@@ -1005,7 +1038,7 @@ async function fpLoad(e){
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   FP.shotTilt = null; fpLoadBlob(f);
 }
-function fpLoadBlob(f){
+function fpLoadBlob(f, state, fromId){
   const url = URL.createObjectURL(f);
   const img = new Image();
   img.onload = () => {
@@ -1014,15 +1047,41 @@ function fpLoadBlob(f){
     const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
     URL.revokeObjectURL(url);
-    FP.img = cv; FP.iw = cv.width; FP.ih = cv.height;
-    const cx = FP.iw / 2, cy = FP.ih / 2, w = FP.iw * 0.16, hh = FP.ih * 0.1;
-    FP.ref = [{ x: cx - w, y: cy - hh }, { x: cx + w, y: cy - hh }, { x: cx + w, y: cy + hh }, { x: cx - w, y: cy + hh }];
-    FP.segs = []; FP.H = null; FP.step = 'ref';
+    FP.img = cv; FP.iw = cv.width; FP.ih = cv.height; FP.fromId = fromId || null;
+    if (state && state.ref) {
+      // Foto recuperada: se restauran las esquinas y las medidas tal como estaban
+      FP.ref = state.ref; FP.segs = (state.segs || []).map(s => ({ a: s.a, b: s.b })); FP.active = Math.min(state.active || 0, Math.max(0, FP.segs.length - 1));
+      FP.shotTilt = state.shotTilt || null; FP.step = state.step === 'measure' ? 'measure' : 'ref'; FP.H = null;
+      if (state.fpRef) S.fpRef = state.fpRef;
+      if (FP.step === 'measure' && !fpComputeH()) FP.step = 'ref';
+      FP.imgBlob = f; kvSet('fpImg', f).catch(() => {}); fpSaveState();
+    } else {
+      const cx = FP.iw / 2, cy = FP.ih / 2, w = FP.iw * 0.16, hh = FP.ih * 0.1;
+      FP.ref = [{ x: cx - w, y: cy - hh }, { x: cx + w, y: cy - hh }, { x: cx + w, y: cy + hh }, { x: cx - w, y: cy + hh }];
+      FP.segs = []; FP.H = null; FP.step = 'ref';
+      // La foto (ya reducida) se guarda en el dispositivo para no perderla si el navegador se cierra
+      cv.toBlob(b => { FP.imgBlob = b; kvSet('fpImg', b).catch(() => {}); fpSaveState(); }, 'image/jpeg', 0.9);
+    }
     fpFit(); fpRenderPanel(); fpDraw();
     if (FP.shotTilt && FP.shotTilt.d > 3) toast(`Ojo: la foto se hizo con el móvil inclinado ${fmt(FP.shotTilt.d)}°; la medida puede desviarse`, 4000);
   };
   img.onerror = () => toast('No se pudo abrir la imagen');
   img.src = url;
+}
+let fpStT;
+function fpState(){ return { ref: FP.ref, segs: FP.segs.map(s => ({ a: s.a, b: s.b })), active: FP.active, step: FP.step, shotTilt: FP.shotTilt, fpRef: S.fpRef, fromId: FP.fromId }; }
+function fpSaveState(){ clearTimeout(fpStT); fpStT = setTimeout(() => { if (FP.img) kvSet('fpState', fpState()).catch(() => {}); }, 300); }
+async function fpRestoreSession(){
+  try {
+    const [b, st] = await Promise.all([kvGet('fpImg'), kvGet('fpState')]);
+    if (b && st && !FP.img) fpLoadBlob(b, st, st.fromId);
+  } catch (e) {}
+}
+async function fpReopen(id){
+  const ph = await kvGet('photo:' + id).catch(() => null);
+  if (!ph) { toast('Esta medida se guardó sin la foto completa (versión anterior)'); return; }
+  show('vFoto'); fpLoadBlob(ph.img, ph.state, id);
+  toast('Foto recuperada: puedes seguir midiendo');
 }
 function fpFit(){
   const st = $('#fpStage'), W = st.clientWidth, Hh = st.clientHeight;
@@ -1073,23 +1132,26 @@ function fpComputeH(){
   const dst = longFirst ? [{ x: 0, y: 0 }, { x: L, y: 0 }, { x: L, y: Sm }, { x: 0, y: Sm }] : [{ x: 0, y: 0 }, { x: Sm, y: 0 }, { x: Sm, y: L }, { x: 0, y: L }];
   // Con una referencia pequeña, la perspectiva completa amplifica muchísimo los errores al medir lejos
   // de la tarjeta. Se usa un modelo «de frente» (afín: escala, giro e inclinación), mucho más estable.
-  FP.H = fitAffine(q, dst); FP.q = q; FP.dst = dst;
+  FP.H = fitAffine(q, dst); FP.P = homography(q, dst); FP.q = q; FP.dst = dst;
+  FP.segs.forEach(sg => { delete sg.model; delete sg.err; });
   // Tamaño aparente de la referencia (para estimar la precisión)
   FP.refPx = Math.min(dist(q[0], q[1]), dist(q[1], q[2]), dist(q[2], q[3]), dist(q[3], q[0]));
   FP.refMm = Sm;
   return !!FP.H;
 }
-function segMm(sg){ const a = applyH(FP.H, sg.a), b = applyH(FP.H, sg.b); return dist(a, b); }
+function segMm(sg, M){ M = M || FP.H; const a = applyH(M, sg.a), b = applyH(M, sg.b); return dist(a, b); }
 function gauss(){ let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
-function segErr(sg){
-  // Simulación: ±1 px al marcar cada esquina y cada extremo; margen del 95 % + 0,5 % por perspectiva residual
+function segEval(sg){
+  // Precisión estimada simulando ±1 px de error al marcar esquinas y extremos (margen del 95 %)
+  // + 0,5 % por la perspectiva residual de una foto hecha de frente.
+  // (Probado: corregir la perspectiva completa con una referencia tan pequeña amplifica mucho los errores.)
   const ds = [];
   for (let t = 0; t < 60; t++) {
     const A = fitAffine(FP.q.map(p => ({ x: p.x + gauss(), y: p.y + gauss() })), FP.dst); if (!A) continue;
     ds.push(dist(applyH(A, { x: sg.a.x + gauss(), y: sg.a.y + gauss() }), applyH(A, { x: sg.b.x + gauss(), y: sg.b.y + gauss() })));
   }
   const m = ds.reduce((s, x) => s + x, 0) / ds.length, sd = Math.sqrt(ds.reduce((s, x) => s + (x - m) ** 2, 0) / ds.length);
-  return 2 * sd + segMm(sg) * 0.005;
+  sg.model = 'A'; sg.err = 2 * sd + segMm(sg) * 0.005;
 }
 function lenOut(mm){ return mm >= 1000 ? fmt(mm / 1000, 2) + ' m' : fmt(mm / 10, 1) + ' cm'; }
 
@@ -1122,6 +1184,7 @@ function fpDraw(){
   // Medidas
   if (FP.step === 'measure' && FP.H) {
     FP.segs.forEach((sg, i) => {
+      if (!sg.model && !(FP.drag && !FP.drag.pan)) segEval(sg);
       const a = toScr(sg.a), b = toScr(sg.b), act = i === FP.active;
       c.lineWidth = act ? 3 : 2; c.strokeStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
       c.lineWidth = act ? 2 : 1.5; c.strokeStyle = act ? '#38bdf8' : '#e2e8f0'; c.stroke();
@@ -1202,7 +1265,7 @@ fpSt.addEventListener('pointermove', e => {
 function fpUp(e){
   FP.ptrs.delete(e.pointerId);
   if (FP.ptrs.size < 2) FP.pinch = null;
-  if (!FP.ptrs.size) { FP.drag = null; FP.loupe = null; if (FP.img) fpDraw(); }
+  if (!FP.ptrs.size) { const was = FP.drag && !FP.drag.pan; FP.drag = null; FP.loupe = null; if (FP.img) { fpDraw(); if (was) fpSaveState(); } }
 }
 fpSt.addEventListener('pointerup', fpUp); fpSt.addEventListener('pointercancel', fpUp);
 fpSt.addEventListener('wheel', e => {
@@ -1243,7 +1306,7 @@ function fpRenderPanel(force){
       if (!fpComputeH()) { toast('No se pudo calcular la perspectiva: revisa las esquinas'); return; }
       FP.step = 'measure';
       if (!FP.segs.length) fpAddSeg();
-      fpRenderPanel(); fpDraw();
+      fpRenderPanel(); fpDraw(); fpSaveState();
     };
     return;
   }
@@ -1251,20 +1314,47 @@ function fpRenderPanel(force){
     <div class="hint">Arrastra el punto <b style="color:#3b82f6">azul</b> y el <b style="color:#ef4444">rojo</b> a los extremos de lo que quieres medir. Solo vale en el plano de la tarjeta y con la foto de frente.${FP.shotTilt && FP.shotTilt.d > 3 ? ` <b style="color:#f59e0b">Foto inclinada ${fmt(FP.shotTilt.d)}°.</b>` : ''}</div>
     <div class="fp-read" id="fpRead">–</div>
     <div class="row"><button class="btn" id="fpAdd">+ Otra medida</button><button class="btn danger" id="fpDel">Quitar</button><button class="btn" id="fpBack">← Referencia</button><button class="btn pri" id="fpSave">💾 Guardar</button></div>`;
-  $('#fpAdd').onclick = () => { fpAddSeg(); fpDraw(); };
-  $('#fpDel').onclick = () => { if (!FP.segs.length) return; FP.segs.splice(FP.active, 1); FP.active = Math.max(0, FP.segs.length - 1); fpDraw(); if (!FP.segs.length) $('#fpRead').textContent = '–'; };
-  $('#fpBack').onclick = () => { FP.step = 'ref'; fpRenderPanel(); fpDraw(); };
+  $('#fpAdd').onclick = () => { fpAddSeg(); fpDraw(); fpSaveState(); };
+  $('#fpDel').onclick = () => { if (!FP.segs.length) return; FP.segs.splice(FP.active, 1); FP.active = Math.max(0, FP.segs.length - 1); fpDraw(); fpSaveState(); if (!FP.segs.length) $('#fpRead').textContent = '–'; };
+  $('#fpBack').onclick = () => { FP.step = 'ref'; fpRenderPanel(); fpDraw(); fpSaveState(); };
   $('#fpSave').onclick = fpSave;
 }
-const FC = { stream: null, raf: 0 };
+const FC = { stream: null, raf: 0, cams: [] };
+async function fcGetStream(deviceId){
+  const base = { width: { ideal: 4096 }, height: { ideal: 3072 } };
+  return navigator.mediaDevices.getUserMedia({ video: deviceId ? { ...base, deviceId: { exact: deviceId } } : { ...base, facingMode: { ideal: 'environment' } }, audio: false });
+}
+async function fcListCams(){
+  const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  const back = all.filter(d => !/front|frontal|user|delantera|selfie/i.test(d.label));
+  return back.length ? back : all;
+}
+function fcShowName(){
+  const tr = FC.stream && FC.stream.getVideoTracks()[0]; if (!tr) return;
+  const id = tr.getSettings().deviceId, i = FC.cams.findIndex(c => c.deviceId === id);
+  $('#fpCamName').textContent = FC.cams.length > 1 ? `Cámara ${i + 1} de ${FC.cams.length}${tr.label ? ' · ' + tr.label : ''}` : '';
+  $('#fpCamSwitch').hidden = FC.cams.length < 2;
+}
 async function fpOpenCam(){
   try {
-    FC.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 4096 }, height: { ideal: 3072 } }, audio: false });
+    try { FC.stream = await fcGetStream(S.camId || null); }
+    catch (e) { FC.stream = await fcGetStream(null); }
   } catch (e) { toast('No se puede abrir la cámara aquí: uso la del sistema'); $('#fpCam').click(); return; }
   $('#fpCamBox').hidden = false;
   const v = $('#fpVid'); v.srcObject = FC.stream; v.play().catch(() => {});
+  FC.cams = await fcListCams().catch(() => []); fcShowName();
   startSensors(); fcLoop();
 }
+async function fpSwitchCam(){
+  if (!FC.cams || FC.cams.length < 2) return;
+  const cur = FC.stream.getVideoTracks()[0].getSettings().deviceId;
+  const next = FC.cams[(FC.cams.findIndex(c => c.deviceId === cur) + 1) % FC.cams.length];
+  FC.stream.getTracks().forEach(t => t.stop());
+  try { FC.stream = await fcGetStream(next.deviceId); S.camId = next.deviceId; saveS(); }
+  catch (e) { toast('Esa cámara no se puede usar desde el navegador'); FC.stream = await fcGetStream(cur); }
+  const v = $('#fpVid'); v.srcObject = FC.stream; v.play().catch(() => {}); fcShowName();
+}
+$('#fpCamSwitch').addEventListener('click', fpSwitchCam);
 function fpCloseCam(){
   cancelAnimationFrame(FC.raf);
   if (FC.stream) { FC.stream.getTracks().forEach(t => t.stop()); FC.stream = null; }
@@ -1305,13 +1395,13 @@ function fpAddSeg(){
 function fpUpdRead(){
   const el = $('#fpRead'); if (!el) return;
   const sg = FP.segs[FP.active]; if (!sg || !FP.H) { el.textContent = '–'; return; }
-  const d = segMm(sg);
-  if (!(FP.drag && !FP.drag.pan) || sg.err === undefined) sg.err = segErr(sg);
-  const err = sg.err;
+  if (!(FP.drag && !FP.drag.pan) || sg.err === undefined) segEval(sg);
+  const d = segMm(sg), err = sg.err;
   el.innerHTML = `${lenOut(d)}<small>± ${err >= 10 ? fmt(err / 10, 1) + ' cm' : fmt(err, 0) + ' mm'} aprox.${FP.segs.length > 1 ? ` · medida ${FP.active + 1} de ${FP.segs.length}` : ''}</small>`;
 }
 async function fpSave(){
   if (!FP.segs.length) return;
+  FP.segs.forEach(sg => { if (!sg.model) segEval(sg); });
   // Miniatura con las medidas dibujadas (para reconocerla en «Guardadas»)
   const maxS = 640, k = Math.min(1, maxS / Math.max(FP.iw, FP.ih));
   const cv = document.createElement('canvas'); cv.width = Math.round(FP.iw * k); cv.height = Math.round(FP.ih * k);
@@ -1326,7 +1416,12 @@ async function fpSave(){
   });
   const thumb = cv.toDataURL('image/jpeg', 0.72);
   const labels = FP.segs.map(sg => lenOut(segMm(sg)));
-  await addMeas({ type: 'foto', label: labels.join(' · '), extra: 'Con foto · ref. ' + fpRef().name.split(' (')[0], thumb });
+  const data = { type: 'foto', label: labels.join(' · '), extra: 'Con foto · ref. ' + fpRef().name.split(' (')[0], thumb };
+  let it = FP.fromId ? MEAS.find(m => m.id === FP.fromId) : null;
+  if (it) { Object.assign(it, data, { ts: Date.now() }); await saveMeas(); toast('Medida actualizada en «Guardadas»'); }
+  else { it = await addMeas(data); FP.fromId = it.id; }
+  if (FP.imgBlob) await kvSet('photo:' + it.id, { img: FP.imgBlob, state: fpState() }).catch(() => toast('No hubo espacio para guardar la foto completa'));
+  fpSaveState();
 }
 
 /* =====================================================================
@@ -1419,6 +1514,7 @@ const MANUAL_HTML = `
   <li><b>De canto:</b> repite con el móvil apoyado de canto. En el segundo paso, dale la vuelta para ver la otra cara, apoyado en el mismo borde y en el mismo sitio.</li>
 </ol>
 <p>El estado de la calibración se ve en Más → Nivel y plomada, donde también puedes borrarla. Si cambias de funda, recalibra.</p>
+<div class="tip"><b>¿Marca siempre el mismo ángulo con el móvil tumbado?</b> Es normal antes de calibrar: el bulto de la cámara inclina el móvil sobre la mesa (por ejemplo 1-2°). La calibración «tumbado» lo corrige. Algunos móviles solo envían datos cuando se mueven; con el móvil quieto la lectura se mantiene y es correcta.</div>
 
 <h3 id="m-angulos">Medir ángulos</h3>
 <ul>
@@ -1436,12 +1532,14 @@ const MANUAL_HTML = `
   <li>Acércate lo suficiente para que la tarjeta se vea <b>grande</b>: la precisión depende de cuántos píxeles ocupa. Coloca la tarjeta <b>cerca</b> de lo que mides.</li>
   <li>Elige cómo hacerla:
     <ul>
-      <li><b>📷 Cámara con nivel</b> (recomendada): la cámara de la app indica arriba si el móvil está recto. Para una pared, sujétalo <b>vertical</b>; para el suelo o una mesa, <b>horizontal</b>. Cuando sale en verde (menos de 2°), pulsa el botón rojo.</li>
+      <li><b>📷 Cámara con nivel</b> (recomendada): la cámara de la app indica arriba si el móvil está recto. Para una pared, sujétalo <b>vertical</b>; para el suelo o una mesa, <b>horizontal</b> (encima, mirando hacia abajo). Cuando sale en verde (menos de 2°), pulsa el botón rojo. Con <b>⇄ Cámara</b> cambias entre las cámaras traseras del móvil (normal, gran angular, teleobjetivo…); la app recuerda la última que usaste.</li>
       <li><b>📱 Cámara del sistema</b>: la cámara normal del móvil, con más resolución pero sin nivel.</li>
       <li><b>🖼 Galería</b>: una foto que ya tengas.</li>
     </ul></li>
 </ol>
 <div class="tip">El nivel controla la inclinación hacia delante o atrás, pero no si estás girado a un lado: ponte de frente mirando el centro de lo que mides.</div>
+<div class="tip"><b>Gran angular:</b> permite acercarse más, pero deforma los bordes de la imagen (las rectas se curvan). Mantén la tarjeta y lo que mides <b>cerca del centro</b> de la foto. No todos los móviles dejan usar el gran angular desde el navegador: si solo aparece una cámara, usa «📱 Cámara del sistema».</div>
+<div class="tip">Con el móvil en <b>horizontal</b>, la app pone el menú a la izquierda y los pasos a la derecha, para que la foto ocupe casi toda la pantalla.</div>
 <h4>Paso 1: marcar la referencia</h4>
 <ul>
   <li>Arrastra los <b>4 puntos naranjas</b> a las <b>esquinas exteriores del tablero de cuadros</b> (el rectángulo de 70 × 40 mm, no el borde de la tarjeta).</li>
@@ -1455,9 +1553,22 @@ const MANUAL_HTML = `
   <li>Arrastra el punto <b>azul</b> y el <b>rojo</b> a los extremos de lo que quieres medir. La medida aparece sobre la línea y abajo, con su <b>precisión aproximada</b> (por ejemplo «92,4 cm ± 6 mm aprox.»).</li>
   <li><b>+ Otra medida</b> añade más líneas en la misma foto (ancho y alto de una puerta, por ejemplo). Toca los extremos de una línea para seleccionarla. <b>Quitar</b> borra la seleccionada.</li>
   <li><b>← Referencia</b> vuelve al paso 1 para corregir las esquinas: las medidas se recalculan.</li>
-  <li><b>💾 Guardar</b> guarda todas las medidas con una <b>miniatura</b> de la foto en «Guardadas». La foto original no se guarda en la app.</li>
+  <li><b>💾 Guardar</b> guarda todas las medidas con una <b>miniatura</b> en «Guardadas», junto con la foto y las esquinas marcadas.</li>
+</ul>
+<h4>No perder la foto</h4>
+<ul>
+  <li>La foto en la que estás trabajando se conserva aunque cambies de herramienta, cierres la app o el navegador la recargue: al volver a «Foto» sigue ahí, con las esquinas y las medidas.</li>
+  <li>En «Guardadas», <b>📷 Abrir y seguir midiendo</b> recupera la foto de esa medida con la tarjeta ya marcada, para añadir más medidas. Al guardar de nuevo se <b>actualiza</b> esa misma entrada.</li>
+  <li>Las fotos ocupan espacio en el dispositivo (alrededor de 1 MB cada una) y <b>no van en la copia de seguridad</b> (solo las miniaturas). Borra las medidas que ya no necesites.</li>
 </ul>
 <div class="tip"><b>Cómo calcula:</b> la app supone que la foto está hecha de frente y corrige el tamaño, el giro y una ligera inclinación a partir de la tarjeta. Si la foto está muy en diagonal, la medida se desvía (unos 3-4 % con una foto claramente oblicua). La precisión que muestra (±) supone una foto de frente.</div>
+<div class="tip"><b>Para más precisión:</b>
+  <ul>
+    <li>Coloca la tarjeta <b>junto a lo que mides</b>. Si en la misma foto mides dos cosas en zonas distintas, la más alejada de la tarjeta será menos precisa, sobre todo si la foto no está perfectamente de frente.</li>
+    <li>Las cosas <b>pequeñas</b> son las más delicadas: un error de 1-2 cm en una mesa de 120 cm es poco, pero en algo de 30 cm se nota mucho. Para objetos pequeños, acércate (la tarjeta grande en la foto) o usa la regla.</li>
+    <li>Para objetos grandes, un <b>folio A4</b> como referencia (opción «Folio A4», marcando sus 4 esquinas) da más precisión que la tarjeta: en las pruebas, de ±2-3 cm a ±1 cm en un metro.</li>
+    <li>Fotografiando una mesa desde un lado la foto queda en diagonal: mejor desde <b>encima</b>, con el móvil horizontal.</li>
+  </ul></div>
 <div class="tip"><b>Importante:</b> solo es exacto en el <b>plano de la tarjeta</b>. Si mides algo que está más adelante o más atrás (el fondo de un mueble, un objeto con relieve), la medida sale mal. Para medir el ancho de un hueco, pon la tarjeta en el mismo marco o pared que el hueco.</div>
 <div class="tip"><b>Ejemplo (caso inventado):</b> para el ancho de una ventana, pega la tarjeta en el cristal, haz la foto de frente desde 1,5 m, marca las esquinas del tablero y lleva los puntos a los dos lados del marco: la app da, por ejemplo, «1,18 m ± 1 cm aprox.».</div>
 
@@ -1555,6 +1666,7 @@ $('#manBack').addEventListener('click', () => show(MAN.prev || 'vMas'));
   applyTheme(); syncPm(); fillScales();
   show(['vRegla', 'vNivel', 'vFoto', 'vPlomada', 'vGuardadas', 'vMas'].includes(S.lastTab) ? S.lastTab : 'vRegla');
   if (!CAL.ruler && current === 'vRegla') setTimeout(openCalib, 300);
+  fpRestoreSession();
   setTimeout(maybeAskBackup, 800);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
