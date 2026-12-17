@@ -44,7 +44,7 @@
 
   /* Barra inferior */
   nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  nav button{flex:1;border:0;background:none;color:var(--muted);padding:7px 0 6px;font-size:.68rem;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+  nav button{flex:1;border:0;background:none;color:var(--muted);padding:7px 0 6px;font-size:.64rem;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
   nav button b{font-size:1.25rem;line-height:1.2}
   nav button.on{color:var(--accent)}
   body.fs nav, body.fs .bar{display:none}
@@ -76,6 +76,30 @@
   .tag{display:inline-block;font-size:.7rem;font-weight:800;border-radius:5px;padding:1px 7px;background:var(--accent);color:var(--accent-tx);margin-left:4px;vertical-align:middle}
   .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0 10px 10px}
   .notice{margin:10px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+
+  /* Medir con foto */
+  #fpStage{flex:1;position:relative;background:#000;overflow:hidden;touch-action:none;min-height:0}
+  #fpCv{position:absolute;inset:0;width:100%;height:100%}
+  .fp-panel{background:var(--card);border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:.86rem}
+  .fp-panel .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .fp-panel .step{font-weight:700}
+  .fp-panel .hint{color:var(--muted);font-size:.8rem}
+  .fp-panel select,.fp-panel input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 6px;font-size:.84rem}
+  .fp-panel input[type=number]{width:76px}
+  .fp-read{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+  .fp-read small{font-size:.8rem;color:var(--muted);font-weight:600;margin-left:6px}
+  .fp-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#cbd5e1;text-align:center;padding:20px}
+  .fp-empty .btn{font-size:1rem;padding:12px 18px}
+  #fpCamBox{position:absolute;inset:0;background:#000;z-index:5}
+  #fpVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .fp-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent calc(50% - 1px),rgba(255,255,255,.35) 50%,transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),rgba(255,255,255,.35) 50%,transparent calc(50% + 1px))}
+  #fpTilt{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fbbf24;border-radius:10px;padding:6px 12px;font-weight:800;font-size:1rem;white-space:nowrap}
+  #fpTilt.ok{color:#4ade80}
+  .fp-shoot{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:space-around;align-items:center}
+  #fpShutter{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#ef4444;cursor:pointer}
+  #fpShutter:active{transform:scale(.92)}
+  .thumb{width:96px;border-radius:6px;display:block;margin-top:6px;cursor:zoom-in;border:1px solid var(--line)}
+  .thumb.big{width:100%;cursor:zoom-out}
 
   /* Plomada */
   #camWrap{flex:1;position:relative;background:#000;overflow:hidden}
@@ -189,10 +213,31 @@
   </div>
 </section>
 
+<!-- ============ MEDIR CON FOTO ============ -->
+<section class="view" id="vFoto">
+  <div class="bar" style="flex-wrap:nowrap">
+    <h2>📷 Medir con foto</h2>
+    <button class="btn" id="fpNew" hidden>Nueva foto</button>
+    <button class="btn" id="fpFit" hidden title="Encajar la foto">⤢</button>
+    <button class="btn" data-help="foto" title="Ayuda">?</button>
+  </div>
+  <div id="fpStage"><canvas id="fpCv"></canvas>
+    <div id="fpCamBox" hidden>
+      <video id="fpVid" playsinline muted autoplay></video>
+      <div class="fp-grid"></div>
+      <div id="fpTilt">–</div>
+      <div class="fp-shoot"><button class="btn" id="fpCamCancel">Cancelar</button><button id="fpShutter" aria-label="Hacer foto"></button><span style="width:84px"></span></div>
+    </div>
+  </div>
+  <div class="fp-panel" id="fpPanel"></div>
+  <input type="file" id="fpCam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="fpGal" accept="image/*" hidden>
+</section>
+
 <!-- ============ PLOMADA ============ -->
 <section class="view" id="vPlomada">
   <div class="bar" style="flex-wrap:nowrap">
-    <h2>📷 Plomada</h2>
+    <h2>⟂ Plomada</h2>
     <div class="seg" id="pmLines" style="flex:0 1 auto;font-size:.78rem">
       <button data-v="v">Vertical</button><button data-v="h">Horizontal</button><button data-v="b">Ambas</button>
     </div>
@@ -238,7 +283,8 @@
 <nav id="nav">
   <button data-v="vRegla"><b>📏</b>Regla</button>
   <button data-v="vNivel"><b>📐</b>Nivel</button>
-  <button data-v="vPlomada"><b>📷</b>Plomada</button>
+  <button data-v="vFoto"><b>📷</b>Foto</button>
+  <button data-v="vPlomada"><b>⟂</b>Plomada</button>
   <button data-v="vGuardadas"><b>💾</b>Guardadas</button>
   <button data-v="vMas"><b>⋯</b>Más</button>
 </nav>
@@ -251,7 +297,7 @@
 <script>
 'use strict';
 /* ================= BASE ================= */
-const APP = 'caja-herramientas', VERSION = '1.1.0';
+const APP = 'caja-herramientas', VERSION = '1.2.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
@@ -276,7 +322,7 @@ function db(){ return dbp ||= new Promise((res, rej) => { const r = indexedDB.op
 async function kvGet(k){ const d = await db(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 async function kvSet(k, v){ const d = await db(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 
-const DEF_S = { theme: 'auto', inches: true, scale: 1, customScale: 0, calRef: 'ruler', vibrate: true, tol: 0.2, backupMonths: 1, backupChanges: 1, lastTab: 'vRegla' };
+const DEF_S = { theme: 'auto', inches: true, scale: 1, customScale: 0, calRef: 'ruler', fpRef: 'tablero', fpRefW: 0, fpRefH: 0, vibrate: true, tol: 0.2, backupMonths: 1, backupChanges: 1, lastTab: 'vRegla' };
 let S = { ...DEF_S };
 let CAL = { ruler: null, level: { flat: { x: 0, y: 0 }, edge: 0, done: false } };
 let MEAS = [], IDEAS = [], STARTED_WITH_DATA = false;
@@ -313,10 +359,12 @@ function show(id){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === id || ((id === 'vIdeas' || id === 'vManual') && b.dataset.v === 'vMas')));
   if (prev === 'vPlomada') stopCamera();
+  if (prev === 'vFoto' && typeof fpCloseCam === 'function') fpCloseCam();
   if (id === 'vNivel' || id === 'vPlomada') startSensors(); else stopSensors();
   keepAwake(['vRegla', 'vNivel', 'vPlomada'].includes(id));
   if (id === 'vRegla') requestAnimationFrame(drawRuler);
   if (id === 'vPlomada') startCamera();
+  if (id === 'vFoto') { fpRenderPanel(); requestAnimationFrame(fpDraw); }
   if (id === 'vGuardadas') renderMeas();
   if (id === 'vMas') renderMas();
   if (id === 'vIdeas') renderIdeas();
@@ -334,7 +382,10 @@ document.addEventListener('visibilitychange', () => {
    ===================================================================== */
 const RL = { a: 0, b: 50, drag: null, calib: false, ppmTmp: 0, spanCm: 8 };
 const CARD_W = 53.98, CARD_H = 85.60;
-function screenKey(){ return `${screen.width}x${screen.height}@${(window.devicePixelRatio || 1).toFixed(3)}`; }
+// La escala real de la pantalla solo cambia con el zoom del navegador o el «tamaño de pantalla» de Android
+// (ambos cambian devicePixelRatio). Pantalla completa o girar el móvil no la cambian.
+function screenKey(){ return 'dpr@' + (window.devicePixelRatio || 1).toFixed(3); }
+function calKeyOK(k){ return !!k && k.split('@').pop() === (window.devicePixelRatio || 1).toFixed(3); }
 function ppm(){ return RL.calib ? RL.ppmTmp : (CAL.ruler ? CAL.ruler.ppm : 6.3); }
 function rulerGeom(){
   const cv = $('#rulerCv'), W = cv.clientWidth, H = cv.clientHeight;
@@ -456,7 +507,7 @@ function drawRuler(){
 function checkRulerScreen(){
   const w = $('#rlWarn');
   if (!CAL.ruler) { w.hidden = false; w.textContent = 'Sin calibrar: pulsa «Calibrar» para que la regla mida bien.'; return; }
-  if (CAL.ruler.key !== screenKey()) { w.hidden = false; w.textContent = 'La pantalla o el zoom han cambiado desde la calibración: conviene recalibrar.'; return; }
+  if (!calKeyOK(CAL.ruler.key)) { w.hidden = false; w.textContent = 'El zoom o el tamaño de pantalla del sistema han cambiado desde la calibración: conviene recalibrar.'; return; }
   w.hidden = true;
 }
 function rulerPos(e){
@@ -785,11 +836,12 @@ async function addMeas(m){
 function renderMeas(){
   const el = $('#gdList');
   $('#gdClear').hidden = !MEAS.length;
-  if (!MEAS.length) { el.innerHTML = '<div class="empty">Aún no has guardado medidas.<br>Usa «💾 Guardar» en la regla o en el nivel.</div>'; return; }
+  if (!MEAS.length) { el.innerHTML = '<div class="empty">Aún no has guardado medidas.<br>Usa «💾 Guardar» en la regla, el nivel o la foto.</div>'; return; }
   el.innerHTML = MEAS.map(m => `<div class="item" data-id="${m.id}">
-      <div class="ic">${m.type === 'len' ? '📏' : '📐'}</div>
+      <div class="ic">${m.type === 'len' ? '📏' : m.type === 'foto' ? '📷' : '📐'}</div>
       <div><div class="val">${esc(m.label)}${m.type === 'len' ? ` <span class="dt">(${fmt(m.mm, 1)} mm${m.scale ? ' en el plano' : ''})</span>` : ''}</div>
         <div class="dt">${esc(nowStr(m.ts))}${m.extra ? ' · ' + esc(m.extra) : ''}</div>
+        ${m.thumb ? `<img class="thumb" src="${m.thumb}" alt="" data-thumb>` : ''}
         <input type="text" value="${esc(m.note)}" placeholder="Añadir nota (p. ej. hueco de la estantería)" data-note></div>
       <button class="x" data-del title="Borrar">✕</button></div>`).join('');
 }
@@ -798,6 +850,7 @@ $('#gdList').addEventListener('change', e => {
   const m = MEAS.find(x => x.id === e.target.closest('.item').dataset.id); if (m) { m.note = e.target.value.trim(); saveMeas(); }
 });
 $('#gdList').addEventListener('click', async e => {
+  const th = e.target.closest('[data-thumb]'); if (th) { th.classList.toggle('big'); return; }
   if (!e.target.closest('[data-del]')) return;
   const id = e.target.closest('.item').dataset.id;
   if (!await ask('Borrar medida', '¿Seguro que quieres borrarla?', [{ label: 'Cancelar', value: false }, { label: 'Borrar', value: true, danger: true }])) return;
@@ -812,7 +865,7 @@ $('#gdClear').addEventListener('click', async () => {
    MÁS: ajustes, calibraciones, copia de seguridad, ideas
    ===================================================================== */
 function renderMas(){
-  const rc = CAL.ruler ? `Calibrada el ${nowStr(CAL.ruler.ts)}${CAL.ruler.key !== screenKey() ? ' · ⚠ la pantalla ha cambiado' : ''}` : 'Sin calibrar';
+  const rc = CAL.ruler ? `Calibrada el ${nowStr(CAL.ruler.ts)}${!calKeyOK(CAL.ruler.key) ? ' · ⚠ el zoom ha cambiado' : ''}` : 'Sin calibrar';
   const lc = CAL.level.done ? `Calibrado (tumbado ${fmt(CAL.level.flat.x, 2)}° / ${fmt(CAL.level.flat.y, 2)}°, de canto ${fmt(CAL.level.edge, 2)}°)` : 'Sin calibrar';
   $('#masBody').innerHTML = `
     <div class="sec"><h3>Apariencia</h3>
@@ -837,7 +890,6 @@ function renderMas(){
     <div class="sec"><h3>Otros</h3>
       <button class="link" data-help="inicio">📖 Manual de uso <span>›</span></button>
       <button class="link" id="goIdeas">💡 Ideas de mejora <span>${IDEAS.filter(i => !i.done).length} pendientes ›</span></button>
-      <div class="link soon">📷 Medir con foto y tarjeta <span>próximamente</span></div>
       <div class="link soon">🎨 Colores y muestrarios <span>próximamente</span></div>
       <p>Caja de herramientas v${VERSION}. Los datos se guardan solo en este dispositivo, en una base de datos propia («${DB_NAME}») que no toca las de tus otras apps.</p>
     </div>`;
@@ -928,13 +980,363 @@ $('#ideasList').addEventListener('click', async e => {
 $('#ideasBack').addEventListener('click', () => show('vMas'));
 
 /* =====================================================================
+   MEDIR CON FOTO (referencia plana + corrección de perspectiva)
+   ===================================================================== */
+const REFS = {
+  tablero: { name: 'Tarjeta a cuadros (tablero 70 × 40 mm)', w: 70, h: 40 },
+  tarjeta: { name: 'Tarjeta bancaria (85,6 × 54 mm)', w: 85.6, h: 53.98 },
+  a4: { name: 'Folio A4 (297 × 210 mm)', w: 297, h: 210 },
+  baldosa: { name: 'Otro rectángulo (medidas a mano)', w: 0, h: 0 }
+};
+const FP = {
+  img: null, iw: 0, ih: 0, step: 'empty',
+  ref: [], H: null, segs: [], active: 0,
+  s: 1, tx: 0, ty: 0,
+  ptrs: new Map(), drag: null, pinch: null, loupe: null
+};
+function fpRef(){ const r = REFS[S.fpRef] || REFS.tablero; return r.w ? r : { name: r.name, w: S.fpRefW || 100, h: S.fpRefH || 100 }; }
+
+// --- Carga de la foto ---
+$('#fpCam').addEventListener('change', fpLoad);
+$('#fpGal').addEventListener('change', fpLoad);
+$('#fpNew').addEventListener('click', () => fpRenderPanel('choose'));
+$('#fpFit').addEventListener('click', () => { fpFit(); fpDraw(); });
+async function fpLoad(e){
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  FP.shotTilt = null; fpLoadBlob(f);
+}
+function fpLoadBlob(f){
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    // Se reduce a 3000 px como máximo: suficiente precisión y sin agotar la memoria del móvil
+    const max = 3000, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    FP.img = cv; FP.iw = cv.width; FP.ih = cv.height;
+    const cx = FP.iw / 2, cy = FP.ih / 2, w = FP.iw * 0.16, hh = FP.ih * 0.1;
+    FP.ref = [{ x: cx - w, y: cy - hh }, { x: cx + w, y: cy - hh }, { x: cx + w, y: cy + hh }, { x: cx - w, y: cy + hh }];
+    FP.segs = []; FP.H = null; FP.step = 'ref';
+    fpFit(); fpRenderPanel(); fpDraw();
+    if (FP.shotTilt && FP.shotTilt.d > 3) toast(`Ojo: la foto se hizo con el móvil inclinado ${fmt(FP.shotTilt.d)}°; la medida puede desviarse`, 4000);
+  };
+  img.onerror = () => toast('No se pudo abrir la imagen');
+  img.src = url;
+}
+function fpFit(){
+  const st = $('#fpStage'), W = st.clientWidth, Hh = st.clientHeight;
+  if (!FP.img || !W) return;
+  FP.s = Math.min(W / FP.iw, Hh / FP.ih); FP.tx = (W - FP.iw * FP.s) / 2; FP.ty = (Hh - FP.ih * FP.s) / 2;
+}
+const toScr = p => ({ x: p.x * FP.s + FP.tx, y: p.y * FP.s + FP.ty });
+const toImg = (x, y) => ({ x: (x - FP.tx) / FP.s, y: (y - FP.ty) / FP.s });
+
+// --- Geometría: ordenar esquinas y homografía ---
+function orderQuad(pts){
+  const c = pts.reduce((a, p) => ({ x: a.x + p.x / 4, y: a.y + p.y / 4 }), { x: 0, y: 0 });
+  return [...pts].sort((a, b) => Math.atan2(a.y - c.y, a.x - c.x) - Math.atan2(b.y - c.y, b.x - c.x));
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function solve(A, b){
+  const n = b.length;
+  for (let i = 0; i < n; i++) {
+    let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+    [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
+    if (Math.abs(A[i][i]) < 1e-12) return null;
+    for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+  }
+  const x = new Array(n);
+  for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
+  return x;
+}
+function homography(src, dst){
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const { x, y } = src[i], { x: u, y: v } = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  return solve(A, b);
+}
+function fitAffine(src, dst){
+  const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bu = [0, 0, 0], bv = [0, 0, 0];
+  src.forEach((p, i) => { const r = [p.x, p.y, 1]; for (let a = 0; a < 3; a++) { for (let b = 0; b < 3; b++) M[a][b] += r[a] * r[b]; bu[a] += r[a] * dst[i].x; bv[a] += r[a] * dst[i].y; } });
+  const u = solve(M.map(r => [...r]), bu.slice()), v = solve(M.map(r => [...r]), bv.slice());
+  return u && v ? [u[0], u[1], u[2], v[0], v[1], v[2], 0, 0] : null;
+}
+function applyH(H, p){ const w = H[6] * p.x + H[7] * p.y + 1; return { x: (H[0] * p.x + H[1] * p.y + H[2]) / w, y: (H[3] * p.x + H[4] * p.y + H[5]) / w }; }
+function fpComputeH(){
+  const q = orderQuad(FP.ref), r = fpRef();
+  const L = Math.max(r.w, r.h), Sm = Math.min(r.w, r.h);
+  const longFirst = dist(q[0], q[1]) + dist(q[2], q[3]) >= dist(q[1], q[2]) + dist(q[3], q[0]);
+  const dst = longFirst ? [{ x: 0, y: 0 }, { x: L, y: 0 }, { x: L, y: Sm }, { x: 0, y: Sm }] : [{ x: 0, y: 0 }, { x: Sm, y: 0 }, { x: Sm, y: L }, { x: 0, y: L }];
+  // Con una referencia pequeña, la perspectiva completa amplifica muchísimo los errores al medir lejos
+  // de la tarjeta. Se usa un modelo «de frente» (afín: escala, giro e inclinación), mucho más estable.
+  FP.H = fitAffine(q, dst); FP.q = q; FP.dst = dst;
+  // Tamaño aparente de la referencia (para estimar la precisión)
+  FP.refPx = Math.min(dist(q[0], q[1]), dist(q[1], q[2]), dist(q[2], q[3]), dist(q[3], q[0]));
+  FP.refMm = Sm;
+  return !!FP.H;
+}
+function segMm(sg){ const a = applyH(FP.H, sg.a), b = applyH(FP.H, sg.b); return dist(a, b); }
+function gauss(){ let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
+function segErr(sg){
+  // Simulación: ±1 px al marcar cada esquina y cada extremo; margen del 95 % + 0,5 % por perspectiva residual
+  const ds = [];
+  for (let t = 0; t < 60; t++) {
+    const A = fitAffine(FP.q.map(p => ({ x: p.x + gauss(), y: p.y + gauss() })), FP.dst); if (!A) continue;
+    ds.push(dist(applyH(A, { x: sg.a.x + gauss(), y: sg.a.y + gauss() }), applyH(A, { x: sg.b.x + gauss(), y: sg.b.y + gauss() })));
+  }
+  const m = ds.reduce((s, x) => s + x, 0) / ds.length, sd = Math.sqrt(ds.reduce((s, x) => s + (x - m) ** 2, 0) / ds.length);
+  return 2 * sd + segMm(sg) * 0.005;
+}
+function lenOut(mm){ return mm >= 1000 ? fmt(mm / 1000, 2) + ' m' : fmt(mm / 10, 1) + ' cm'; }
+
+// --- Dibujo ---
+function fpDraw(){
+  if (current !== 'vFoto') return;
+  const cv = $('#fpCv'), st = $('#fpStage'), W = st.clientWidth, Hh = st.clientHeight;
+  if (!W || !Hh) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+  let empty = $('#fpStage .fp-empty');
+  if (!FP.img) {
+    if (empty) return;   // ya está creada: no se rehace (si no, se perderían las pulsaciones)
+    empty = document.createElement('div'); empty.className = 'fp-empty'; st.appendChild(empty);
+    empty.innerHTML = `<div style="font-size:2.4rem">📷</div>
+      <div>Fotografía lo que quieras medir con la <b>tarjeta de referencia</b> apoyada en el mismo plano (en la pared, en el suelo, sobre la mesa…).</div>
+      <div>Hazla <b>de frente</b>: la cámara de la app te indica cuándo el móvil está recto.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn pri" id="fpTake">📷 Cámara con nivel</button><button class="btn" id="fpSys">📱 Cámara del sistema</button><button class="btn" id="fpPick">🖼 Galería</button></div>`;
+    $('#fpTake').onclick = fpOpenCam; $('#fpSys').onclick = () => $('#fpCam').click(); $('#fpPick').onclick = () => $('#fpGal').click();
+    return;
+  }
+  if (empty) empty.remove();
+  c.save(); c.translate(FP.tx, FP.ty); c.scale(FP.s, FP.s); c.imageSmoothingQuality = 'high'; c.drawImage(FP.img, 0, 0); c.restore();
+  // Referencia
+  const q = orderQuad(FP.ref).map(toScr);
+  c.lineWidth = 2; c.strokeStyle = FP.step === 'ref' ? '#f59e0b' : 'rgba(245,158,11,.6)';
+  c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.closePath(); c.stroke();
+  if (FP.step === 'ref') FP.ref.forEach(p => handle(c, toScr(p), '#f59e0b'));
+  // Medidas
+  if (FP.step === 'measure' && FP.H) {
+    FP.segs.forEach((sg, i) => {
+      const a = toScr(sg.a), b = toScr(sg.b), act = i === FP.active;
+      c.lineWidth = act ? 3 : 2; c.strokeStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+      c.lineWidth = act ? 2 : 1.5; c.strokeStyle = act ? '#38bdf8' : '#e2e8f0'; c.stroke();
+      if (act) { handle(c, a, '#2563eb'); handle(c, b, '#dc2626'); }
+      const t = lenOut(segMm(sg)), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      c.font = '700 14px system-ui'; const tw = c.measureText(t).width;
+      c.fillStyle = act ? '#0284c7' : 'rgba(15,23,42,.85)'; c.beginPath(); c.roundRect ? c.roundRect(mx - tw / 2 - 7, my - 22, tw + 14, 22, 8) : c.rect(mx - tw / 2 - 7, my - 22, tw + 14, 22); c.fill();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, mx, my - 11);
+    });
+  }
+  // Lupa
+  if (FP.loupe) {
+    const p = FP.loupe, sp = toScr(p), R = 62, Z = Math.max(3, 3 / FP.s * 0.5), zs = FP.s * 4;
+    const lx = sp.x < W / 2 ? W - R - 12 : R + 12, ly = R + 12;
+    c.save(); c.beginPath(); c.arc(lx, ly, R, 0, Math.PI * 2); c.clip();
+    c.fillStyle = '#000'; c.fillRect(lx - R, ly - R, 2 * R, 2 * R);
+    c.translate(lx - p.x * zs, ly - p.y * zs); c.scale(zs, zs); c.drawImage(FP.img, 0, 0); c.restore();
+    c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(lx, ly, R, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = '#ef4444'; c.lineWidth = 1; c.beginPath(); c.moveTo(lx - 14, ly); c.lineTo(lx + 14, ly); c.moveTo(lx, ly - 14); c.lineTo(lx, ly + 14); c.stroke();
+  }
+  if (FP.step === 'measure') fpUpdRead();
+}
+function handle(c, p, col){
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(p.x, p.y, 14, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, 12, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = col; c.beginPath(); c.arc(p.x, p.y, 2.5, 0, Math.PI * 2); c.fill();
+}
+
+// --- Gestos: arrastrar puntos (con lupa), mover y ampliar con dos dedos ---
+const fpSt = $('#fpStage');
+function fpHandles(){
+  if (FP.step === 'ref') return FP.ref.map(p => ({ p }));
+  if (FP.step === 'measure') {
+    const out = [];
+    const act = FP.segs[FP.active];
+    if (act) out.push({ p: act.a, seg: FP.active }, { p: act.b, seg: FP.active });
+    FP.segs.forEach((sg, i) => { if (i !== FP.active) out.push({ p: sg.a, seg: i }, { p: sg.b, seg: i }); });
+    return out;
+  }
+  return [];
+}
+fpSt.addEventListener('pointerdown', e => {
+  if (!FP.img || e.target.closest('.fp-empty') || e.target.closest('#fpCamBox')) return;
+  fpSt.setPointerCapture(e.pointerId);
+  const r = fpSt.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  FP.ptrs.set(e.pointerId, { x, y });
+  if (FP.ptrs.size === 2) {
+    FP.drag = null; FP.loupe = null;
+    const [p1, p2] = [...FP.ptrs.values()];
+    FP.pinch = { d: dist(p1, p2), m: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 }, s: FP.s, tx: FP.tx, ty: FP.ty };
+    return;
+  }
+  const hit = fpHandles().find(hd => dist(toScr(hd.p), { x, y }) < 30);
+  if (hit) {
+    if (hit.seg !== undefined) FP.active = hit.seg;
+    const sp = toScr(hit.p);
+    FP.drag = { p: hit.p, ox: sp.x - x, oy: sp.y - y }; FP.loupe = hit.p;
+  } else FP.drag = { pan: true, x, y, tx: FP.tx, ty: FP.ty };
+  fpDraw();
+});
+fpSt.addEventListener('pointermove', e => {
+  if (!FP.ptrs.has(e.pointerId)) return;
+  const r = fpSt.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  FP.ptrs.set(e.pointerId, { x, y });
+  if (FP.pinch && FP.ptrs.size >= 2) {
+    const [p1, p2] = [...FP.ptrs.values()], P = FP.pinch;
+    const ns = Math.max(0.05, Math.min(40, P.s * dist(p1, p2) / P.d));
+    const m = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+    const ix = (P.m.x - P.tx) / P.s, iy = (P.m.y - P.ty) / P.s;
+    FP.s = ns; FP.tx = m.x - ix * ns; FP.ty = m.y - iy * ns;
+  } else if (FP.drag?.pan) { FP.tx = FP.drag.tx + x - FP.drag.x; FP.ty = FP.drag.ty + y - FP.drag.y; }
+  else if (FP.drag) {
+    const ip = toImg(x + FP.drag.ox, y + FP.drag.oy);
+    FP.drag.p.x = Math.max(0, Math.min(FP.iw, ip.x)); FP.drag.p.y = Math.max(0, Math.min(FP.ih, ip.y));
+  }
+  fpDraw();
+});
+function fpUp(e){
+  FP.ptrs.delete(e.pointerId);
+  if (FP.ptrs.size < 2) FP.pinch = null;
+  if (!FP.ptrs.size) { FP.drag = null; FP.loupe = null; if (FP.img) fpDraw(); }
+}
+fpSt.addEventListener('pointerup', fpUp); fpSt.addEventListener('pointercancel', fpUp);
+fpSt.addEventListener('wheel', e => {
+  if (!FP.img) return; e.preventDefault();
+  const r = fpSt.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const ns = Math.max(0.05, Math.min(40, FP.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+  const ix = (x - FP.tx) / FP.s, iy = (y - FP.ty) / FP.s; FP.s = ns; FP.tx = x - ix * ns; FP.ty = y - iy * ns; fpDraw();
+}, { passive: false });
+window.addEventListener('resize', () => { if (current === 'vFoto') { fpFit(); fpDraw(); } });
+
+// --- Panel inferior por pasos ---
+function fpRenderPanel(force){
+  const pn = $('#fpPanel');
+  $('#fpNew').hidden = $('#fpFit').hidden = !FP.img;
+  if (force === 'choose' || !FP.img) {
+    pn.innerHTML = `<div class="hint">Consejos: tarjeta y objeto en el <b>mismo plano</b>, foto <b>de frente</b>, tarjeta grande en la imagen y cerca de lo que mides.</div>
+      <div class="row"><button class="btn pri" id="fpTake2">📷 Cámara con nivel</button><button class="btn" id="fpSys2">📱 Sistema</button><button class="btn" id="fpPick2">🖼 Galería</button>${FP.img ? '<button class="btn" id="fpCancelNew">Cancelar</button>' : ''}</div>`;
+    $('#fpTake2').onclick = fpOpenCam; $('#fpSys2').onclick = () => $('#fpCam').click(); $('#fpPick2').onclick = () => $('#fpGal').click();
+    if ($('#fpCancelNew')) $('#fpCancelNew').onclick = () => fpRenderPanel();
+    return;
+  }
+  if (FP.step === 'ref') {
+    const r = REFS[S.fpRef] || REFS.tablero;
+    pn.innerHTML = `<div class="step">Paso 1 de 2 · Marca la referencia</div>
+      <div class="hint">Arrastra los 4 puntos naranjas a las <b>esquinas exteriores del tablero de cuadros</b>. Al arrastrar aparece una lupa. Amplía con dos dedos para afinar.</div>
+      <div class="row"><select id="fpRefSel">${Object.entries(REFS).map(([k, v]) => `<option value="${k}" ${S.fpRef === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
+        ${r.w ? '' : `<input type="number" id="fpRW" min="1" step="0.1" value="${S.fpRefW || ''}" placeholder="ancho"> × <input type="number" id="fpRH" min="1" step="0.1" value="${S.fpRefH || ''}" placeholder="alto"> mm`}</div>
+      <div class="row" style="justify-content:flex-end"><button class="btn pri" id="fpRefOk">Listo, a medir →</button></div>`;
+    $('#fpRefSel').onchange = e => { S.fpRef = e.target.value; saveS(); fpRenderPanel(); };
+    const wI = $('#fpRW'), hI = $('#fpRH');
+    if (wI) { wI.onchange = () => { S.fpRefW = +wI.value; saveS(); }; hI.onchange = () => { S.fpRefH = +hI.value; saveS(); }; }
+    $('#fpRefOk').onclick = () => {
+      const rr = fpRef();
+      if (!(rr.w > 0 && rr.h > 0)) { toast('Escribe el ancho y el alto de la referencia en mm'); return; }
+      const q = orderQuad(FP.ref);
+      const area = Math.abs(q.reduce((a, p, i) => { const n = q[(i + 1) % 4]; return a + p.x * n.y - n.x * p.y; }, 0)) / 2;
+      if (area < 400) { toast('Las esquinas están demasiado juntas: colócalas en las esquinas de la referencia'); return; }
+      if (!fpComputeH()) { toast('No se pudo calcular la perspectiva: revisa las esquinas'); return; }
+      FP.step = 'measure';
+      if (!FP.segs.length) fpAddSeg();
+      fpRenderPanel(); fpDraw();
+    };
+    return;
+  }
+  pn.innerHTML = `<div class="step">Paso 2 de 2 · Mide</div>
+    <div class="hint">Arrastra el punto <b style="color:#3b82f6">azul</b> y el <b style="color:#ef4444">rojo</b> a los extremos de lo que quieres medir. Solo vale en el plano de la tarjeta y con la foto de frente.${FP.shotTilt && FP.shotTilt.d > 3 ? ` <b style="color:#f59e0b">Foto inclinada ${fmt(FP.shotTilt.d)}°.</b>` : ''}</div>
+    <div class="fp-read" id="fpRead">–</div>
+    <div class="row"><button class="btn" id="fpAdd">+ Otra medida</button><button class="btn danger" id="fpDel">Quitar</button><button class="btn" id="fpBack">← Referencia</button><button class="btn pri" id="fpSave">💾 Guardar</button></div>`;
+  $('#fpAdd').onclick = () => { fpAddSeg(); fpDraw(); };
+  $('#fpDel').onclick = () => { if (!FP.segs.length) return; FP.segs.splice(FP.active, 1); FP.active = Math.max(0, FP.segs.length - 1); fpDraw(); if (!FP.segs.length) $('#fpRead').textContent = '–'; };
+  $('#fpBack').onclick = () => { FP.step = 'ref'; fpRenderPanel(); fpDraw(); };
+  $('#fpSave').onclick = fpSave;
+}
+const FC = { stream: null, raf: 0 };
+async function fpOpenCam(){
+  try {
+    FC.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 4096 }, height: { ideal: 3072 } }, audio: false });
+  } catch (e) { toast('No se puede abrir la cámara aquí: uso la del sistema'); $('#fpCam').click(); return; }
+  $('#fpCamBox').hidden = false;
+  const v = $('#fpVid'); v.srcObject = FC.stream; v.play().catch(() => {});
+  startSensors(); fcLoop();
+}
+function fpCloseCam(){
+  cancelAnimationFrame(FC.raf);
+  if (FC.stream) { FC.stream.getTracks().forEach(t => t.stop()); FC.stream = null; }
+  $('#fpVid').srcObject = null; $('#fpCamBox').hidden = true;
+  if (current !== 'vNivel' && current !== 'vPlomada') stopSensors();
+}
+function fcTilt(){
+  const u = SEN.u; if (!u) return null;
+  const az = Math.min(1, Math.abs(u.z)), toWall = Math.asin(az) * R2D, toFloor = Math.acos(az) * R2D;
+  return toWall <= toFloor ? { mode: 'pared', d: toWall } : { mode: 'suelo', d: toFloor };
+}
+function fcLoop(){
+  FC.raf = requestAnimationFrame(fcLoop);
+  const t = fcTilt(), el = $('#fpTilt');
+  if (!t) { el.textContent = 'Sin sensores: ponte bien de frente'; el.classList.remove('ok'); return; }
+  const ok = t.d <= 2;
+  el.textContent = (ok ? '✓ ' : '') + (t.mode === 'pared' ? 'Móvil vertical' : 'Móvil horizontal') + ` · ${fmt(t.d)}°`;
+  el.classList.toggle('ok', ok);
+}
+async function fpShoot(){
+  const tilt = fcTilt(); let blob = null;
+  try { const tr = FC.stream.getVideoTracks()[0]; if (window.ImageCapture) blob = await new ImageCapture(tr).takePhoto(); } catch (e) {}
+  if (!blob) {
+    const v = $('#fpVid'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0); blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+  }
+  fpCloseCam(); FP.shotTilt = tilt; fpLoadBlob(blob);
+}
+$('#fpShutter').addEventListener('click', fpShoot);
+$('#fpCamCancel').addEventListener('click', fpCloseCam);
+function fpAddSeg(){
+  // Nueva medida en el centro de lo que se ve en pantalla
+  const st = $('#fpStage'), c = toImg(st.clientWidth / 2, st.clientHeight / 2), d = Math.min(st.clientWidth, st.clientHeight) * 0.25 / FP.s;
+  const off = FP.segs.length * 18 / FP.s;
+  FP.segs.push({ a: { x: c.x - d, y: c.y + off }, b: { x: c.x + d, y: c.y + off } });
+  FP.active = FP.segs.length - 1;
+}
+function fpUpdRead(){
+  const el = $('#fpRead'); if (!el) return;
+  const sg = FP.segs[FP.active]; if (!sg || !FP.H) { el.textContent = '–'; return; }
+  const d = segMm(sg);
+  if (!(FP.drag && !FP.drag.pan) || sg.err === undefined) sg.err = segErr(sg);
+  const err = sg.err;
+  el.innerHTML = `${lenOut(d)}<small>± ${err >= 10 ? fmt(err / 10, 1) + ' cm' : fmt(err, 0) + ' mm'} aprox.${FP.segs.length > 1 ? ` · medida ${FP.active + 1} de ${FP.segs.length}` : ''}</small>`;
+}
+async function fpSave(){
+  if (!FP.segs.length) return;
+  // Miniatura con las medidas dibujadas (para reconocerla en «Guardadas»)
+  const maxS = 640, k = Math.min(1, maxS / Math.max(FP.iw, FP.ih));
+  const cv = document.createElement('canvas'); cv.width = Math.round(FP.iw * k); cv.height = Math.round(FP.ih * k);
+  const c = cv.getContext('2d'); c.drawImage(FP.img, 0, 0, cv.width, cv.height);
+  c.lineWidth = 3; c.font = '700 16px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  FP.segs.forEach(sg => {
+    const a = { x: sg.a.x * k, y: sg.a.y * k }, b = { x: sg.b.x * k, y: sg.b.y * k };
+    c.strokeStyle = '#38bdf8'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+    const t = lenOut(segMm(sg)), w = c.measureText(t).width;
+    c.fillStyle = 'rgba(2,132,199,.9)'; c.fillRect((a.x + b.x) / 2 - w / 2 - 5, (a.y + b.y) / 2 - 22, w + 10, 20);
+    c.fillStyle = '#fff'; c.fillText(t, (a.x + b.x) / 2, (a.y + b.y) / 2 - 12);
+  });
+  const thumb = cv.toDataURL('image/jpeg', 0.72);
+  const labels = FP.segs.map(sg => lenOut(segMm(sg)));
+  await addMeas({ type: 'foto', label: labels.join(' · '), extra: 'Con foto · ref. ' + fpRef().name.split(' (')[0], thumb });
+}
+
+/* =====================================================================
    MANUAL DE USO (se actualiza con cada función nueva)
    ===================================================================== */
 const MAN = { prev: 'vMas' };
 const MANUAL_HTML = `
 <div class="idx" id="m-inicio">
   <a href="#m-primeros">Primeros pasos</a><a href="#m-regla">Regla</a><a href="#m-calregla">Calibrar la regla</a><a href="#m-escala">Escalímetro</a>
-  <a href="#m-nivel">Nivel</a><a href="#m-calnivel">Calibrar el nivel</a><a href="#m-angulos">Ángulos</a><a href="#m-plomada">Plomada</a>
+  <a href="#m-nivel">Nivel</a><a href="#m-calnivel">Calibrar el nivel</a><a href="#m-angulos">Ángulos</a><a href="#m-foto">Medir con foto</a><a href="#m-plomada">Plomada</a>
   <a href="#m-guardadas">Guardadas</a><a href="#m-copia">Copia de seguridad</a><a href="#m-ideas">Ideas</a><a href="#m-permisos">Permisos</a><a href="#m-precision">Precisión</a><a href="#m-tarjeta">Tarjeta de referencia</a>
 </div>
 
@@ -943,7 +1345,8 @@ const MANUAL_HTML = `
   <li><b>Instala la app:</b> en el navegador, menú ⋮ → «Añadir a pantalla de inicio». Así se abre como una app, a pantalla completa y sin conexión.</li>
   <li><b>Calibra la regla</b> una vez en cada dispositivo (móvil y tablet por separado). Ver <a href="#m-calregla">Calibrar la regla</a>.</li>
   <li><b>Calibra el nivel</b> con la funda que uses habitualmente. Ver <a href="#m-calnivel">Calibrar el nivel</a>.</li>
-  <li>Abajo tienes las herramientas: Regla, Nivel, Plomada, Guardadas y Más. La app recuerda la última que usaste.</li>
+  <li>Imprime la <a href="#m-tarjeta">tarjeta de referencia</a> para medir con fotos.</li>
+  <li>Abajo tienes las herramientas: Regla, Nivel, Foto, Plomada, Guardadas y Más. La app recuerda la última que usaste.</li>
 </ol>
 <div class="tip">En cada herramienta, el botón <b>?</b> te trae directamente a su apartado de este manual.</div>
 
@@ -956,7 +1359,7 @@ const MANUAL_HTML = `
   <li><b>💾 Guardar</b> guarda la medida en «Guardadas», donde puedes añadirle una nota.</li>
   <li>En Más → Regla puedes ocultar la escala de pulgadas.</li>
 </ul>
-<div class="tip">La regla solo mide lo que cabe en la pantalla (unos 10-12 cm en un móvil y unos 20 en una tablet). Para medidas mayores, mide por tramos o usa la futura función «Medir con foto».</div>
+<div class="tip">La regla solo mide lo que cabe en la pantalla (unos 10-12 cm en un móvil y unos 20 en una tablet). Para medidas mayores, mide por tramos o usa <a href="#m-foto">Medir con foto</a>.</div>
 
 <h3 id="m-calregla">Calibrar la regla</h3>
 <p>Cada pantalla tiene un tamaño de punto distinto, así que la regla necesita una referencia real una vez por dispositivo. Pulsa <b>Calibrar</b> en la regla y elige el método:</p>
@@ -973,7 +1376,7 @@ const MANUAL_HTML = `
   <li>Ajusta hasta que el rectángulo rojo coincida con sus bordes y pulsa <b>Guardar</b>.</li>
 </ol>
 <div class="tip"><b>Compruébalo:</b> tras calibrar, mide algo conocido, por ejemplo el lado corto de un folio A4 (210 mm) por tramos, o el ancho de una tarjeta (85,6 mm). Si no cuadra, recalibra con más cuidado mirando la pantalla de frente.</div>
-<p>Si cambias el zoom del navegador o el tamaño de letra del sistema, la app avisa de que conviene recalibrar.</p>
+<p>La calibración vale en modo normal, en pantalla completa y con el móvil girado. Solo si cambias el <b>zoom del navegador</b> o el <b>tamaño de pantalla</b> en los ajustes de Android, la app avisa de que conviene recalibrar.</p>
 
 <h3 id="m-escala">📏 Escalímetro (planos y mapas)</h3>
 <p>En la regla, el selector de escala (arriba, junto a «Calibrar») convierte la regla en un escalímetro:</p>
@@ -1024,7 +1427,41 @@ const MANUAL_HTML = `
 </ul>
 <div class="tip"><b>Ejemplo (caso inventado):</b> para comprobar si una puerta está aplomada, apoya el móvil de canto en el larguero: si marca 0,6° con «borde largo», el larguero está desplomado unos 10 mm por metro.</div>
 
-<h3 id="m-plomada">📷 Plomada</h3>
+<h3 id="m-foto">📷 Medir con foto</h3>
+<p>Mide cosas grandes (un hueco, una puerta, una pared, un mueble) a partir de una foto en la que aparezca una referencia de tamaño conocido: la <a href="#m-tarjeta">tarjeta a cuadros</a>.</p>
+<h4>Cómo hacer la foto</h4>
+<ol>
+  <li>Apoya la tarjeta <b>en el mismo plano</b> que lo que vas a medir: pegada a la pared para medir la pared, en el suelo para medir el suelo, sobre la puerta para medir la puerta.</li>
+  <li>Hazla <b>de frente</b>: es lo más importante para la precisión. Colócate justo enfrente del centro de lo que mides, con buena luz.</li>
+  <li>Acércate lo suficiente para que la tarjeta se vea <b>grande</b>: la precisión depende de cuántos píxeles ocupa. Coloca la tarjeta <b>cerca</b> de lo que mides.</li>
+  <li>Elige cómo hacerla:
+    <ul>
+      <li><b>📷 Cámara con nivel</b> (recomendada): la cámara de la app indica arriba si el móvil está recto. Para una pared, sujétalo <b>vertical</b>; para el suelo o una mesa, <b>horizontal</b>. Cuando sale en verde (menos de 2°), pulsa el botón rojo.</li>
+      <li><b>📱 Cámara del sistema</b>: la cámara normal del móvil, con más resolución pero sin nivel.</li>
+      <li><b>🖼 Galería</b>: una foto que ya tengas.</li>
+    </ul></li>
+</ol>
+<div class="tip">El nivel controla la inclinación hacia delante o atrás, pero no si estás girado a un lado: ponte de frente mirando el centro de lo que mides.</div>
+<h4>Paso 1: marcar la referencia</h4>
+<ul>
+  <li>Arrastra los <b>4 puntos naranjas</b> a las <b>esquinas exteriores del tablero de cuadros</b> (el rectángulo de 70 × 40 mm, no el borde de la tarjeta).</li>
+  <li>Al arrastrar un punto aparece una <b>lupa</b>. No hace falta poner el dedo encima del punto: arrastra desde cerca y el punto se mueve con el dedo.</li>
+  <li>Amplía la foto con <b>dos dedos</b> y desplázala con un dedo fuera de los puntos. <b>⤢</b> la vuelve a encajar.</li>
+  <li>Si no llevas la tarjeta, puedes elegir otra referencia: una tarjeta bancaria (bordes exteriores), un folio A4 u «otro rectángulo» escribiendo sus medidas (por ejemplo una baldosa de medida conocida).</li>
+  <li>Pulsa <b>Listo, a medir →</b>.</li>
+</ul>
+<h4>Paso 2: medir</h4>
+<ul>
+  <li>Arrastra el punto <b>azul</b> y el <b>rojo</b> a los extremos de lo que quieres medir. La medida aparece sobre la línea y abajo, con su <b>precisión aproximada</b> (por ejemplo «92,4 cm ± 6 mm aprox.»).</li>
+  <li><b>+ Otra medida</b> añade más líneas en la misma foto (ancho y alto de una puerta, por ejemplo). Toca los extremos de una línea para seleccionarla. <b>Quitar</b> borra la seleccionada.</li>
+  <li><b>← Referencia</b> vuelve al paso 1 para corregir las esquinas: las medidas se recalculan.</li>
+  <li><b>💾 Guardar</b> guarda todas las medidas con una <b>miniatura</b> de la foto en «Guardadas». La foto original no se guarda en la app.</li>
+</ul>
+<div class="tip"><b>Cómo calcula:</b> la app supone que la foto está hecha de frente y corrige el tamaño, el giro y una ligera inclinación a partir de la tarjeta. Si la foto está muy en diagonal, la medida se desvía (unos 3-4 % con una foto claramente oblicua). La precisión que muestra (±) supone una foto de frente.</div>
+<div class="tip"><b>Importante:</b> solo es exacto en el <b>plano de la tarjeta</b>. Si mides algo que está más adelante o más atrás (el fondo de un mueble, un objeto con relieve), la medida sale mal. Para medir el ancho de un hueco, pon la tarjeta en el mismo marco o pared que el hueco.</div>
+<div class="tip"><b>Ejemplo (caso inventado):</b> para el ancho de una ventana, pega la tarjeta en el cristal, haz la foto de frente desde 1,5 m, marca las esquinas del tablero y lleva los puntos a los dos lados del marco: la app da, por ejemplo, «1,18 m ± 1 cm aprox.».</div>
+
+<h3 id="m-plomada">⟂ Plomada</h3>
 <ul>
   <li>Abre la cámara trasera y dibuja encima una línea <b>vertical</b> y otra <b>horizontal</b> perfectas, que se mantienen aunque inclines el móvil.</li>
   <li>Elige arriba Vertical, Horizontal o Ambas.</li>
@@ -1066,6 +1503,7 @@ const MANUAL_HTML = `
   <tr><td>Regla bien calibrada</td><td>± 0,5 mm</td></tr>
   <tr><td>Escalímetro</td><td>± 0,5 mm del papel × escala (a 1:75, ± 4 cm reales)</td></tr>
   <tr><td>Nivel calibrado</td><td>± 0,1-0,2°</td></tr>
+  <tr><td>Medir con foto</td><td>≈ 1-2 % con foto de frente (la app muestra la estimación de cada medida); más si la foto está en diagonal</td></tr>
   <tr><td>Plomada</td><td>± 0,5° aprox. (depende de lo quieto que lo sujetes)</td></tr>
 </table>
 <ul>
@@ -1079,12 +1517,14 @@ const MANUAL_HTML = `
 <ul>
   <li>Imprímela <b>a tamaño real</b> (100 %, sin «ajustar a página») y comprueba con una regla la barra de 10 cm del PDF.</li>
   <li>El dibujo a cuadros mide exactamente <b>70 × 40 mm</b> (cuadros de 10 mm).</li>
-  <li>Sirve ya para calibrar la regla (opción «Con una tarjeta»: su tamaño exterior es el de una tarjeta bancaria, si la recortas por la línea) y servirá para la próxima función <b>Medir con foto</b>.</li>
+  <li>Sirve para <a href="#m-foto">Medir con foto</a> (se marcan las esquinas del tablero) y para calibrar la regla con la opción «Con una tarjeta» (su tamaño exterior es el de una tarjeta bancaria si la recortas bien por la línea; con regla es más preciso).</li>
+  <li>Los parches blanco, gris y negro (B, G, N) servirán para la futura función de colores.</li>
+  <li>Si al imprimir la barra de 10 cm no mide 100 mm, ajusta el porcentaje de impresión (por ejemplo, si mide 99 mm, imprime al 101 %).</li>
   <li>Plastificada aguanta mucho mejor. Usa plástico <b>mate</b> si puedes: el brillo dificulta las fotos.</li>
 </ul>
 
 <h3>Próximamente</h3>
-<ul><li>📷 Medir con foto usando la tarjeta de referencia.</li><li>🎨 Colores y muestrarios.</li></ul>
+<ul><li>🎨 Colores y muestrarios.</li></ul>
 <p style="color:var(--muted);font-size:.8rem">Caja de herramientas v${VERSION}</p>`;
 function openManual(sec){
   show('vManual');
@@ -1113,7 +1553,7 @@ $('#manBack').addEventListener('click', () => show(MAN.prev || 'vMas'));
   } catch (e) { console.warn('IndexedDB no disponible', e); }
   STARTED_WITH_DATA = !!(MEAS.length || IDEAS.length || CAL.ruler || CAL.level.done);
   applyTheme(); syncPm(); fillScales();
-  show(['vRegla', 'vNivel', 'vPlomada', 'vGuardadas', 'vMas'].includes(S.lastTab) ? S.lastTab : 'vRegla');
+  show(['vRegla', 'vNivel', 'vFoto', 'vPlomada', 'vGuardadas', 'vMas'].includes(S.lastTab) ? S.lastTab : 'vRegla');
   if (!CAL.ruler && current === 'vRegla') setTimeout(openCalib, 300);
   setTimeout(maybeAskBackup, 800);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
