@@ -1,5 +1,5 @@
 // Service worker de Caja de herramientas: solo guarda los archivos propios de la app (nunca tus datos, que van en IndexedDB).
-const CACHE = 'caja-herramientas-v5';
+const CACHE = 'caja-herramientas-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-32.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

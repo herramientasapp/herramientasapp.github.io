@@ -68,7 +68,7 @@
 
   /* Nivel */
   .lv-stage{flex:1;position:relative;min-height:0}
-  #levelCv{position:absolute;inset:0;width:100%;height:100%}
+  #levelCv,#bjCv{position:absolute;inset:0;width:100%;height:100%}
   .lv-read{text-align:center;padding:6px 10px 10px}
   .lv-big{font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
   .lv-big.ok{color:var(--ok)}
@@ -106,6 +106,40 @@
   #fpShutter:active{transform:scale(.92)}
   .thumb{width:96px;border-radius:6px;display:block;margin-top:6px;cursor:zoom-in;border:1px solid var(--line)}
   .thumb.big{width:100%;cursor:zoom-out}
+
+  /* Utilidades */
+  .hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .hub button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:.95rem}
+  .hub button b{font-size:1.6rem}
+  .hub button small{font-weight:500;color:var(--muted);font-size:.74rem}
+  .sn-big{font-size:3.6rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+  .sn-big small{font-size:1.2rem;color:var(--muted)}
+  .sn-bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+  .sn-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e 0%,#facc15 60%,#ef4444 85%);background-size:100vw 100%;transition:width .15s}
+  .sn-stats{display:flex;justify-content:space-around;margin-top:10px;text-align:center}
+  .sn-stats small{display:block;color:var(--muted);font-size:.74rem}
+  .sn-stats b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+  .ref-t{border-collapse:collapse;font-size:.84rem;width:100%;margin:6px 0 14px}
+  .ref-t td,.ref-t th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  .ref-t th{background:var(--card)}
+  .hint{color:var(--muted);font-size:.8rem}
+  .pt-sec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+  .pt-sec h3{margin:0 0 8px;font-size:.92rem;color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .pt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .pt-grid label,.pt-row label{display:flex;flex-direction:column;font-size:.74rem;color:var(--muted);gap:2px}
+  .pt-sec input,.pt-sec select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;font-size:.95rem;width:100%;min-width:0}
+  .pt-row{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr auto;gap:5px;align-items:end;margin-bottom:5px}
+  .pt-res{background:var(--card2);border-radius:10px;padding:12px;margin-bottom:10px}
+  .pt-res .big{font-size:2rem;font-weight:800}
+  .pt-res div{margin:2px 0}
+  .cv-r{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:5px;font-variant-numeric:tabular-nums}
+  .cv-r b{font-size:1.05rem}
+  details.tb{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+  details.tb{overflow-x:auto}
+  details.tb .ref-t{font-size:.76rem}
+  details.tb .ref-t td,details.tb .ref-t th{padding:4px 5px}
+  details.tb summary{font-weight:700;cursor:pointer;color:var(--accent)}
+  details.tb p{font-size:.82rem;color:var(--muted);margin:6px 0}
 
   /* Plomada */
   #camWrap{flex:1;position:relative;background:#000;overflow:hidden}
@@ -238,6 +272,7 @@
     <button class="btn" id="lvEdge" hidden>Apoyo: borde corto</button>
     <button class="btn" id="lvRef">0 aquí (ángulo relativo)</button>
     <button class="btn" id="lvFreeze">❄ Congelar</button>
+    <button class="btn" id="lvSound">🔈 Sonido</button>
     <button class="btn pri" id="lvSave">💾 Guardar</button>
   </div>
 </section>
@@ -269,7 +304,7 @@
 <!-- ============ PLOMADA ============ -->
 <section class="view" id="vPlomada">
   <div class="bar" style="flex-wrap:nowrap">
-    <h2>⟂ Plomada</h2>
+    <button class="btn" data-back>←</button><h2>⟂ Plomada</h2>
     <div class="seg" id="pmLines" style="flex:0 1 auto;font-size:.78rem">
       <button data-v="v">Vertical</button><button data-v="h">Horizontal</button><button data-v="b">Ambas</button>
     </div>
@@ -282,6 +317,67 @@
     <div class="cam-read" id="pmRead">–</div>
     <div class="notice" id="pmMsg" hidden style="position:absolute;left:0;right:0;top:60px"></div>
   </div>
+</section>
+
+<!-- ============ UTILIDADES ============ -->
+<section class="view" id="vHerr">
+  <div class="bar"><h2>🧰 Utilidades</h2><button class="btn" data-help="utilidades" title="Ayuda">?</button></div>
+  <div class="scroll"><div class="hub">
+    <button data-go="vPlomada"><b>⟂</b>Plomada<small>líneas verticales y horizontales sobre la cámara</small></button>
+    <button data-go="vBrujula"><b>🧭</b>Brújula<small>orientación de fachadas, placas, antenas</small></button>
+    <button data-go="vPintura"><b>🎨</b>Pintura<small>cuántos litros y botes comprar</small></button>
+    <button data-go="vSono"><b>🔊</b>Sonómetro<small>nivel de ruido aproximado</small></button>
+    <button data-go="vConv"><b>⇄</b>Conversor<small>pulgadas, galones, psi, pendientes…</small></button>
+    <button data-go="vTablas"><b>📋</b>Tablas<small>brocas, tacos, tornillos, secado, lijas</small></button>
+  </div></div>
+</section>
+
+<!-- ============ BRÚJULA ============ -->
+<section class="view" id="vBrujula">
+  <div class="bar"><button class="btn" data-back>←</button><h2>🧭 Brújula</h2><button class="btn" id="bjRef">Fijar rumbo</button><button class="btn" data-help="brujula">?</button></div>
+  <div class="notice" id="bjMsg" hidden></div>
+  <div class="lv-stage"><canvas id="bjCv"></canvas></div>
+  <div class="lv-read"><div class="lv-big" id="bjBig">–</div><div class="lv-sub" id="bjSub">Pon el móvil plano y apunta con su borde superior</div></div>
+</section>
+
+<!-- ============ PINTURA ============ -->
+<section class="view" id="vPintura">
+  <div class="bar"><button class="btn" data-back>←</button><h2>🎨 Pintura</h2><button class="btn pri" id="ptSave">💾 Guardar</button><button class="btn" data-help="pintura">?</button></div>
+  <div class="scroll" id="ptBody"></div>
+</section>
+
+<!-- ============ SONÓMETRO ============ -->
+<section class="view" id="vSono">
+  <div class="bar"><button class="btn" data-back>←</button><h2>🔊 Sonómetro</h2><button class="btn pri" id="snGo">▶ Medir</button><button class="btn" data-help="sonometro">?</button></div>
+  <div class="scroll">
+    <div class="sn-big" id="snNow">– <small>dB</small></div>
+    <div class="sn-bar"><i id="snBar"></i></div>
+    <div class="sn-stats"><div><small>Mínimo</small><b id="snMin">–</b></div><div><small>Media</small><b id="snAvg">–</b></div><div><small>Máximo</small><b id="snMax">–</b></div></div>
+    <canvas id="snCv" style="width:100%;height:120px;display:block;margin:10px 0"></canvas>
+    <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" id="snReset">↺ Reiniciar</button><button class="btn" id="snCal">Ajustar con un valor conocido</button><span class="hint" id="snOff"></span></div>
+    <div class="notice" style="margin:0 0 10px">Aproximado: el micrófono del móvil no es un sonómetro calibrado. Sirve para comparar (antes y después de aislar, una máquina con otra).</div>
+    <table class="ref-t"><tr><th>dB aprox.</th><th>Ejemplo</th></tr>
+      <tr><td>30</td><td>Dormitorio de noche</td></tr><tr><td>40</td><td>Biblioteca, frigorífico</td></tr><tr><td>60</td><td>Conversación normal</td></tr>
+      <tr><td>70</td><td>Aspiradora, tráfico</td></tr><tr><td>85</td><td>⚠ A partir de aquí, protección auditiva en exposiciones largas</td></tr>
+      <tr><td>90-100</td><td>Taladro percutor, amoladora, sierra</td></tr><tr><td>110+</td><td>Martillo neumático</td></tr></table>
+  </div>
+</section>
+
+<!-- ============ CONVERSOR ============ -->
+<section class="view" id="vConv">
+  <div class="bar"><button class="btn" data-back>←</button><h2>⇄ Conversor</h2><button class="btn" data-help="conversor">?</button></div>
+  <div class="scroll">
+    <div class="seg" id="cvCat" style="flex-wrap:wrap;margin-bottom:10px"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input id="cvVal" inputmode="decimal" autocomplete="off" style="flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:1.1rem"><select id="cvFrom" style="background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px"></select></div>
+    <div id="cvOut"></div>
+    <div id="cvExtra"></div>
+  </div>
+</section>
+
+<!-- ============ TABLAS ============ -->
+<section class="view" id="vTablas">
+  <div class="bar"><button class="btn" data-back>←</button><h2>📋 Tablas</h2><button class="btn" data-help="tablas">?</button></div>
+  <div class="scroll" id="tbBody"></div>
 </section>
 
 <!-- ============ GUARDADAS ============ -->
@@ -316,7 +412,7 @@
   <button data-v="vRegla"><b>📏</b>Regla</button>
   <button data-v="vNivel"><b>📐</b>Nivel</button>
   <button data-v="vFoto"><b>📷</b>Foto</button>
-  <button data-v="vPlomada"><b>⟂</b>Plomada</button>
+  <button data-v="vHerr"><b>🧰</b>Utilidades</button>
   <button data-v="vGuardadas"><b>💾</b>Guardadas</button>
   <button data-v="vMas"><b>⋯</b>Más</button>
 </nav>
@@ -329,7 +425,7 @@
 <script>
 'use strict';
 /* ================= BASE ================= */
-const APP = 'caja-herramientas', VERSION = '1.4.0';
+const APP = 'caja-herramientas', VERSION = '1.5.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
@@ -355,7 +451,7 @@ async function kvGet(k){ const d = await db(); return new Promise((res, rej) => 
 async function kvSet(k, v){ const d = await db(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 async function kvDel(k){ const d = await db(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
 
-const DEF_S = { camId: '', theme: 'auto', inches: true, scale: 1, customScale: 0, calRef: 'ruler', fpRef: 'tablero', fpRefW: 0, fpRefH: 0, vibrate: true, tol: 0.2, backupMonths: 1, backupChanges: 1, lastTab: 'vRegla' };
+const DEF_S = { camId: '', snOff: 100, theme: 'auto', inches: true, scale: 1, customScale: 0, calRef: 'ruler', fpRef: 'tablero', fpRefW: 0, fpRefH: 0, vibrate: true, tol: 0.2, backupMonths: 1, backupChanges: 1, lastTab: 'vRegla' };
 let S = { ...DEF_S };
 let CAL = { ruler: null, level: { flat: { x: 0, y: 0 }, edge: 0, done: false } };
 let MEAS = [], IDEAS = [], STARTED_WITH_DATA = false;
@@ -386,17 +482,25 @@ async function keepAwake(on){
 
 /* ================= NAVEGACIÓN ================= */
 let current = null;
+const NAV_PARENT = { vPlomada: 'vHerr', vBrujula: 'vHerr', vPintura: 'vHerr', vSono: 'vHerr', vConv: 'vHerr', vTablas: 'vHerr', vIdeas: 'vMas', vManual: 'vMas' };
 function show(id){
   if (current === id) return;
   const prev = current; current = id;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === id || ((id === 'vIdeas' || id === 'vManual') && b.dataset.v === 'vMas')));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === (NAV_PARENT[id] || id)));
   if (prev === 'vPlomada') stopCamera();
   if (prev === 'vFoto' && typeof fpCloseCam === 'function') fpCloseCam();
   if (id === 'vNivel' || id === 'vPlomada') startSensors(); else stopSensors();
-  keepAwake(['vRegla', 'vNivel', 'vPlomada'].includes(id));
+  if (prev === 'vNivel' && typeof levelSoundOff === 'function') levelSoundOff();
+  keepAwake(['vRegla', 'vNivel', 'vPlomada', 'vBrujula', 'vSono'].includes(id));
   if (id === 'vRegla') requestAnimationFrame(drawRuler);
   if (id === 'vPlomada') startCamera();
+  if (prev === 'vBrujula') bjStop();
+  if (prev === 'vSono') snStop();
+  if (id === 'vBrujula') bjStart();
+  if (id === 'vPintura') ptRender();
+  if (id === 'vConv') cvRender();
+  if (id === 'vTablas') tbRender();
   if (id === 'vFoto') { fpRenderPanel(); requestAnimationFrame(fpDraw); }
   if (id === 'vGuardadas') renderMeas();
   if (id === 'vMas') renderMas();
@@ -746,7 +850,7 @@ function drawLevel(){
     const px = cx + bx * f, py = cy + by * f;
     c.fillStyle = level ? colOk : colAcc; c.globalAlpha = .85;
     c.beginPath(); c.arc(px, py, 22, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
-    big = `${fmt(tot)}°`;
+    big = `${fmt(tot)}°`; LV.devNow = tot;
     sub = `↔ ${fmt(Math.abs(sx))}° (${fmt(mmPerM(sx), 0)} mm/m) · ↕ ${fmt(Math.abs(sy))}° (${fmt(mmPerM(sy), 0)} mm/m)`;
   } else {
     let v = edgeValue(r);
@@ -766,7 +870,7 @@ function drawLevel(){
     // v > 0 = el extremo derecho está más alto: la burbuja va a la derecha (usa la lectura ya calibrada)
     const off = Math.max(-1, Math.min(1, v / max)) * (tw / 2 - 24);
     c.fillStyle = level ? colOk : colAcc; c.globalAlpha = .85; c.beginPath(); c.arc(cx + off, ty + th / 2, 18, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
-    big = `${v <= -0.05 ? '−' : ''}${fmt(Math.abs(v))}°`;
+    big = `${v <= -0.05 ? '−' : ''}${fmt(Math.abs(v))}°`; LV.devNow = v;
     sub = `Pendiente ${fmt(Math.tan(Math.abs(v) * D2R) * 100, 1)} % · ${fmt(mmPerM(v), 0)} mm por metro`;
   }
   const bigEl = $('#lvBig');
@@ -774,6 +878,7 @@ function drawLevel(){
   bigEl.classList.toggle('ok', level);
   $('#lvSub').textContent = (level ? '✓ Nivelado · ' + sub : sub) + (mode === 'edge' && SEN.src === 'orientación' ? ' · ⚠ este navegador solo da la orientación: de canto la lectura puede bailar' : '');
   if (level && !LV.wasLevel && S.vibrate && !LV.frozen) navigator.vibrate?.(40);
+  levelSound(LV.devNow, level);
   LV.wasLevel = level;
 }
 $('#lvEdge').addEventListener('click', () => {
@@ -893,7 +998,7 @@ function renderMeas(){
   $('#gdClear').hidden = !MEAS.length;
   if (!MEAS.length) { el.innerHTML = '<div class="empty">Aún no has guardado medidas.<br>Usa «💾 Guardar» en la regla, el nivel o la foto.</div>'; return; }
   el.innerHTML = MEAS.map(m => `<div class="item" data-id="${m.id}">
-      <div class="ic">${m.type === 'len' ? '📏' : m.type === 'foto' ? '📷' : '📐'}</div>
+      <div class="ic">${m.type === 'len' ? '📏' : m.type === 'foto' ? '📷' : m.type === 'calc' ? '🎨' : '📐'}</div>
       <div><div class="val">${esc(m.label)}${m.type === 'len' ? ` <span class="dt">(${fmt(m.mm, 1)} mm${m.scale ? ' en el plano' : ''})</span>` : ''}</div>
         <div class="dt">${esc(nowStr(m.ts))}${m.extra ? ' · ' + esc(m.extra) : ''}</div>
         ${m.thumb ? `<img class="thumb" src="${m.thumb}" alt="" data-thumb>` : ''}
@@ -1080,7 +1185,7 @@ function fpLoadBlob(f, state, fromId){
     FP.img = cv; FP.iw = cv.width; FP.ih = cv.height; FP.fromId = fromId || null; FP.stash = null;
     if (state && state.ref) {
       // Foto recuperada: se restauran las esquinas y las medidas tal como estaban
-      FP.ref = state.ref; FP.segs = (state.segs || []).map(s => ({ a: s.a, b: s.b })); FP.active = Math.min(state.active || 0, Math.max(0, FP.segs.length - 1));
+      FP.ref = state.ref; FP.segs = (state.segs || []).map(s => ({ t: s.t, a: s.a, b: s.b, v: s.v, pts: s.pts })); FP.active = Math.min(state.active || 0, Math.max(0, FP.segs.length - 1));
       FP.shotTilt = state.shotTilt || null; FP.step = state.step === 'measure' ? 'measure' : 'ref'; FP.H = null;
       if (state.fpRef) S.fpRef = state.fpRef;
       if (FP.step === 'measure' && !fpComputeH()) FP.step = 'ref';
@@ -1099,7 +1204,7 @@ function fpLoadBlob(f, state, fromId){
   img.src = url;
 }
 let fpStT;
-function fpState(){ return { ref: FP.ref, segs: FP.segs.map(s => ({ a: s.a, b: s.b })), active: FP.active, step: FP.step, shotTilt: FP.shotTilt, fpRef: S.fpRef, fromId: FP.fromId }; }
+function fpState(){ return { ref: FP.ref, segs: FP.segs.map(s => ({ t: s.t, a: s.a, b: s.b, v: s.v, pts: s.pts })), active: FP.active, step: FP.step, shotTilt: FP.shotTilt, fpRef: S.fpRef, fromId: FP.fromId }; }
 function fpSaveState(){ clearTimeout(fpStT); fpStT = setTimeout(() => { if (FP.img) kvSet('fpState', fpState()).catch(() => {}); }, 300); }
 async function fpRestoreSession(){
   try {
@@ -1169,21 +1274,45 @@ function fpComputeH(){
   FP.refMm = Sm;
   return !!FP.H;
 }
-function segMm(sg, M){ M = M || FP.H; const a = applyH(M, sg.a), b = applyH(M, sg.b); return dist(a, b); }
+// Formas: distancia (a, b), área (pts) y ángulo (a, v = vértice, b)
+function shPts(sg){ return sg.t === 'area' ? sg.pts : sg.t === 'ang' ? [sg.a, sg.v, sg.b] : [sg.a, sg.b]; }
+function shVal(sg, M, pts){
+  M = M || FP.H; const P = (pts || shPts(sg)).map(p => applyH(M, p));
+  if (sg.t === 'area') {
+    let A = 0, per = 0;
+    for (let i = 0; i < P.length; i++) { const n = P[(i + 1) % P.length]; A += P[i].x * n.y - n.x * P[i].y; per += dist(P[i], n); }
+    return { v: Math.abs(A) / 2, per };
+  }
+  if (sg.t === 'ang') {
+    const [a, v, b] = P, a1 = Math.atan2(a.y - v.y, a.x - v.x), a2 = Math.atan2(b.y - v.y, b.x - v.x);
+    let d = Math.abs(a1 - a2) * R2D; if (d > 180) d = 360 - d; return { v: d };
+  }
+  return { v: dist(P[0], P[1]) };
+}
+function segMm(sg, M){ return shVal(sg, M).v; }
 function gauss(){ let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
 function segEval(sg){
-  // Precisión estimada simulando ±1 px de error al marcar esquinas y extremos (margen del 95 %)
-  // + 0,5 % por la perspectiva residual de una foto hecha de frente.
+  // Precisión estimada simulando ±1 px de error al marcar esquinas y puntos (margen del 95 %)
+  // + un margen por la perspectiva residual de una foto hecha de frente.
   // (Probado: corregir la perspectiva completa con una referencia tan pequeña amplifica mucho los errores.)
   const ds = [];
   for (let t = 0; t < 60; t++) {
     const A = fitAffine(FP.q.map(p => ({ x: p.x + gauss(), y: p.y + gauss() })), FP.dst); if (!A) continue;
-    ds.push(dist(applyH(A, { x: sg.a.x + gauss(), y: sg.a.y + gauss() }), applyH(A, { x: sg.b.x + gauss(), y: sg.b.y + gauss() })));
+    ds.push(shVal(sg, A, shPts(sg).map(p => ({ x: p.x + gauss(), y: p.y + gauss() }))).v);
   }
   const m = ds.reduce((s, x) => s + x, 0) / ds.length, sd = Math.sqrt(ds.reduce((s, x) => s + (x - m) ** 2, 0) / ds.length);
-  sg.model = 'A'; sg.err = 2 * sd + segMm(sg) * 0.005;
+  const val = shVal(sg).v;
+  sg.model = 'A'; sg.err = 2 * sd + (sg.t === 'area' ? val * 0.01 : sg.t === 'ang' ? 0.5 : val * 0.005);
 }
 function lenOut(mm){ return mm >= 1000 ? fmt(mm / 1000, 2) + ' m' : fmt(mm / 10, 1) + ' cm'; }
+function areaOut(mm2){ return mm2 >= 1e5 ? fmt(mm2 / 1e6, 2) + ' m²' : fmt(mm2 / 100, 0) + ' cm²'; }
+function shText(sg){ const r = shVal(sg); return sg.t === 'area' ? areaOut(r.v) : sg.t === 'ang' ? fmt(r.v, 1) + '°' : lenOut(r.v); }
+function errText(sg){
+  const e = sg.err || 0;
+  if (sg.t === 'ang') return '± ' + fmt(e, 1) + '°';
+  if (sg.t === 'area') return '± ' + areaOut(e);
+  return '± ' + (e >= 10 ? fmt(e / 10, 1) + ' cm' : fmt(e, 0) + ' mm');
+}
 
 // --- Dibujo ---
 function fpDraw(){
@@ -1215,14 +1344,32 @@ function fpDraw(){
   if (FP.step === 'measure' && FP.H) {
     FP.segs.forEach((sg, i) => {
       if (!sg.model && !(FP.drag && !FP.drag.pan)) segEval(sg);
-      const a = toScr(sg.a), b = toScr(sg.b), act = i === FP.active;
-      c.lineWidth = act ? 3 : 2; c.strokeStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
-      c.lineWidth = act ? 2 : 1.5; c.strokeStyle = act ? '#38bdf8' : '#e2e8f0'; c.stroke();
-      if (act) { handle(c, a, '#2563eb'); handle(c, b, '#dc2626'); }
-      const t = lenOut(segMm(sg)), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const act = i === FP.active, P = shPts(sg).map(toScr), col = act ? '#38bdf8' : '#e2e8f0';
+      const stroke = (path, w) => { c.lineWidth = w + 2; c.strokeStyle = 'rgba(0,0,0,.6)'; path(); c.stroke(); c.lineWidth = w; c.strokeStyle = col; path(); c.stroke(); };
+      let lx, ly;
+      if (sg.t === 'area') {
+        const path = () => { c.beginPath(); P.forEach((p, j) => j ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.closePath(); };
+        path(); c.fillStyle = act ? 'rgba(56,189,248,.22)' : 'rgba(226,232,240,.14)'; c.fill(); stroke(path, act ? 2.5 : 1.5);
+        lx = P.reduce((s, p) => s + p.x, 0) / P.length; ly = P.reduce((s, p) => s + p.y, 0) / P.length + 11;
+        if (act) P.forEach((p, j) => handle(c, p, j === FP.activePt ? '#dc2626' : '#2563eb'));
+      } else if (sg.t === 'ang') {
+        const [a, v, b] = P;
+        stroke(() => { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(v.x, v.y); c.lineTo(b.x, b.y); }, act ? 2.5 : 1.5);
+        const a1 = Math.atan2(a.y - v.y, a.x - v.x), a2 = Math.atan2(b.y - v.y, b.x - v.x);
+        let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+        c.beginPath(); c.arc(v.x, v.y, 26, a1, a1 + d, d < 0); c.strokeStyle = '#facc15'; c.lineWidth = 2; c.stroke();
+        lx = v.x + Math.cos(a1 + d / 2) * 52; ly = v.y + Math.sin(a1 + d / 2) * 52 + 11;
+        if (act) { handle(c, a, '#2563eb'); handle(c, v, '#facc15'); handle(c, b, '#dc2626'); }
+      } else {
+        const [a, b] = P;
+        stroke(() => { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); }, act ? 2 : 1.5);
+        if (act) { handle(c, a, '#2563eb'); handle(c, b, '#dc2626'); }
+        lx = (a.x + b.x) / 2; ly = (a.y + b.y) / 2;
+      }
+      const t = shText(sg);
       c.font = '700 14px system-ui'; const tw = c.measureText(t).width;
-      c.fillStyle = act ? '#0284c7' : 'rgba(15,23,42,.85)'; c.beginPath(); c.roundRect ? c.roundRect(mx - tw / 2 - 7, my - 22, tw + 14, 22, 8) : c.rect(mx - tw / 2 - 7, my - 22, tw + 14, 22); c.fill();
-      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, mx, my - 11);
+      c.fillStyle = act ? '#0284c7' : 'rgba(15,23,42,.85)'; c.beginPath(); c.roundRect ? c.roundRect(lx - tw / 2 - 7, ly - 22, tw + 14, 22, 8) : c.rect(lx - tw / 2 - 7, ly - 22, tw + 14, 22); c.fill();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, lx, ly - 11);
     });
   }
   // Lupa
@@ -1248,10 +1395,9 @@ const fpSt = $('#fpStage');
 function fpHandles(){
   if (FP.step === 'ref') return FP.ref.map(p => ({ p }));
   if (FP.step === 'measure') {
-    const out = [];
-    const act = FP.segs[FP.active];
-    if (act) out.push({ p: act.a, seg: FP.active }, { p: act.b, seg: FP.active });
-    FP.segs.forEach((sg, i) => { if (i !== FP.active) out.push({ p: sg.a, seg: i }, { p: sg.b, seg: i }); });
+    const out = [], push = i => shPts(FP.segs[i]).forEach((p, j) => out.push({ p, seg: i, pt: j }));
+    if (FP.segs[FP.active]) push(FP.active);
+    FP.segs.forEach((_, i) => { if (i !== FP.active) push(i); });
     return out;
   }
   return [];
@@ -1269,7 +1415,7 @@ fpSt.addEventListener('pointerdown', e => {
   }
   const hit = fpHandles().find(hd => dist(toScr(hd.p), { x, y }) < 30);
   if (hit) {
-    if (hit.seg !== undefined) FP.active = hit.seg;
+    if (hit.seg !== undefined) { if (FP.active !== hit.seg) { FP.active = hit.seg; fpUpdButtons(); } FP.activePt = hit.pt; }
     const sp = toScr(hit.p);
     FP.drag = { p: hit.p, ox: sp.x - x, oy: sp.y - y }; FP.loupe = hit.p;
   } else FP.drag = { pan: true, x, y, tx: FP.tx, ty: FP.ty };
@@ -1342,13 +1488,39 @@ function fpRenderPanel(force){
     return;
   }
   pn.innerHTML = `<div class="step">Paso 2 de 2 · Mide</div>
-    <div class="hint">Arrastra el punto <b style="color:#3b82f6">azul</b> y el <b style="color:#ef4444">rojo</b> a los extremos de lo que quieres medir. Solo vale en el plano de la tarjeta y con la foto de frente.${FP.shotTilt && FP.shotTilt.d > 3 ? ` <b style="color:#f59e0b">Foto inclinada ${fmt(FP.shotTilt.d)}°.</b>` : ''}</div>
+    <div class="hint" id="fpHint"></div>${FP.shotTilt && FP.shotTilt.d > 3 ? `<div class="hint"><b style="color:#f59e0b">Foto hecha con el móvil inclinado ${fmt(FP.shotTilt.d)}°: la medida puede desviarse.</b></div>` : ''}
     <div class="fp-read" id="fpRead">–</div>
-    <div class="row"><button class="btn" id="fpAdd">+ Otra medida</button><button class="btn danger" id="fpDel">Quitar</button><button class="btn" id="fpBack">← Referencia</button><button class="btn pri" id="fpSave">💾 Guardar</button></div>`;
-  $('#fpAdd').onclick = () => { fpAddSeg(); fpDraw(); fpSaveState(); };
-  $('#fpDel').onclick = () => { if (!FP.segs.length) return; FP.segs.splice(FP.active, 1); FP.active = Math.max(0, FP.segs.length - 1); fpDraw(); fpSaveState(); if (!FP.segs.length) $('#fpRead').textContent = '–'; };
+    <div class="row"><span class="hint">Añadir:</span><button class="btn" data-add="len">📏 Distancia</button><button class="btn" data-add="area">⬠ Área</button><button class="btn" data-add="ang">∠ Ángulo</button></div>
+    <div class="row"><span id="fpAreaBtns" hidden style="display:contents"><button class="btn" id="fpPtAdd">+ Punto</button><button class="btn" id="fpPtDel">− Punto</button><button class="btn" id="fpToPaint">🎨 A Pintura</button></span><button class="btn danger" id="fpDel">Quitar</button><button class="btn" id="fpBack">← Referencia</button><button class="btn pri" id="fpSave">💾 Guardar</button></div>`;
+  pn.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { fpAddSeg(b.dataset.add); fpUpdButtons(); fpDraw(); fpSaveState(); });
+  $('#fpPtAdd').onclick = () => {
+    const sg = FP.segs[FP.active]; if (!sg || sg.t !== 'area') return;
+    const j = Math.min(FP.activePt || 0, sg.pts.length - 1), n = (j + 1) % sg.pts.length;
+    sg.pts.splice(j + 1, 0, { x: (sg.pts[j].x + sg.pts[n].x) / 2, y: (sg.pts[j].y + sg.pts[n].y) / 2 });
+    FP.activePt = j + 1; delete sg.model; fpDraw(); fpSaveState();
+  };
+  $('#fpPtDel').onclick = () => {
+    const sg = FP.segs[FP.active]; if (!sg || sg.t !== 'area' || sg.pts.length <= 3) { toast('Un área necesita al menos 3 puntos'); return; }
+    sg.pts.splice(Math.min(FP.activePt || 0, sg.pts.length - 1), 1); FP.activePt = 0; delete sg.model; fpDraw(); fpSaveState();
+  };
+  $('#fpToPaint').onclick = () => {
+    const sg = FP.segs[FP.active]; if (!sg || sg.t !== 'area') return;
+    paintAddWall(shVal(sg).v / 1e6, 'Desde foto'); show('vPintura');
+  };
+  $('#fpDel').onclick = () => { if (!FP.segs.length) return; FP.segs.splice(FP.active, 1); FP.active = Math.max(0, FP.segs.length - 1); fpUpdButtons(); fpDraw(); fpSaveState(); if (!FP.segs.length) $('#fpRead').textContent = '–'; };
   $('#fpBack').onclick = () => { FP.step = 'ref'; fpRenderPanel(); fpDraw(); fpSaveState(); };
   $('#fpSave').onclick = fpSave;
+  fpUpdButtons();
+}
+function fpUpdButtons(){
+  const sg = FP.segs[FP.active], t = sg ? (sg.t || 'len') : '';
+  const box = $('#fpAreaBtns'); if (box) { box.hidden = false; box.style.display = t === 'area' ? 'contents' : 'none'; }
+  const hint = $('#fpHint'); if (!hint) return;
+  hint.innerHTML = t === 'area' ? 'Arrastra los puntos a las <b>esquinas</b> de la superficie. «+ Punto» añade uno junto al <b style="color:#ef4444">rojo</b> (el último tocado) para contornos irregulares.'
+    : t === 'ang' ? 'Pon el punto <b style="color:#facc15">amarillo</b> en el vértice y el <b style="color:#3b82f6">azul</b> y el <b style="color:#ef4444">rojo</b> sobre cada lado del ángulo.'
+    : t === 'len' ? 'Arrastra el punto <b style="color:#3b82f6">azul</b> y el <b style="color:#ef4444">rojo</b> a los extremos de lo que quieres medir.'
+    : 'Añade una distancia, un área o un ángulo.';
+  hint.innerHTML += ' Solo vale en el plano de la tarjeta y con la foto de frente.';
 }
 const FC = { stream: null, raf: 0, cams: [] };
 async function fcGetStream(deviceId){
@@ -1438,19 +1610,22 @@ async function fpShoot(){
 }
 $('#fpShutter').addEventListener('click', fpShoot);
 $('#fpCamCancel').addEventListener('click', fpCloseCam);
-function fpAddSeg(){
-  // Nueva medida en el centro de lo que se ve en pantalla
+function fpAddSeg(t){
+  // Nueva forma en el centro de lo que se ve en pantalla
+  t = t || 'len';
   const st = $('#fpStage'), c = toImg(st.clientWidth / 2, st.clientHeight / 2), d = Math.min(st.clientWidth, st.clientHeight) * 0.25 / FP.s;
-  const off = FP.segs.length * 18 / FP.s;
-  FP.segs.push({ a: { x: c.x - d, y: c.y + off }, b: { x: c.x + d, y: c.y + off } });
-  FP.active = FP.segs.length - 1;
+  const off = (FP.segs.length % 4) * 18 / FP.s, cy = c.y + off;
+  if (t === 'area') FP.segs.push({ t, pts: [{ x: c.x - d, y: cy - d * 0.7 }, { x: c.x + d, y: cy - d * 0.7 }, { x: c.x + d, y: cy + d * 0.7 }, { x: c.x - d, y: cy + d * 0.7 }] });
+  else if (t === 'ang') FP.segs.push({ t, a: { x: c.x + d, y: cy }, v: { x: c.x, y: cy }, b: { x: c.x, y: cy - d } });
+  else FP.segs.push({ t, a: { x: c.x - d, y: cy }, b: { x: c.x + d, y: cy } });
+  FP.active = FP.segs.length - 1; FP.activePt = 0;
 }
 function fpUpdRead(){
   const el = $('#fpRead'); if (!el) return;
   const sg = FP.segs[FP.active]; if (!sg || !FP.H) { el.textContent = '–'; return; }
   if (!(FP.drag && !FP.drag.pan) || sg.err === undefined) segEval(sg);
-  const d = segMm(sg), err = sg.err;
-  el.innerHTML = `${lenOut(d)}<small>± ${err >= 10 ? fmt(err / 10, 1) + ' cm' : fmt(err, 0) + ' mm'} aprox.${FP.segs.length > 1 ? ` · medida ${FP.active + 1} de ${FP.segs.length}` : ''}</small>`;
+  const r = shVal(sg);
+  el.innerHTML = `${shText(sg)}<small>${errText(sg)} aprox.${sg.t === 'area' ? ` · perímetro ${lenOut(r.per)}` : ''}${FP.segs.length > 1 ? ` · medida ${FP.active + 1} de ${FP.segs.length}` : ''}</small>`;
 }
 async function fpSave(){
   if (!FP.segs.length) return;
@@ -1461,15 +1636,18 @@ async function fpSave(){
   const c = cv.getContext('2d'); c.drawImage(FP.img, 0, 0, cv.width, cv.height);
   c.lineWidth = 3; c.font = '700 16px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
   FP.segs.forEach(sg => {
-    const a = { x: sg.a.x * k, y: sg.a.y * k }, b = { x: sg.b.x * k, y: sg.b.y * k };
-    c.strokeStyle = '#38bdf8'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
-    const t = lenOut(segMm(sg)), w = c.measureText(t).width;
-    c.fillStyle = 'rgba(2,132,199,.9)'; c.fillRect((a.x + b.x) / 2 - w / 2 - 5, (a.y + b.y) / 2 - 22, w + 10, 20);
-    c.fillStyle = '#fff'; c.fillText(t, (a.x + b.x) / 2, (a.y + b.y) / 2 - 12);
+    const P = shPts(sg).map(p => ({ x: p.x * k, y: p.y * k }));
+    c.strokeStyle = '#38bdf8'; c.beginPath(); P.forEach((p, j) => j ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); if (sg.t === 'area') c.closePath(); c.stroke();
+    if (sg.t === 'area') { c.fillStyle = 'rgba(56,189,248,.2)'; c.fill(); }
+    const lx = sg.t === 'ang' ? P[1].x : P.reduce((s, p) => s + p.x, 0) / P.length, ly = sg.t === 'ang' ? P[1].y : P.reduce((s, p) => s + p.y, 0) / P.length;
+    const t = shText(sg), w = c.measureText(t).width;
+    c.fillStyle = 'rgba(2,132,199,.9)'; c.fillRect(lx - w / 2 - 5, ly - 22, w + 10, 20);
+    c.fillStyle = '#fff'; c.fillText(t, lx, ly - 12);
   });
   const thumb = cv.toDataURL('image/jpeg', 0.72);
-  const labels = FP.segs.map(sg => lenOut(segMm(sg)));
-  const data = { type: 'foto', label: labels.join(' · '), extra: 'Con foto · ref. ' + fpRef().name.split(' (')[0], thumb };
+  const labels = FP.segs.map(shText);
+  const areas = FP.segs.filter(sg => sg.t === 'area').map(sg => shVal(sg).v / 1e6);
+  const data = { type: 'foto', label: labels.join(' · '), extra: 'Con foto · ref. ' + fpRef().name.split(' (')[0], thumb, areas };
   let it = FP.fromId ? MEAS.find(m => m.id === FP.fromId) : null;
   if (it) { Object.assign(it, data, { ts: Date.now() }); await saveMeas(); toast('Medida actualizada en «Guardadas»'); }
   else { it = await addMeas(data); FP.fromId = it.id; }
@@ -1478,13 +1656,363 @@ async function fpSave(){
 }
 
 /* =====================================================================
+   UTILIDADES: menú, brújula, pintura, sonómetro, conversor, tablas, nivel con sonido
+   ===================================================================== */
+document.querySelector('#vHerr .hub').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
+document.addEventListener('click', e => { if (e.target.closest('[data-back]')) show('vHerr'); });
+
+// ---------- BRÚJULA ----------
+const BJ = { on: false, hist: [], head: null, ref: null, tilt: 0, last: 0, raf: 0, abs: false };
+const RUMBOS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+function bjOnAbs(e){ if (e.alpha == null) return; BJ.abs = true; bjFeed((360 - e.alpha) % 360, e); }
+function bjOnOri(e){
+  if (e.webkitCompassHeading != null) { bjFeed(e.webkitCompassHeading, e, true); return; }   // iPhone
+  if (BJ.abs || !e.absolute || e.alpha == null) return;
+  bjFeed((360 - e.alpha) % 360, e);
+}
+function bjFeed(hd, e, ios){
+  if (!ios) hd = (hd + scrAngle()) % 360;   // corrige si la pantalla está girada
+  BJ.hist.push(hd * D2R); if (BJ.hist.length > 12) BJ.hist.shift();
+  const sx = BJ.hist.reduce((s, a) => s + Math.sin(a), 0), cx = BJ.hist.reduce((s, a) => s + Math.cos(a), 0);
+  BJ.head = (Math.atan2(sx, cx) * R2D + 360) % 360;
+  BJ.tilt = Math.max(Math.abs(e.beta || 0), Math.abs(e.gamma || 0)); BJ.last = performance.now();
+}
+function bjStart(){
+  if (BJ.on) return; BJ.on = true; BJ.hist = []; BJ.abs = false;
+  window.addEventListener('deviceorientationabsolute', bjOnAbs); window.addEventListener('deviceorientation', bjOnOri);
+  setTimeout(() => {
+    if (BJ.on && BJ.head == null) { $('#bjMsg').innerHTML = 'Este navegador no da la orientación de la brújula. Comprueba en el candado de la barra de direcciones → Permisos → <b>Sensores de movimiento</b>. Algunos navegadores no ofrecen la brújula.'; $('#bjMsg').hidden = false; }
+  }, 2500);
+  (function f(){ if (!BJ.on) return; BJ.raf = requestAnimationFrame(f); bjDraw(); })();
+}
+function bjStop(){ BJ.on = false; cancelAnimationFrame(BJ.raf); window.removeEventListener('deviceorientationabsolute', bjOnAbs); window.removeEventListener('deviceorientation', bjOnOri); }
+$('#bjRef').addEventListener('click', () => {
+  if (BJ.ref != null) { BJ.ref = null; $('#bjRef').textContent = 'Fijar rumbo'; return; }
+  if (BJ.head == null) return; BJ.ref = BJ.head; $('#bjRef').textContent = 'Quitar rumbo';
+});
+function bjDraw(){
+  if (BJ.head == null) return;
+  $('#bjMsg').hidden = true;
+  const cv = $('#bjCv'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const css = getComputedStyle(document.documentElement), txt = css.getPropertyValue('--text'), line = css.getPropertyValue('--line'), acc = css.getPropertyValue('--accent');
+  const R = Math.min(W, H) / 2 - 16, cx = W / 2, cy = H / 2;
+  c.save(); c.translate(cx, cy); c.rotate(-BJ.head * D2R);
+  c.strokeStyle = line; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.stroke();
+  for (let a = 0; a < 360; a += 5) {
+    const L = a % 90 === 0 ? 18 : a % 30 === 0 ? 12 : 6, r = a * D2R;
+    c.strokeStyle = a % 90 === 0 ? txt : line; c.lineWidth = a % 30 === 0 ? 2 : 1;
+    c.beginPath(); c.moveTo(Math.sin(r) * R, -Math.cos(r) * R); c.lineTo(Math.sin(r) * (R - L), -Math.cos(r) * (R - L)); c.stroke();
+  }
+  c.font = '800 20px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  [['N', 0, '#ef4444'], ['E', 90, txt], ['S', 180, txt], ['O', 270, txt]].forEach(([t, a, col]) => {
+    const r = a * D2R; c.fillStyle = col; c.save(); c.translate(Math.sin(r) * (R - 36), -Math.cos(r) * (R - 36)); c.rotate(r); c.fillText(t, 0, 0); c.restore();
+  });
+  if (BJ.ref != null) { const r = BJ.ref * D2R; c.strokeStyle = acc; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(r) * (R - 4), -Math.cos(r) * (R - 4)); c.stroke(); }
+  c.restore();
+  // Indicador fijo (borde superior del móvil)
+  c.fillStyle = '#ef4444'; c.beginPath(); c.moveTo(cx, cy - R - 12); c.lineTo(cx - 10, cy - R + 8); c.lineTo(cx + 10, cy - R + 8); c.closePath(); c.fill();
+  c.strokeStyle = txt; c.lineWidth = 1; c.beginPath(); c.moveTo(cx, cy - R + 10); c.lineTo(cx, cy + R - 10); c.stroke();
+  const hd = Math.round(BJ.head) % 360, name = RUMBOS[Math.round(BJ.head / 22.5) % 16];
+  $('#bjBig').textContent = `${hd}° ${name}`;
+  let sub = BJ.ref != null ? `Desvío respecto al rumbo fijado: ${fmt(norm180(BJ.head - BJ.ref), 0)}°` : 'Rumbo magnético hacia donde apunta el borde superior del móvil';
+  if (BJ.tilt > 25) sub = '⚠ Pon el móvil más plano para que la brújula sea fiable';
+  $('#bjSub').textContent = sub;
+}
+
+// ---------- PINTURA ----------
+const DEF_PT = { useRoom: true, largo: 4, ancho: 3, alto: 2.5, techo: false, walls: [], puertas: 1, pW: 0.8, pH: 2.03, vents: [{ w: 1.2, h: 1.2, n: 1 }], manos: 2, rend: 10, margen: 10, botes: '0.75, 4, 15' };
+let PT = JSON.parse(JSON.stringify(DEF_PT));
+const savePT = () => kvSet('paint', PT).catch(() => {});
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+function ptCalc(){
+  const room = PT.useRoom ? 2 * (num(PT.largo) + num(PT.ancho)) * num(PT.alto) : 0;
+  const ceil = PT.useRoom && PT.techo ? num(PT.largo) * num(PT.ancho) : 0;
+  const walls = PT.walls.reduce((s, w) => s + (w.m2 != null && w.m2 !== '' ? num(w.m2) : num(w.w) * num(w.h)), 0);
+  const holes = num(PT.puertas) * num(PT.pW) * num(PT.pH) + PT.vents.reduce((s, v) => s + num(v.w) * num(v.h) * num(v.n), 0);
+  const net = Math.max(0, room + ceil + walls - holes);
+  const liters = net * num(PT.manos) / Math.max(0.1, num(PT.rend)) * (1 + num(PT.margen) / 100);
+  return { room, ceil, walls, holes, net, liters, cans: ptCans(liters) };
+}
+function ptCans(L){
+  // Combinación de botes que cubre los litros: poco sobrante, pero penalizando cada bote extra
+  // (los pequeños salen más caros por litro), para no proponer diez botes de 0,75 L
+  const sizes = String(PT.botes).split(/[;,\s]+/).map(num).filter(x => x > 0).sort((a, b) => b - a).slice(0, 3);
+  if (!sizes.length || L <= 0) return null;
+  let best = null;
+  const lim = sizes.map(s => Math.ceil(L / s) + 1);
+  const rec = (i, cnt, vol) => {
+    if (i === sizes.length) {
+      if (vol + 1e-9 < L) return;
+      const n = cnt.reduce((a, b) => a + b, 0);
+      const sc = vol + n * 0.25;
+      if (!best || sc < best.sc - 1e-9) best = { vol, n, sc, cnt: [...cnt] };
+      return;
+    }
+    for (let k = 0; k <= lim[i]; k++) { cnt[i] = k; rec(i + 1, cnt, vol + k * sizes[i]); if (vol + k * sizes[i] >= L) break; }
+  };
+  rec(0, [], 0);
+  return best ? { ...best, sizes } : null;
+}
+function ptRender(){
+  const v = (k, step = 0.01) => `<input type="number" inputmode="decimal" step="${step}" data-k="${k}" value="${esc(PT[k])}">`;
+  $('#ptBody').innerHTML = `
+    <div class="pt-res" id="ptRes"></div>
+    <div class="pt-sec"><h3><label style="flex-direction:row;align-items:center;gap:6px;color:inherit;font-size:.92rem"><input type="checkbox" data-k="useRoom" ${PT.useRoom ? 'checked' : ''} style="width:20px;height:20px"> Habitación completa</label></h3>
+      <div class="pt-grid"><label>Largo (m)${v('largo')}</label><label>Ancho (m)${v('ancho')}</label><label>Alto (m)${v('alto')}</label></div>
+      <label style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:.86rem"><input type="checkbox" data-k="techo" ${PT.techo ? 'checked' : ''} style="width:20px;height:20px"> Pintar también el techo</label></div>
+    <div class="pt-sec"><h3>Paredes sueltas <span style="display:flex;gap:5px"><button class="btn" id="ptAddW">+ Pared</button><button class="btn" id="ptFromSaved">📷 De Guardadas</button></span></h3>
+      <div class="hint" style="margin-bottom:6px">Ancho × alto, o directamente los m² (por ejemplo, un área medida con foto).</div>
+      ${PT.walls.length ? PT.walls.map((w, i) => `<div class="pt-row"><label>Nombre<input data-w="${i}" data-f="label" value="${esc(w.label || '')}"></label><label>Ancho<input type="number" step="0.01" data-w="${i}" data-f="w" value="${esc(w.w ?? '')}"></label><label>Alto<input type="number" step="0.01" data-w="${i}" data-f="h" value="${esc(w.h ?? '')}"></label><label>m²<input type="number" step="0.01" data-w="${i}" data-f="m2" value="${esc(w.m2 ?? '')}"></label><button class="x" data-delw="${i}">✕</button></div>`).join('') : '<div class="hint">Ninguna.</div>'}
+    </div>
+    <div class="pt-sec"><h3>Huecos (no se pintan) <button class="btn" id="ptAddV">+ Ventana</button></h3>
+      <div class="pt-grid"><label>Puertas${v('puertas', 1)}</label><label>Ancho puerta${v('pW')}</label><label>Alto puerta${v('pH')}</label></div>
+      ${PT.vents.map((x, i) => `<div class="pt-row" style="grid-template-columns:1fr 1fr 1fr auto;margin-top:6px"><label>Ventana ancho<input type="number" step="0.01" data-v="${i}" data-f="w" value="${esc(x.w)}"></label><label>Alto<input type="number" step="0.01" data-v="${i}" data-f="h" value="${esc(x.h)}"></label><label>Cuántas<input type="number" step="1" data-v="${i}" data-f="n" value="${esc(x.n)}"></label><button class="x" data-delv="${i}">✕</button></div>`).join('')}
+    </div>
+    <div class="pt-sec"><h3>Pintura</h3>
+      <div class="pt-grid"><label>Manos${v('manos', 1)}</label><label>Rendimiento (m²/L)${v('rend', 0.5)}</label><label>Margen extra (%)${v('margen', 1)}</label></div>
+      <label style="margin-top:8px;font-size:.74rem;color:var(--muted)">Tamaños de bote que vende la tienda (litros, separados por comas)<input data-k="botes" value="${esc(PT.botes)}"></label>
+      <div class="hint" style="margin-top:6px">El rendimiento viene en el bote (suele ser 8-12 m²/L por mano). Sobre paredes nuevas, oscuras o muy porosas, cuenta una mano más o una imprimación.</div>
+    </div>
+    <button class="btn danger" id="ptReset">Empezar de cero</button>`;
+  ptUpdRes();
+}
+function ptUpdRes(){
+  const r = ptCalc(), el = $('#ptRes'); if (!el) return;
+  const cans = r.cans ? r.cans.sizes.map((s, i) => r.cans.cnt[i] ? `${r.cans.cnt[i]} × ${fmt(s, s % 1 ? 2 : 0)} L` : '').filter(Boolean).join(' + ') : '–';
+  el.innerHTML = `<div class="big">${fmt(r.liters, 1)} L</div>
+    <div>Compra: <b>${cans}</b>${r.cans ? ` (${fmt(r.cans.vol, 2)} L, sobran ${fmt(r.cans.vol - r.liters, 1)} L)` : ''}</div>
+    <div class="hint">Superficie a pintar ${fmt(r.net, 2)} m² = paredes ${fmt(r.room + r.walls, 2)}${r.ceil ? ` + techo ${fmt(r.ceil, 2)}` : ''} − huecos ${fmt(r.holes, 2)} m² · ${fmt(num(PT.manos), 0)} manos · ${fmt(num(PT.rend), 1)} m²/L · +${fmt(num(PT.margen), 0)} %</div>`;
+}
+$('#ptBody').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.k) PT[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
+  else if (t.dataset.w) PT.walls[+t.dataset.w][t.dataset.f] = t.value;
+  else if (t.dataset.v) PT.vents[+t.dataset.v][t.dataset.f] = t.value;
+  else return;
+  savePT(); ptUpdRes();
+});
+$('#ptBody').addEventListener('change', e => { if (e.target.type === 'checkbox') ptRender(); });
+$('#ptBody').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'ptAddW') { PT.walls.push({ label: 'Pared ' + (PT.walls.length + 1), w: '', h: '', m2: '' }); }
+  else if (t.id === 'ptAddV') { PT.vents.push({ w: 1, h: 1, n: 1 }); }
+  else if (t.dataset.delw !== undefined) PT.walls.splice(+t.dataset.delw, 1);
+  else if (t.dataset.delv !== undefined) PT.vents.splice(+t.dataset.delv, 1);
+  else if (t.id === 'ptReset') { if (!await ask('Empezar de cero', 'Se borrarán los datos de este cálculo.', [{ label: 'Cancelar', value: false }, { label: 'Borrar', value: true, danger: true }])) return; PT = JSON.parse(JSON.stringify(DEF_PT)); }
+  else if (t.id === 'ptFromSaved') {
+    const list = MEAS.filter(m => m.areas && m.areas.length);
+    if (!list.length) { toast('No hay áreas guardadas: mide un área con la foto y guárdala'); return; }
+    const opts = list.flatMap(m => m.areas.map((a, j) => ({ label: `${fmt(a, 2)} m² · ${m.note || nowStr(m.ts)}`, value: { a, name: m.note || 'Área ' + (j + 1) } })));
+    const pick = await ask('Añadir área guardada', 'Elige el área medida con foto:', [...opts.slice(0, 8), { label: 'Cancelar', value: null }]);
+    if (!pick) return; PT.walls.push({ label: pick.name, w: '', h: '', m2: (Math.round(pick.a * 100) / 100).toString() });
+  } else return;
+  savePT(); ptRender();
+});
+function paintAddWall(m2, label){ PT.walls.push({ label: label || 'Pared', w: '', h: '', m2: (Math.round(m2 * 100) / 100).toString() }); savePT(); toast(`Añadidos ${fmt(m2, 2)} m² al cálculo de pintura`); }
+$('#ptSave').addEventListener('click', () => {
+  const r = ptCalc(); if (!r.liters) { toast('No hay superficie que pintar'); return; }
+  const cans = r.cans ? r.cans.sizes.map((s, i) => r.cans.cnt[i] ? `${r.cans.cnt[i]}×${fmt(s, s % 1 ? 2 : 0)} L` : '').filter(Boolean).join(' + ') : '';
+  addMeas({ type: 'calc', label: `Pintura: ${fmt(r.liters, 1)} L`, extra: `${fmt(r.net, 2)} m² · ${PT.manos} manos · ${PT.rend} m²/L${cans ? ' · comprar ' + cans : ''}` });
+});
+
+// ---------- SONÓMETRO ----------
+const SN = { on: false, ctx: null, stream: null, an: null, buf: null, raf: 0, hist: [], min: Infinity, max: -Infinity, eSum: 0, n: 0, cur: null, smooth: null };
+async function snStart(){
+  try {
+    SN.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) { toast('No se puede usar el micrófono (revisa los permisos del navegador)'); return; }
+  SN.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = SN.ctx.createMediaStreamSource(SN.stream); SN.an = SN.ctx.createAnalyser(); SN.an.fftSize = 2048;
+  src.connect(SN.an); SN.buf = new Float32Array(SN.an.fftSize); SN.on = true; $('#snGo').textContent = '■ Parar';
+  let lastHist = 0;
+  (function f(t){
+    if (!SN.on) return; SN.raf = requestAnimationFrame(f);
+    SN.an.getFloatTimeDomainData(SN.buf);
+    let s = 0; for (let i = 0; i < SN.buf.length; i++) s += SN.buf[i] * SN.buf[i];
+    const db = Math.max(0, 20 * Math.log10(Math.sqrt(s / SN.buf.length) + 1e-9) + S.snOff);
+    SN.smooth = SN.smooth == null ? db : SN.smooth * 0.85 + db * 0.15; SN.cur = SN.smooth;
+    SN.min = Math.min(SN.min, SN.cur); SN.max = Math.max(SN.max, SN.cur); SN.eSum += 10 ** (SN.cur / 10); SN.n++;
+    if (!lastHist || t - lastHist > 100) { SN.hist.push(SN.cur); if (SN.hist.length > 300) SN.hist.shift(); lastHist = t; snDraw(); }
+  })();
+}
+function snStop(){
+  SN.on = false; cancelAnimationFrame(SN.raf);
+  if (SN.stream) { SN.stream.getTracks().forEach(t => t.stop()); SN.stream = null; }
+  if (SN.ctx) { SN.ctx.close().catch(() => {}); SN.ctx = null; }
+  $('#snGo').textContent = '▶ Medir';
+}
+function snReset(){ SN.hist = []; SN.min = Infinity; SN.max = -Infinity; SN.eSum = 0; SN.n = 0; snDraw(); }
+$('#snGo').addEventListener('click', () => SN.on ? snStop() : snStart());
+$('#snReset').addEventListener('click', snReset);
+$('#snCal').addEventListener('click', () => {
+  if (!SN.on || SN.cur == null) { toast('Pulsa «Medir» primero, junto a un sonido de nivel conocido'); return; }
+  const r = prompt('Escribe los dB que marca un sonómetro de referencia ahora mismo (o un valor conocido):', Math.round(SN.cur));
+  const v = num(r); if (!v) return;
+  S.snOff += v - SN.cur; saveS(); snReset(); toast('Sonómetro ajustado');
+});
+function snDraw(){
+  const f0 = v => v == null || !isFinite(v) ? '–' : fmt(v, 0);
+  $('#snNow').innerHTML = `${f0(SN.cur)} <small>dB</small>`;
+  $('#snMin').textContent = f0(SN.min); $('#snMax').textContent = f0(SN.max);
+  $('#snAvg').textContent = SN.n ? f0(10 * Math.log10(SN.eSum / SN.n)) : '–';
+  $('#snBar').style.width = SN.cur == null ? '0' : Math.max(0, Math.min(100, (SN.cur - 20) / 100 * 100)) + '%';
+  const ad = S.snOff - 100; $('#snOff').textContent = Math.abs(ad) < 0.05 ? 'Sin ajustar' : `Ajuste: ${ad > 0 ? '+' : '−'}${fmt(Math.abs(ad), 1)} dB`;
+  const cv = $('#snCv'), W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+  const dpr = window.devicePixelRatio || 1; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const css = getComputedStyle(document.documentElement);
+  c.fillStyle = css.getPropertyValue('--card'); c.fillRect(0, 0, W, H);
+  const y = v => H - (Math.max(20, Math.min(120, v)) - 20) / 100 * H;
+  c.strokeStyle = 'rgba(239,68,68,.6)'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(0, y(85)); c.lineTo(W, y(85)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = css.getPropertyValue('--muted'); c.font = '11px system-ui'; c.fillText('85 dB', 4, y(85) - 4);
+  c.strokeStyle = css.getPropertyValue('--accent'); c.lineWidth = 2; c.beginPath();
+  SN.hist.forEach((v, i) => { const x = W - (SN.hist.length - 1 - i) * (W / 300); i ? c.lineTo(x, y(v)) : c.moveTo(x, y(v)); }); c.stroke();
+}
+
+// ---------- CONVERSOR ----------
+const CV_CATS = {
+  longitud: { name: 'Longitud', base: 'mm', u: { mm: 1, cm: 10, m: 1000, km: 1e6, 'pulgada (″)': 25.4, 'pie (′)': 304.8, yarda: 914.4 } },
+  area: { name: 'Superficie', u: { 'm²': 1, 'cm²': 1e-4, 'ha': 1e4, 'pie²': 0.09290304, 'pulgada²': 0.00064516 } },
+  volumen: { name: 'Volumen', u: { L: 1, ml: 0.001, 'm³': 1000, 'galón EE. UU.': 3.785411784, 'galón R. Unido': 4.54609, 'onza líq. EE. UU.': 0.0295735 } },
+  peso: { name: 'Peso', u: { kg: 1, g: 0.001, libra: 0.45359237, onza: 0.028349523 } },
+  presion: { name: 'Presión', u: { bar: 1, psi: 0.0689476, kPa: 0.01, atm: 1.01325, 'kg/cm²': 0.980665 } },
+  par: { name: 'Par de apriete', u: { 'N·m': 1, 'lbf·ft': 1.355818, 'lbf·in': 0.112985, 'kgf·m': 9.80665 } },
+  temp: { name: 'Temperatura', u: { '°C': 'C', '°F': 'F', 'K': 'K' } },
+  pend: { name: 'Pendiente', u: { '%': 'p', 'grados (°)': 'd', 'mm por metro': 'm', 'relación 1:n': 'r' } }
+};
+const CV = { cat: 'longitud', from: 'pulgada (″)', val: '1 1/4' };
+function parseNum(s){
+  s = String(s).trim().replace(',', '.');
+  const m = s.match(/^(\d+(?:\.\d+)?)?\s*(?:(\d+)\s*\/\s*(\d+))?$/);   // admite «1 1/4», «3/8», «2.5»
+  if (m && (m[1] || m[2])) return (m[1] ? +m[1] : 0) + (m[2] ? +m[2] / +m[3] : 0);
+  return parseFloat(s);
+}
+function inchFrac(inches){
+  const w = Math.floor(inches + 1e-9); let f = Math.round((inches - w) * 16), ww = w;
+  if (f === 16) { ww++; f = 0; }
+  if (!f) return `${ww}″`;
+  let n = f, d = 16; while (n % 2 === 0) { n /= 2; d /= 2; }
+  return `${ww ? ww + ' ' : ''}${n}/${d}″`;
+}
+function cvRender(){
+  $('#cvCat').innerHTML = Object.entries(CV_CATS).map(([k, c]) => `<button data-c="${k}" class="${CV.cat === k ? 'on' : ''}" style="flex:0 0 auto">${c.name}</button>`).join('');
+  const units = Object.keys(CV_CATS[CV.cat].u);
+  if (!units.includes(CV.from)) CV.from = units[0];
+  $('#cvFrom').innerHTML = units.map(u => `<option ${u === CV.from ? 'selected' : ''}>${u}</option>`).join('');
+  $('#cvVal').value = CV.val;
+  cvCompute();
+}
+function cvCompute(){
+  const cat = CV_CATS[CV.cat], x = parseNum(CV.val), out = $('#cvOut');
+  if (!isFinite(x)) { out.innerHTML = '<div class="hint">Escribe un número (admite fracciones: 3/8 o 1 1/4).</div>'; $('#cvExtra').innerHTML = ''; return; }
+  let rows = [];
+  if (CV.cat === 'temp') {
+    const c = CV.from === '°C' ? x : CV.from === '°F' ? (x - 32) * 5 / 9 : x - 273.15;
+    rows = [['°C', fmt(c, 1)], ['°F', fmt(c * 9 / 5 + 32, 1)], ['K', fmt(c + 273.15, 1)]];
+  } else if (CV.cat === 'pend') {
+    const t = cat.u[CV.from];
+    const p = t === 'p' ? x : t === 'd' ? Math.tan(x * D2R) * 100 : t === 'm' ? x / 10 : (x ? 100 / x : 0);
+    rows = [['%', fmt(p, 2)], ['grados (°)', fmt(Math.atan(p / 100) * R2D, 2)], ['mm por metro', fmt(p * 10, 1)], ['relación 1:n', p ? '1:' + fmt(100 / p, 1) : '–']];
+  } else {
+    const base = x * cat.u[CV.from];
+    rows = Object.entries(cat.u).map(([u, f]) => {
+      const v = base / f;
+      let s = Math.abs(v) >= 1000 ? fmt(v, 1) : Math.abs(v) >= 1 ? fmt(v, 3).replace(/,?0+$/, '') : v.toPrecision(4).replace('.', ',');
+      if (u === 'pulgada (″)') s += ` · ≈ ${inchFrac(v)}`;
+      return [u, s];
+    });
+  }
+  out.innerHTML = rows.map(([u, s]) => `<div class="cv-r"><span>${esc(u)}</span><b>${s}</b></div>`).join('');
+  $('#cvExtra').innerHTML = CV.cat === 'longitud' ? `<h4 style="margin:14px 0 6px">Fracciones de pulgada habituales</h4><table class="ref-t">${
+    ['1/16', '1/8', '3/16', '1/4', '5/16', '3/8', '1/2', '5/8', '3/4', '7/8', '1', '1 1/4', '1 1/2', '2'].map(f => `<tr><td>${f}″</td><td>${fmt(parseNum(f) * 25.4, 2)} mm</td></tr>`).join('')}</table>` : '';
+}
+$('#cvCat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CV.cat = b.dataset.c; CV.val = '1'; cvRender(); });
+$('#cvFrom').addEventListener('change', e => { CV.from = e.target.value; cvCompute(); });
+$('#cvVal').addEventListener('input', e => { CV.val = e.target.value; cvCompute(); });
+
+// ---------- TABLAS ----------
+function tbRender(){
+  if ($('#tbBody').dataset.ok) return; $('#tbBody').dataset.ok = '1';
+  $('#tbBody').innerHTML = `
+  <div class="notice" style="margin:0 0 10px">Valores orientativos para bricolaje doméstico. Manda siempre lo que indique el fabricante del taco, el tornillo o el bote.</div>
+  <details class="tb" open><summary>Qué taco y qué broca según la pared</summary>
+    <table class="ref-t"><tr><th>Pared</th><th>Broca</th><th>Taco</th><th>Notas</th></tr>
+    <tr><td>Ladrillo hueco / tabique</td><td>Widia (piedra), <b>sin percutor</b></td><td>Universal de nailon largo, o químico con tamiz</td><td>Con percutor se rompe el ladrillo por dentro. Cargas medias.</td></tr>
+    <tr><td>Ladrillo macizo</td><td>Widia, con percutor suave</td><td>Nailon universal o de expansión</td><td>Buen agarre.</td></tr>
+    <tr><td>Hormigón</td><td>Widia o SDS, <b>con percutor</b></td><td>Nailon de expansión; metálico o químico para cargas grandes</td><td>El que más aguanta.</td></tr>
+    <tr><td>Pladur (cartón yeso)</td><td>Madera o metal, sin percutor</td><td>Paraguas metálico, basculante o autoperforante de pladur</td><td>Cargas ligeras-medias. Mejor atornillar al perfil si se encuentra.</td></tr>
+    <tr><td>Madera</td><td>Broca de madera (punta centradora)</td><td>Sin taco</td><td>Taladro guía algo menor que el núcleo del tornillo.</td></tr>
+    <tr><td>Azulejo</td><td>Broca de azulejo/vidrio sin percutor hasta pasar la cerámica</td><td>El de la pared de detrás</td><td>Cinta de carrocero encima para que no resbale.</td></tr></table>
+    <p>⚠ Antes de taladrar, piensa por dónde pueden ir tubos y cables (en vertical y horizontal desde enchufes e interruptores). Un detector de pared ayuda.</p></details>
+  <details class="tb"><summary>Taco, broca y tornillo</summary>
+    <table class="ref-t"><tr><th>Taco</th><th>Broca</th><th>Tornillo (Ø)</th></tr>
+    <tr><td>5 mm</td><td>5 mm</td><td>3-3,5 mm</td></tr><tr><td>6 mm</td><td>6 mm</td><td>3,5-4 mm</td></tr><tr><td>8 mm</td><td>8 mm</td><td>4,5-5 mm</td></tr>
+    <tr><td>10 mm</td><td>10 mm</td><td>6 mm</td></tr><tr><td>12 mm</td><td>12 mm</td><td>8 mm</td></tr></table>
+    <p>Largo del tornillo ≈ largo del taco + grosor de la pieza que sujetas + 5 mm. Taladra unos 10 mm más profundo que el taco.</p></details>
+  <details class="tb"><summary>Tornillos métricos (M)</summary>
+    <table class="ref-t"><tr><th>Métrica</th><th>Paso</th><th>Broca para roscar</th><th>Llave tuerca</th><th>Allen (cabeza cilíndrica)</th></tr>
+    <tr><td>M3</td><td>0,5</td><td>2,5</td><td>5,5</td><td>2,5</td></tr><tr><td>M4</td><td>0,7</td><td>3,3</td><td>7</td><td>3</td></tr>
+    <tr><td>M5</td><td>0,8</td><td>4,2</td><td>8</td><td>4</td></tr><tr><td>M6</td><td>1</td><td>5</td><td>10</td><td>5</td></tr>
+    <tr><td>M8</td><td>1,25</td><td>6,8</td><td>13</td><td>6</td></tr><tr><td>M10</td><td>1,5</td><td>8,5</td><td>16 / 17</td><td>8</td></tr>
+    <tr><td>M12</td><td>1,75</td><td>10,2</td><td>18 / 19</td><td>10</td></tr></table>
+    <p>Llave en mm. En M10 y M12 hay dos medidas según la norma (ISO / DIN).</p></details>
+  <details class="tb"><summary>Tiempos de secado orientativos</summary>
+    <table class="ref-t"><tr><th>Producto</th><th>Seco al tacto</th><th>Repintar / usar</th></tr>
+    <tr><td>Pintura plástica al agua</td><td>30-60 min</td><td>4-6 h</td></tr><tr><td>Esmalte al agua</td><td>1 h</td><td>4-6 h</td></tr>
+    <tr><td>Esmalte sintético</td><td>4-6 h</td><td>24 h</td></tr><tr><td>Barniz al agua</td><td>1-2 h</td><td>4-6 h</td></tr>
+    <tr><td>Masilla / plaste</td><td>1-3 h (capa fina)</td><td>Lijar cuando esté blanco y duro; capas gruesas, hasta 24 h</td></tr>
+    <tr><td>Silicona</td><td>Forma piel en 10-30 min</td><td>Cura unos 2 mm por día; no mojar en 24 h</td></tr>
+    <tr><td>Yeso</td><td>Fragua en 15-30 min</td><td>Seco del todo: días según grosor</td></tr>
+    <tr><td>Cemento cola (azulejo)</td><td>—</td><td>Rejuntar a las 24 h</td></tr>
+    <tr><td>Mortero</td><td>—</td><td>Pisable 24-48 h</td></tr><tr><td>Hormigón</td><td>—</td><td>70 % de resistencia a 7 días, total a 28</td></tr></table>
+    <p>Con frío o humedad tarda más. Ventila.</p></details>
+  <details class="tb"><summary>Granos de lija</summary>
+    <table class="ref-t"><tr><th>Grano</th><th>Uso</th></tr><tr><td>40-60</td><td>Desbaste: quitar pintura vieja, rebajar</td></tr><tr><td>80-120</td><td>Alisar madera, igualar masilla</td></tr>
+    <tr><td>150-180</td><td>Antes de pintar o barnizar</td></tr><tr><td>220-320</td><td>Entre manos de pintura o barniz</td></tr><tr><td>400 o más</td><td>Acabado fino, al agua</td></tr></table></details>
+  <details class="tb"><summary>Tubería y roscas de fontanería</summary>
+    <table class="ref-t"><tr><th>Medida nominal</th><th>Ø exterior aprox. de la rosca</th></tr>
+    <tr><td>1/4″</td><td>13 mm</td></tr><tr><td>3/8″</td><td>17 mm</td></tr><tr><td>1/2″</td><td>21 mm</td></tr><tr><td>3/4″</td><td>27 mm</td></tr><tr><td>1″</td><td>33 mm</td></tr></table>
+    <p>La «pulgada» de fontanería no es el diámetro real: por eso una rosca de 1/2″ mide unos 21 mm.</p></details>`;
+}
+
+// ---------- NIVEL CON SONIDO ----------
+const SND = { on: false, ctx: null, osc: null, gain: null, next: 0 };
+$('#lvSound').addEventListener('click', () => {
+  SND.on = !SND.on; $('#lvSound').classList.toggle('on', SND.on); $('#lvSound').textContent = SND.on ? '🔊 Sonido' : '🔈 Sonido';
+  if (SND.on && !SND.ctx) {
+    SND.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    SND.osc = SND.ctx.createOscillator(); SND.gain = SND.ctx.createGain(); SND.gain.gain.value = 0;
+    SND.osc.type = 'sine'; SND.osc.connect(SND.gain).connect(SND.ctx.destination); SND.osc.start();
+  }
+  if (SND.ctx) SND.ctx.resume();
+  if (!SND.on && SND.gain) SND.gain.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.02);
+});
+// Pitidos más rápidos y agudos al acercarse al nivel; tono continuo cuando está nivelado
+function levelSound(dev, level){
+  if (!SND.on || !SND.ctx) return;
+  const t = SND.ctx.currentTime, g = SND.gain.gain;
+  if (level) { SND.osc.frequency.setTargetAtTime(1100, t, 0.02); g.setTargetAtTime(0.18, t, 0.02); SND.next = 0; return; }
+  const a = Math.min(10, Math.abs(dev));
+  SND.osc.frequency.setTargetAtTime(500 + (10 - a) * 40, t, 0.02);
+  if (t >= SND.next) {
+    g.cancelScheduledValues(t); g.setValueAtTime(0.18, t); g.setValueAtTime(0, t + 0.06);
+    SND.next = t + 0.08 + a * 0.06;
+  }
+}
+function levelSoundOff(){ if (SND.gain && SND.ctx) SND.gain.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.02); }
+
+/* =====================================================================
    MANUAL DE USO (se actualiza con cada función nueva)
    ===================================================================== */
 const MAN = { prev: 'vMas' };
 const MANUAL_HTML = `
 <div class="idx" id="m-inicio">
   <a href="#m-primeros">Primeros pasos</a><a href="#m-regla">Regla</a><a href="#m-calregla">Calibrar la regla</a><a href="#m-escala">Escalímetro</a>
-  <a href="#m-nivel">Nivel</a><a href="#m-calnivel">Calibrar el nivel</a><a href="#m-angulos">Ángulos</a><a href="#m-foto">Medir con foto</a><a href="#m-plomada">Plomada</a>
+  <a href="#m-nivel">Nivel</a><a href="#m-calnivel">Calibrar el nivel</a><a href="#m-angulos">Ángulos</a><a href="#m-foto">Medir con foto</a><a href="#m-fotoarea">Áreas y ángulos con foto</a>
+  <a href="#m-utilidades">Utilidades</a><a href="#m-plomada">Plomada</a><a href="#m-brujula">Brújula</a><a href="#m-pintura">Pintura</a><a href="#m-sonometro">Sonómetro</a><a href="#m-conversor">Conversor</a><a href="#m-tablas">Tablas</a>
   <a href="#m-guardadas">Guardadas</a><a href="#m-copia">Copia de seguridad</a><a href="#m-ideas">Ideas</a><a href="#m-permisos">Permisos</a><a href="#m-precision">Precisión</a><a href="#m-tarjeta">Tarjeta de referencia</a>
 </div>
 
@@ -1575,6 +2103,7 @@ const MANUAL_HTML = `
   <li><b>Ángulo respecto a la horizontal</b> (inclinación de una rampa, un tejado, una escalera): apoya el móvil de canto sobre la superficie y lee los grados.</li>
   <li><b>Ángulo entre dos superficies</b> (por ejemplo, para cortar un rodapié o comprobar una escuadra): apoya el móvil en la primera superficie y pulsa <b>«0 aquí»</b>. Apóyalo en la segunda: la lectura (marcada RELATIVO) es el ángulo entre ambas. Pulsa «Quitar referencia» para volver a lo normal.</li>
 </ul>
+<div class="tip"><b>🔈 Nivel con sonido:</b> activa «Sonido» y el móvil pita más rápido y más agudo cuanto más cerca estás del nivel; cuando está nivelado suena un tono continuo. Así puedes nivelar un estante sin mirar la pantalla. Pon el volumen multimedia alto.</div>
 <div class="tip"><b>Ejemplo (caso inventado):</b> para comprobar si una puerta está aplomada, apoya el móvil de canto en el larguero: si marca 0,6° con «borde largo», el larguero está desplomado unos 10 mm por metro.</div>
 
 <h3 id="m-foto">📷 Medir con foto</h3>
@@ -1634,6 +2163,20 @@ const MANUAL_HTML = `
 <div class="tip"><b>Importante:</b> solo es exacto en el <b>plano de la tarjeta</b>. Si mides algo que está más adelante o más atrás (el fondo de un mueble, un objeto con relieve), la medida sale mal. Para medir el ancho de un hueco, pon la tarjeta en el mismo marco o pared que el hueco.</div>
 <div class="tip"><b>Ejemplo (caso inventado):</b> para el ancho de una ventana, pega la tarjeta en el cristal, haz la foto de frente desde 1,5 m, marca las esquinas del tablero y lleva los puntos a los dos lados del marco: la app da, por ejemplo, «1,18 m ± 1 cm aprox.».</div>
 
+<h3 id="m-fotoarea">📷 Áreas y ángulos con foto</h3>
+<p>Una vez marcada la referencia, en la misma foto puedes añadir tres tipos de medida con los botones de «Añadir»:</p>
+<ul>
+  <li><b>📏 Distancia</b>: dos puntos, como siempre.</li>
+  <li><b>⬠ Área</b>: aparece un rectángulo de 4 puntos. Lleva cada punto a una esquina de la superficie (una pared, una puerta, un suelo). Para formas irregulares, «+ Punto» añade un punto junto al último que tocaste y «− Punto» lo quita (mínimo 3). Da la superficie y el perímetro.</li>
+  <li><b>∠ Ángulo</b>: tres puntos. El <b style="color:#facc15">amarillo</b> va en el vértice y los otros dos sobre cada lado. Útil para cortes de rodapiés, ingletes o escuadras.</li>
+</ul>
+<p>Toca una medida para seleccionarla (se ve en azul) y moverla. «Quitar» borra la seleccionada. Con un área seleccionada, <b>«🎨 A Pintura»</b> la suma al cálculo de pintura.</p>
+<div class="tip"><b>Ejemplo (caso inventado):</b> para pintar la pared de un pasillo con una puerta, pega la tarjeta en la pared, haz la foto de frente, marca el área de la pared (4,1 m²) y pulsa «A Pintura». En Pintura añade la puerta como hueco.</div>
+<div class="tip">Las mismas reglas de precisión: todo en el plano de la tarjeta y la foto de frente. En áreas el error relativo es aproximadamente el doble que en distancias.</div>
+
+<h3 id="m-utilidades">🧰 Utilidades</h3>
+<p>La pestaña <b>Utilidades</b> agrupa herramientas que se usan menos: Plomada, Brújula, Pintura, Sonómetro, Conversor y Tablas. Toca una para abrirla y «←» para volver.</p>
+
 <h3 id="m-plomada">⟂ Plomada</h3>
 <ul>
   <li>Abre la cámara trasera y dibuja encima una línea <b>vertical</b> y otra <b>horizontal</b> perfectas, que se mantienen aunque inclines el móvil.</li>
@@ -1643,6 +2186,46 @@ const MANUAL_HTML = `
   <li>Útil para colgar cuadros o estanterías, alinear azulejos o ver si una pared o un marco están torcidos.</li>
   <li>Usa la calibración «de canto» del nivel, así que conviene haberla hecho.</li>
 </ul>
+
+<h3 id="m-brujula">🧭 Brújula</h3>
+<ul>
+  <li>Pon el móvil <b>plano</b> y apunta con el borde superior: arriba aparece el rumbo en grados y el punto cardinal (N, NE, E…).</li>
+  <li>«Fijar rumbo» marca una dirección en la rosa y muestra cuánto te desvías de ella. Vuelve a pulsar para quitarla.</li>
+  <li>Si no acierta, haz un <b>ocho</b> en el aire con el móvil varias veces para recalibrar el sensor.</li>
+  <li>Aléjala de metales, imanes, altavoces y cables con corriente: la desvían mucho. Es el norte <b>magnético</b> (en España, aproximadamente 1° del norte geográfico).</li>
+  <li>Algunos navegadores no dan la brújula; entonces la app lo avisa.</li>
+</ul>
+<div class="tip"><b>Ejemplo (caso inventado):</b> para saber si una terraza ficticia es buena para unas placas solares, apoya el móvil plano en la barandilla mirando hacia fuera: si marca 175° S, está orientada casi al sur.</div>
+<div class="tip"><b>¿Y como detector de cables?</b> No sirve: el navegador solo da la dirección ya calculada, no la intensidad del campo magnético, y el sensor del móvil es lento y poco sensible a la corriente alterna. Para taladrar con seguridad, usa un detector de pared.</div>
+
+<h3 id="m-pintura">🎨 Calculadora de pintura</h3>
+<ol>
+  <li><b>Habitación completa</b>: largo, ancho y alto. Calcula las 4 paredes; marca «techo» si también lo pintas. Desmarca la casilla si solo vas a pintar paredes sueltas.</li>
+  <li><b>Paredes sueltas</b>: ancho × alto, o directamente los m². «📷 De Guardadas» trae un área medida con foto.</li>
+  <li><b>Huecos</b>: puertas y ventanas que no se pintan.</li>
+  <li><b>Pintura</b>: número de manos, rendimiento (lo pone el bote, en m²/L por mano) y un margen extra para pérdidas.</li>
+</ol>
+<p>Arriba sale el total de litros y la <b>combinación de botes</b> con poco sobrante y sin llenarte de botes pequeños, con los tamaños que pongas (por defecto 0,75, 4 y 15 L). Los datos se quedan guardados hasta que pulses «Empezar de cero». «💾 Guardar» lo anota en Guardadas.</p>
+<div class="tip"><b>Ejemplo (caso inventado):</b> dormitorio de 4 × 3 m y 2,5 m de alto, una puerta y una ventana de 1,2 × 1,2 m, 2 manos, 10 m²/L y 10 % de margen: unos 31,9 m² a pintar → 7,0 L → comprar 2 botes de 4 L.</div>
+
+<h3 id="m-sonometro">🔊 Sonómetro</h3>
+<ul>
+  <li>Pulsa «▶ Medir» y permite el micrófono. Muestra el nivel actual, el mínimo, la media (energética) y el máximo, y una gráfica de los últimos 30 segundos.</li>
+  <li>Es <b>aproximado</b>: los micrófonos de los móviles no están calibrados y recortan los ruidos muy fuertes. Sirve sobre todo para <b>comparar</b>: antes y después de aislar una pared, dos electrodomésticos, una ventana abierta o cerrada.</li>
+  <li><b>Ajustar con un valor conocido</b>: si tienes un sonómetro de verdad, mide lo mismo con los dos y escribe el valor del bueno. El ajuste se guarda.</li>
+  <li>A partir de <b>85 dB</b> en exposiciones largas, usa protección auditiva (taladro percutor, amoladora, sierra).</li>
+  <li>Deja de usar el micrófono al salir de la pantalla. La app no graba ni guarda sonido.</li>
+</ul>
+
+<h3 id="m-conversor">⇄ Conversor</h3>
+<ul>
+  <li>Elige la magnitud (longitud, superficie, volumen, peso, presión, par de apriete, temperatura, pendiente), escribe el valor y la unidad de partida: debajo salen todas las demás.</li>
+  <li>Admite <b>fracciones de pulgada</b>: escribe «3/8» o «1 1/4». Al pasar a pulgadas muestra también la fracción más cercana en dieciseisavos.</li>
+  <li>Pendiente: convierte entre %, grados, mm por metro y relación 1:n (por ejemplo, 2 % = 20 mm/m = 1:50, típico de un plato de ducha o un desagüe).</li>
+</ul>
+
+<h3 id="m-tablas">📋 Tablas de consulta</h3>
+<p>Tablas rápidas para la obra: qué taco y broca usar según la pared, la relación taco-broca-tornillo, medidas de tornillos métricos (broca para roscar, llave, Allen), tiempos de secado, granos de lija y roscas de fontanería. Son <b>orientativas</b>: manda siempre el fabricante.</p>
 
 <h3 id="m-guardadas">💾 Medidas guardadas</h3>
 <ul>
@@ -1726,9 +2309,10 @@ $('#manBack').addEventListener('click', () => show(MAN.prev || 'vMas'));
   } catch (e) { console.warn('IndexedDB no disponible', e); }
   STARTED_WITH_DATA = !!(MEAS.length || IDEAS.length || CAL.ruler || CAL.level.done);
   applyTheme(); syncPm(); fillScales();
-  show(['vRegla', 'vNivel', 'vFoto', 'vPlomada', 'vGuardadas', 'vMas'].includes(S.lastTab) ? S.lastTab : 'vRegla');
+  show(['vRegla', 'vNivel', 'vFoto', 'vHerr', 'vPlomada', 'vBrujula', 'vPintura', 'vSono', 'vConv', 'vTablas', 'vGuardadas', 'vMas'].includes(S.lastTab) ? S.lastTab : 'vRegla');
   if (!CAL.ruler && current === 'vRegla') setTimeout(openCalib, 300);
   fpRestoreSession();
+  kvGet('paint').then(v => { if (v) PT = { ...JSON.parse(JSON.stringify(DEF_PT)), ...v }; }).catch(() => {});
   setTimeout(maybeAskBackup, 800);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
