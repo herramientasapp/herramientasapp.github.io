@@ -28,6 +28,9 @@
   button:disabled { opacity: .45; cursor: default; }
   .log { white-space: pre-wrap; font-size: 13px; }
   .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .vbtn { padding: 3px 9px; font-size: 13px; margin-left: 6px; }
+  .view { margin-top: 6px; font-size: 12px; background: var(--bg); border-radius: 8px; padding: 8px; max-height: 340px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  table.vt { border-collapse: collapse; font-size: 12px; } table.vt td, table.vt th { border-bottom: 1px solid var(--line); padding: 2px 6px; text-align: left; }
 </style>
 </head>
 <body>
@@ -88,6 +91,9 @@ const KNOWN = {
       ["botiquin", "Botiquín antiguo (ahora en misaludapp). Comprueba antes que allí están tus medicamentos", false],
       ["migente", "Mi gente: base vacía; tus datos están en mg_db (cifrados)", false],
       ["MiArchivoPersonalDB", "Versión antigua de Gestión documental (la actual usa ArchivoV2). Comprueba antes que no le falta nada", false],
+      ["ocio_deporte", "Clases y Deporte antiguo (la app actual usa ocio_deporte_v41). Pulsa «Ver» para mirar si sus pesos eran de prueba", false],
+      ["deporte", "Clases y Deporte: versión de pruebas (casi vacía)", false],
+      ["deporte_v2", "Clases y Deporte: versión de pruebas (casi vacía)", false],
     ],
     caches: [], sw: [],
   },
@@ -183,12 +189,39 @@ function render() {
   if (!ITEMS.length) { out.innerHTML = `<div class="card"><h2 class="ok">✓ No hay restos conocidos en este sitio</h2><p class="small muted">Nada que limpiar aquí.</p></div>`; return; }
   let h = `<div class="card"><h2>${ITEMS.length} resto(s) encontrados</h2>`;
   ITEMS.forEach((it, i) => {
-    h += `<label class="it"><input type="checkbox" data-i="${i}" ${it.sure ? "checked" : ""}><span><b>${esc(it.id)}</b> <span class="tag${it.sure ? "" : " unsure"}">${it.sure ? KIND[it.kind] : "dudoso · " + KIND[it.kind]}</span>${it.size ? ` <span class="muted small">${kb(it.size)}</span>` : ""}<span class="why">${esc(it.why)}</span></span></label>`;
+    h += `<label class="it"><input type="checkbox" data-i="${i}" ${it.sure ? "checked" : ""}><span><b>${esc(it.id)}</b> <span class="tag${it.sure ? "" : " unsure"}">${it.sure ? KIND[it.kind] : "dudoso · " + KIND[it.kind]}</span>${it.size ? ` <span class="muted small">${kb(it.size)}</span>` : ""}${it.kind === "idb" || it.kind === "ls" ? `<button type="button" class="vbtn" data-v="${i}">👁 Ver</button>` : ""}<span class="why">${esc(it.why)}</span><span class="view" id="v${i}" hidden></span></span></label>`;
   });
   h += `<div class="row"><button class="danger" id="go">Guardar copia y limpiar lo marcado</button><span id="msg" class="small muted"></span></div><div id="log" class="log"></div></div>`;
   h += `<p class="small muted">Las cachés y los service workers no tienen datos tuyos: si alguna app los necesita, los vuelve a crear sola al abrirla.</p>`;
   out.innerHTML = h;
   document.getElementById("go").onclick = clean;
+  document.querySelectorAll("[data-v]").forEach(b => b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); view(+b.dataset.v); });
+}
+
+/* ---------- ver lo que hay dentro (solo lee) ---------- */
+const short = (v) => { let t; try { t = JSON.stringify(v); } catch (e) { t = String(v); } return t && t.length > 160 ? t.slice(0, 160) + "…" : t; };
+const DATE_KEYS = /fecha|date|dia|^d$|^f$|ts|cuando|creado/i, NUM_KEYS = /peso|kg|valor|value|^v$/i;
+async function view(i) {
+  const it = ITEMS[i], box = document.getElementById("v" + i);
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false; box.textContent = "Leyendo…";
+  if (it.kind === "ls") { box.textContent = short(localStorage.getItem(it.id)).replace(/…$/, "") + (localStorage.getItem(it.id).length > 160 ? " …" : ""); return; }
+  const d = await dumpDb(it.id);
+  if (!d) { box.textContent = "No se pudo abrir."; return; }
+  let h = "";
+  for (const [s, m] of Object.entries(d.stores)) {
+    h += `<b>${esc(s)}</b> · ${m.rows.length} registro(s)\n`;
+    if (!m.rows.length) continue;
+    // pesos o mediciones: tabla con fecha y valor, ordenada por fecha
+    if (/peso|medicion/i.test(s)) {
+      const rows = m.rows.map(r => r.v && typeof r.v === "object" ? r.v : { valor: r.v });
+      const keys = [...new Set(rows.flatMap(o => Object.keys(o)))].filter(k => !/^__/.test(k)).slice(0, 6);
+      const dk = keys.find(k => DATE_KEYS.test(k));
+      if (dk) rows.sort((a, b) => String(a[dk]).localeCompare(String(b[dk])));
+      h += `<table class="vt"><tr>${keys.map(k => `<th>${esc(k)}</th>`).join("")}</tr>${rows.map(o => `<tr>${keys.map(k => `<td>${esc(typeof o[k] === "string" ? o[k] : (short(o[k]) ?? ""))}</td>`).join("")}</tr>`).join("")}</table>\n`;
+    } else h += m.rows.slice(0, 5).map(r => "  " + esc(short(r.v))).join("\n") + (m.rows.length > 5 ? `\n  … y ${m.rows.length - 5} más` : "") + "\n";
+  }
+  box.innerHTML = h;
 }
 
 /* ---------- limpiar ---------- */
