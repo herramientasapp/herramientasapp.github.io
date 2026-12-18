@@ -1,7 +1,7 @@
 /* Service worker de «Tareas del hogar». Rutas relativas: vale en cualquier carpeta.
    Estrategia: red primero (así las versiones nuevas se ven al instante) y, si no hay red, lo guardado.
    Solo atiende archivos de SU carpeta: lo de otras apps del mismo github.io y el puente de Google no se toca. */
-const C='tareas-hogar-v8';
+const C='tareas-hogar-v9';
 const BASE=new URL('./',self.location).href;
 const A=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>0)))).then(()=>self.skipWaiting()))});

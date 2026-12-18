@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </head>
 <body>
 <div id="app">
-<header><span>Tareas del hogar <small>v8</small></span><button class="btn" id="hp" aria-label="Nueva tarea" style="min-height:36px;padding:0 12px">＋</button></header>
+<header><span>Tareas del hogar <small>v9</small></span><button class="btn" id="hp" aria-label="Nueva tarea" style="min-height:36px;padding:0 12px">＋</button></header>
 <div id="hc" class="row" style="flex:none"></div>
 <main id="mn"></main>
 <footer><nav><button data-v="0" class="sel">Hoy</button><button data-v="1">Próximas</button><button data-v="2">Historial</button><button data-v="3">Más</button></nav></footer>
@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* Parámetros de «Seguridad solo para el puente» (sección 3 del MD) */
-const APP='Tareas del hogar',VER='8.0.0',FN='tareas_hogar',APPS=['Tareas del hogar'];
+const APP='Tareas del hogar',VER='9.0.0',FN='tareas_hogar',APPS=['Tareas del hogar'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fresh=()=>({homes:[{id:'h1',n:'Casa principal'},{id:'h2',n:'Segunda casa'}],people:[{id:'p1',n:'Yo'}],tasks:[],log:[],h:'h1',me:'p1',ideas:[],
@@ -94,7 +94,33 @@ const fresh=()=>({homes:[{id:'h1',n:'Casa principal'},{id:'h2',n:'Segunda casa'}
 let S=fresh(),V=0,MP=0,PO=0,CF='',HF='a',HL=100,HQ='',IC=0,RK='',BLK=0,LE=[],SE=0,DP=null;
 /* BLK=1 = modo seguro: los datos guardados no eran válidos; no se escribe nada hasta resolverlo (ver cargar/avisoDatos) */
 /* c=0: ajuste de pantalla o dato efímero, no cuenta como cambio pendiente de copia */
-const save=(c=1)=>{if(BLK)return;if(c)S.ch=(+S.ch||0)+1;try{localStorage.setItem('hogar1',JSON.stringify(S));SE=0}catch(e){if(!SE){SE=1;alert('No se ha podido guardar en este navegador (¿almacenamiento lleno?). Haz una copia de seguridad cuanto antes.')}}};
+/* v9: los datos viven en IndexedDB (base «tareasHogarDB», almacén «kv»): hogar1 (todo), hogar1_prev y hogar1_rescate.
+   KV guarda una copia en memoria para leer sin esperar; cada escritura va a IndexedDB.
+   Al abrir la v9 por primera vez se traen los datos de localStorage, se comprueban leyéndolos de vuelta y solo entonces
+   se quitan de localStorage. Si el navegador no deja usar IndexedDB, la app sigue con localStorage como antes.
+   La conexión con Drive (th_pte) sigue en localStorage a propósito (está cifrada; ver el MD del puente). */
+const KV=(()=>{const N='tareasHogarDB',ST='kv',KEYS=['hogar1','hogar1_prev','hogar1_rescate'];let db=null,M={},LS=0;
+  const req=q=>new Promise((res,rej)=>{q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+  const tx=(m,f)=>new Promise((res,rej)=>{const t=db.transaction(ST,m);f(t.objectStore(ST));t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abortada'))});
+  async function open(){try{db=await new Promise((res,rej)=>{const r=indexedDB.open(N,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('bloqueada'))});
+      for(const k of KEYS){const v=await req(db.transaction(ST).objectStore(ST).get(k));if(v!=null)M[k]=v}
+      await migrar()}
+    catch(e){console.warn('IndexedDB no disponible, sigo con localStorage',e);db=null;LS=1;M={};for(const k of KEYS){try{const v=localStorage.getItem(k);if(v!=null)M[k]=v}catch(_){}}}}
+  async function migrar(){let any=0;const old={};for(const k of KEYS){let v=null;try{v=localStorage.getItem(k)}catch(_){}if(v!=null){old[k]=v;any=1}}
+    if(!any)return;
+    if(M.hogar1!=null){ /* ya migrada antes: lo de localStorage es un resto (p. ej. abrió la v8 en otra pestaña). Se guarda aparte por si acaso */
+      if(old.hogar1!=null&&old.hogar1!==M.hogar1)await tx('readwrite',s=>s.put(old.hogar1,'hogar1_ls_resto'));}
+    else{await tx('readwrite',s=>{for(const k in old)s.put(old[k],k)});
+      for(const k in old){const v=await req(db.transaction(ST).objectStore(ST).get(k));if(v!==old[k]){await tx('readwrite',s=>{for(const j in old)s.delete(j)}).catch(()=>{});throw new Error('verificación')}}
+      Object.assign(M,old)}
+    for(const k in old)try{localStorage.removeItem(k)}catch(_){}
+    MIG=1}
+  return{open,get:k=>M[k]??null,
+    async set(k,v){M[k]=v;if(LS){localStorage.setItem(k,v);return}await tx('readwrite',s=>s.put(v,k))},
+    async check(k){if(LS)return localStorage.getItem(k)===M[k];const v=await req(db.transaction(ST).objectStore(ST).get(k));return v===M[k]},
+    get ls(){return LS}}})();
+let MIG=0;
+const save=(c=1)=>{if(BLK)return;if(c)S.ch=(+S.ch||0)+1;KV.set('hogar1',JSON.stringify(S)).then(()=>{SE=0}).catch(e=>{console.error(e);if(!SE){SE=1;alert('No se ha podido guardar en este navegador (¿almacenamiento lleno?). Haz una copia de seguridad cuanto antes.')}})};
 
 /* ---------- fechas ---------- */
 const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/864e5)};
@@ -181,25 +207,25 @@ function validar(o){const err=[],av=[],A=m=>{if(!av.includes(m))av.push(m)},E=m=
   d.pd=ni(d.pd,0,365,3);d.rv=['p','c','s'].includes(d.rv)?d.rv:'p';
   return{d,err,av}}
 /* carga de los datos guardados: si no son válidos NO se sobrescriben (modo seguro) y se guarda una copia en hogar1_rescate */
-function cargar(){let raw=null;try{raw=localStorage.getItem('hogar1')}catch(e){BLK=1;LE=['El navegador no deja leer el almacenamiento.'];return}
+function cargar(){let raw=null;try{raw=KV.get('hogar1')}catch(e){BLK=1;LE=['El navegador no deja leer el almacenamiento.'];return}
   if(!raw)return;let r;try{r=validar(JSON.parse(raw))}catch(e){r={err:['Los datos guardados no se pueden leer (JSON dañado).']}}
-  if(r.err.length){BLK=1;LE=r.err;try{localStorage.setItem('hogar1_rescate',raw)}catch(_){}}else S=r.d}
+  if(r.err.length){BLK=1;LE=r.err;KV.set('hogar1_rescate',raw).catch(()=>{})}else S=r.d}
 function importar(txt){let o;try{o=JSON.parse(txt)}catch(_){alert('El archivo no es un JSON legible. No se ha cambiado nada.');return}
   const r=validar(o);if(r.err.length){alert('No se ha importado nada: la copia tiene errores.\n\n• '+r.err.slice(0,6).join('\n• ')+(r.err.length>6?'\n• …y '+(r.err.length-6)+' más':'')+'\n\nTus datos actuales siguen intactos.');return}
   if(!confirm('Se importará: '+r.d.tasks.length+' tareas, '+r.d.log.length+' registros y '+r.d.homes.length+' domicilios.'+(r.av.length?'\n\nSe corregirá automáticamente:\n• '+r.av.slice(0,6).join('\n• '):'')+'\n\nEsto reemplaza todos los datos actuales (se guarda una copia por si quieres deshacerlo). ¿Continuar?'))return;
-  if(!BLK)try{localStorage.setItem('hogar1_prev',JSON.stringify(S))}catch(_){}
+  if(!BLK)KV.set('hogar1_prev',JSON.stringify(S)).catch(()=>{});
   S=r.d;mig();S.ch=0;BLK=0;save(0);close();render();toast('Copia importada')}
-const hasPrev=()=>{try{return!!localStorage.getItem('hogar1_prev')}catch(e){return false}};
-function restPrev(){let raw=null;try{raw=localStorage.getItem('hogar1_prev')}catch(e){}if(!raw){alert('No hay estado anterior guardado.');return}
+const hasPrev=()=>!!KV.get('hogar1_prev');
+function restPrev(){const raw=KV.get('hogar1_prev');if(!raw){alert('No hay estado anterior guardado.');return}
   let r;try{r=validar(JSON.parse(raw))}catch(e){r={err:['ilegible']}}
   if(r.err.length){alert('El estado anterior no es válido. No se toca nada.');return}
   if(!confirm('Se volverá al estado de justo antes de la última importación ('+r.d.tasks.length+' tareas). El estado actual se guardará por si quieres volver a él. ¿Continuar?'))return;
-  try{localStorage.setItem('hogar1_prev',JSON.stringify(S))}catch(e){}
+  KV.set('hogar1_prev',JSON.stringify(S)).catch(()=>{});
   S=r.d;mig();BLK=0;save(0);render();toast('Estado anterior restaurado')}
 function avisoDatos(){sheet(`<h3>⚠ Datos guardados con problemas</h3><p class="d">No se ha tocado nada: la app está en <b>modo seguro</b> y no guardará cambios hasta que lo resuelvas. Problemas detectados:</p><p class="d">• ${LE.slice(0,4).map(esc).join('<br>• ')}</p>
 <label class="btn">Importar una copia<input type="file" id="im2" accept=".json" hidden></label><button class="btn" id="drv">Restaurar desde Drive</button><button class="btn" id="dr">Descargar los datos dañados</button><button class="btn" id="e0">Empezar de cero</button><button class="btn" id="cc">Cerrar sin resolver</button>`);
   $('#im2').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(x=>{e.target.value='';importar(x)})};
-  $('#dr').onclick=()=>{let r='';try{r=localStorage.getItem('hogar1_rescate')||localStorage.getItem('hogar1')||''}catch(_){}descargar(r||'{}','tareas-hogar-danado.json')};
+  $('#dr').onclick=()=>{const r=KV.get('hogar1_rescate')||KV.get('hogar1')||'';descargar(r||'{}','tareas-hogar-danado.json')};
   $('#e0').onclick=()=>{if(confirm('Se empezará con una base vacía. Los datos dañados quedan guardados aparte (descárgalos antes si quieres). ¿Empezar de cero?')){BLK=0;S=fresh();mig();save(0);close();render()}};
   $('#drv').onclick=()=>{close();drvList()};
   $('#cc').onclick=close}
@@ -294,7 +320,7 @@ function ajustes(){return `<h3>Yo soy</h3><div class="row"><select id="me">${S.p
 <h3>Domicilios</h3>${S.homes.map(h=>`<div class="row"><input data-hn="${h.id}" value="${esc(h.n)}"></div>`).join('')}<button class="btn" id="ah">＋ Domicilio</button>
 <h3>Categorías</h3>${S.cats.map(c=>`<div class="row"><input data-cn="${c.id}" value="${esc(c.n)}"><button class="btn" data-cd="${c.id}" aria-label="Eliminar categoría">✕</button></div>`).join('')}<button class="btn" id="ac">＋ Categoría</button>
 <h3>Rutinas en Hoy</h3><p class="d">Cuándo se muestran las rutinas de salida y llegada en la pantalla Hoy.</p><div class="row"><select id="rv">${[['p','Al cambiar de casa y en los días previstos'],['c','Solo al cambiar de casa'],['s','Siempre']].map(([v,n])=>`<option value="${v}"${v===S.rv?' selected':''}>${n}</option>`).join('')}</select></div>
-<h3>Aplicación</h3><p class="d">Versión 8 · ${sa()?'abierta como app instalada':'abierta en el navegador'}</p>${DP?'<button class="btn" id="ins">Instalar en este dispositivo</button>':'<p class="d">Para instalarla usa el menú del navegador: «Instalar aplicación» o «Añadir a pantalla de inicio».</p>'}
+<h3>Aplicación</h3><p class="d">Versión 9 · datos en ${KV.ls?'localStorage':'IndexedDB'} · ${sa()?'abierta como app instalada':'abierta en el navegador'}</p>${DP?'<button class="btn" id="ins">Instalar en este dispositivo</button>':'<p class="d">Para instalarla usa el menú del navegador: «Instalar aplicación» o «Añadir a pantalla de inicio».</p>'}
 `}
 function copia(){const T=tk(),n=S.bp.n,d=S.bp.d;return `<h3>Copia de seguridad</h3><p class="d">Los datos se guardan solo en este navegador.</p>${drvUI()}<h3>Copia sin cifrar (JSON)</h3><p class="d">Se puede leer con cualquier editor: úsala solo si la vas a guardar tú en un sitio seguro. No uses «Borrar datos de sitios» para github.io en el navegador (borra todas tus apps a la vez) y, al desinstalar la app en un ordenador, no marques «Borrar también los datos de Chrome».</p>
 <p class="d">Última copia: <b>${S.bk?fd(dn(S.bk))+' ('+ago(T-dn(S.bk))+')':'nunca'}</b><br>Cambios desde la última copia: <b>${S.ch||0}</b></p>
@@ -443,9 +469,9 @@ function spValid(d){try{return validar(d).err.length===0}catch(e){return false}}
 async function spHas(){return!BLK&&(S.tasks.length>0||S.log.length>0||S.ideas.length>0)}
 async function spApply(d){ /* solo se llama tras leer, descifrar y validar la copia entera y descargar la copia previa */
   const r=validar(d);if(r.err.length)throw new Error('copia no válida');
-  if(!BLK)try{localStorage.setItem('hogar1_prev',JSON.stringify(S))}catch(_){} /* además, «Deshacer la última importación» */
-  const prev=S,pb=BLK;S=r.d;mig();BLK=0;save(0);
-  let ok=false;try{ok=localStorage.getItem('hogar1')===JSON.stringify(S)}catch(_){}
+  if(!BLK)await KV.set('hogar1_prev',JSON.stringify(S)).catch(()=>{}); /* además, «Deshacer la última importación» */
+  const prev=S,pb=BLK;S=r.d;mig();BLK=0;
+  let ok=false;try{S.ch=+S.ch||0;await KV.set('hogar1',JSON.stringify(S));ok=await KV.check('hogar1')}catch(_){}
   if(!ok){S=prev;BLK=pb;render();throw new Error('No se pudo guardar')}
   render()}
 async function spDone(now){S.bk=ds(tk());S.ch=0;save(0);render()}
@@ -541,7 +567,11 @@ function drvUI(){return `<div class="card"><b>☁️ Copia en Drive (cifrada)</b
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* SP:fin */
 
-cargar();mig();render();if(BLK)avisoDatos();else{const r=need();if(r)avisoCopia(r)}
+(async()=>{await KV.open();try{if(navigator.storage?.persist&&!(await navigator.storage.persisted()))navigator.storage.persist().catch(()=>{})}catch(_){}
+  cargar();mig();render();
+  if(MIG)toast('Datos pasados a la nueva base del navegador (IndexedDB). No hay que hacer nada.',5000);
+  if(KV.ls)toast('Este navegador no deja usar IndexedDB: se sigue guardando como antes.',5000);
+  if(BLK)avisoDatos();else{const r=need();if(r)avisoCopia(r)}})();
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
