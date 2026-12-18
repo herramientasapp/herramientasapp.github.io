@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Comprobar almacenamiento</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#1d2128; --muted:#6b7280; --line:#e1e4e8; --ok:#2b8a3e; --warn:#d9480f; --acc:#1971c2; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --card:#1e2127; --ink:#eceef2; --muted:#9aa1ad; --line:#30343c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 14px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; } h2 { font-size: 16px; margin: 0 0 8px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+  td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  code { font-size: 12.5px; word-break: break-all; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 9px; background: #fff3e6; color: var(--warn); font-weight: 600; }
+  .tag.ok { background: #e6f6ea; color: var(--ok); }
+  details summary { cursor: pointer; }
+  button { font: inherit; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Comprobar almacenamiento</h1>
+  <p class="muted small">Muestra qué guardan las apps de <b id="site"></b> en este navegador: localStorage, bases de datos IndexedDB, cachés y service workers. <b>Solo lee:</b> no cambia ni borra nada, y no enseña el contenido de tus datos (solo nombres y tamaños). Ábrela en cada aparato y en cada sitio (herramientasapp, guitarraapp y el de salud) porque cada uno tiene su propio almacenamiento.</p>
+  <div class="row"><button class="primary" id="again">Volver a comprobar</button><button id="copy">Copiar informe</button><span id="msg" class="muted small"></span></div>
+  <div id="out"><p class="muted">Comprobando…</p></div>
+</main>
+<script>
+"use strict";
+// Pistas para reconocer de qué app es cada dato (por el principio del nombre)
+const HINTS = [
+  [/^hogar1/i, "Tareas del hogar"], [/^th_/i, "Tareas del hogar (puente)"],
+  [/^misenlaces|^me_/i, "Mis enlaces"], [/^app-tracker|^ca_/i, "Apps status"],
+  [/^musica|^mu_/i, "Mi música"], [/^mi_lector|^lr_/i, "Mi Lector RSS"],
+  [/^gestor_viajes|^viajes|^gv_/i, "Gestor de viajes"], [/^devoluciones|^dv_/i, "Devoluciones"],
+  [/^gd_|^gestiondoc/i, "Gestión documental"], [/^ms_|^misgastos/i, "Mis servicios"], [/^gj_|^garaj/i, "Garajes"],
+  [/^qp/i, "¿Quién paga?"], [/^supermerc|^mercadona|^compras/i, "Supermercados"],
+  [/^pt[-_]|^partituras/i, "Partituras"], [/^tg_|^teoria/i, "Teoría"], [/^rt_|^ritmos/i, "Ritmos"],
+  [/^cg_|^cursos/i, "Cursos de guitarra"], [/^bateria|^br_/i, "Caja de ritmos"], [/^guitarraHome|^home-/i, "Home (Mi guitarra)"],
+  [/^metro/i, "Metrónomo"], [/^afina/i, "Afinador"], [/^oido/i, "Entrenador auditivo"], [/^solfeo/i, "Solfeo"],
+  [/^practica|^gimnasio/i, "Gimnasio"], [/^plan/i, "Plan de práctica"], [/^loop|^bucles/i, "Bucles"],
+  [/salud|hashimoto/i, "Mi salud / Diario de salud"], [/medica/i, "Medicación"], [/botiquin/i, "Botiquín"],
+  [/soporte/i, "Control de soportes"], [/notas/i, "Gestor de notas"], [/migente/i, "Mi gente"], [/deporte|clases/i, "Clases y Deporte"],
+];
+const guess = (name) => { for (const [re, app] of HINTS) if (re.test(name)) return app; return "¿?"; };
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const kb = (n) => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB";
+let report = [];
+
+function scanStorage(st) {
+  const rows = [];
+  try {
+    for (let i = 0; i < st.length; i++) {
+      const k = st.key(i), v = st.getItem(k) || "";
+      rows.push({ k, size: (k.length + v.length) * 2, app: guess(k) }); // el navegador guarda cada carácter en 2 bytes
+    }
+  } catch (e) { rows.error = e.message; }
+  return rows.sort((a, b) => a.app.localeCompare(b.app, "es") || a.k.localeCompare(b.k));
+}
+// Abre cada base SIN pedir versión: así nunca se modifica ni se crea nada
+function openRO(name) {
+  return new Promise((res) => {
+    let done = false;
+    const q = indexedDB.open(name);
+    q.onupgradeneeded = () => { try { q.transaction.abort(); } catch (e) {} done = true; res(null); }; // no existía: se cancela, no se crea
+    q.onsuccess = () => { if (!done) res(q.result); };
+    q.onerror = () => res(null);
+    q.onblocked = () => res(null);
+    setTimeout(() => res(null), 4000);
+  });
+}
+async function scanIDB() {
+  if (!indexedDB.databases) return { unsupported: true, list: [] };
+  const dbs = await indexedDB.databases();
+  const list = [];
+  for (const d of dbs) {
+    const info = { name: d.name, version: d.version, app: guess(d.name || ""), stores: [] };
+    const db = await openRO(d.name);
+    if (db) {
+      for (const s of db.objectStoreNames) {
+        let count = "?";
+        try { count = await new Promise((res) => { const r = db.transaction(s, "readonly").objectStore(s).count(); r.onsuccess = () => res(r.result); r.onerror = () => res("?"); }); } catch (e) {}
+        info.stores.push({ s, count });
+      }
+      db.close();
+    } else info.unreadable = true;
+    list.push(info);
+  }
+  return { list: list.sort((a, b) => a.app.localeCompare(b.app, "es") || String(a.name).localeCompare(String(b.name))) };
+}
+
+async function run() {
+  const out = document.getElementById("out");
+  out.innerHTML = "<p class='muted'>Comprobando…</p>";
+  report = [`Comprobar almacenamiento · ${location.origin} · ${new Date().toLocaleString("es-ES")}`, navigator.userAgent, ""];
+  document.getElementById("site").textContent = location.host;
+  const ls = scanStorage(localStorage), ss = scanStorage(sessionStorage);
+  const idb = await scanIDB();
+  const cachesList = window.caches ? await caches.keys() : [];
+  const sws = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+  let est = null; try { est = await navigator.storage.estimate(); } catch (e) {}
+  let persisted = null; try { persisted = await navigator.storage.persisted(); } catch (e) {}
+
+  // resumen por app
+  const apps = new Map();
+  const add = (app, what) => { if (!apps.has(app)) apps.set(app, { ls: 0, lsSize: 0, idb: [] }); what(apps.get(app)); };
+  ls.forEach(r => add(r.app, a => { a.ls++; a.lsSize += r.size; }));
+  idb.list.forEach(d => add(d.app, a => a.idb.push(d.name)));
+  const lsTotal = ls.reduce((s, r) => s + r.size, 0);
+
+  let h = "";
+  h += `<section class="card"><h2>Resumen por app</h2><p class="small muted">«Usa localStorage» no siempre es un problema: algunas apps guardan ahí solo una preferencia pequeña (por ejemplo claro u oscuro). Lo importante es dónde están tus datos.</p><table><tr><th>App (deducida por el nombre)</th><th>localStorage</th><th>IndexedDB</th></tr>`;
+  report.push("RESUMEN POR APP");
+  for (const [app, a] of [...apps].sort((x, y) => x[0].localeCompare(y[0], "es"))) {
+    const tag = a.ls ? `<span class="tag">${a.ls} clave(s) · ${kb(a.lsSize)}</span>` : `<span class="tag ok">nada</span>`;
+    h += `<tr><td><b>${esc(app)}</b></td><td>${tag}</td><td>${a.idb.length ? a.idb.map(esc).join("<br>") : "<span class='muted'>—</span>"}</td></tr>`;
+    report.push(`- ${app}: localStorage ${a.ls ? a.ls + " clave(s), " + kb(a.lsSize) : "nada"} · IndexedDB ${a.idb.length ? a.idb.join(", ") : "—"}`);
+  }
+  if (!apps.size) h += `<tr><td colspan="3" class="muted">No hay datos de ninguna app en este sitio y navegador.</td></tr>`;
+  h += `</table></section>`;
+
+  h += `<section class="card"><h2>localStorage · ${ls.length} clave(s) · ${kb(lsTotal)} de unos 5 MB</h2>`;
+  report.push("", `LOCALSTORAGE (${ls.length} claves, ${kb(lsTotal)})`);
+  if (ls.error) h += `<p class="tag">No se puede leer: ${esc(ls.error)}</p>`;
+  if (ls.length) { h += `<table><tr><th>Clave</th><th>App</th><th>Tamaño</th></tr>`; ls.forEach(r => { h += `<tr><td><code>${esc(r.k)}</code></td><td>${esc(r.app)}</td><td class="n">${kb(r.size)}</td></tr>`; report.push(`  ${r.k} · ${r.app} · ${kb(r.size)}`); }); h += `</table>`; }
+  else h += `<p class="muted">Vacío.</p>`;
+  h += `</section>`;
+
+  h += `<section class="card"><h2>IndexedDB · ${idb.list.length} base(s)</h2>`;
+  report.push("", `INDEXEDDB (${idb.list.length} bases)`);
+  if (idb.unsupported) h += `<p class="muted">Este navegador no permite listar las bases de datos.</p>`;
+  for (const d of idb.list) {
+    const st = d.unreadable ? "<span class='muted'>no se pudo abrir (¿abierta en otra pestaña actualizándose?)</span>" : d.stores.map(s => `${esc(s.s)} <span class="muted">(${s.count})</span>`).join(" · ") || "<span class='muted'>sin almacenes</span>";
+    h += `<details><summary><b>${esc(d.name)}</b> <span class="muted small">v${d.version} · ${esc(d.app)}</span></summary><p class="small">${st}</p></details>`;
+    report.push(`  ${d.name} (v${d.version}) · ${d.app} · ${d.stores.map(s => s.s + " " + s.count).join(", ")}`);
+  }
+  h += `</section>`;
+
+  h += `<section class="card"><h2>Cachés de service workers · ${cachesList.length}</h2><p class="small">${cachesList.map(c => `<code>${esc(c)}</code>`).join(" · ") || "<span class='muted'>Ninguna.</span>"}</p>`;
+  h += `<h2>Service workers · ${sws.length}</h2><p class="small">${sws.map(r => `<code>${esc(new URL(r.scope).pathname)}</code>`).join(" · ") || "<span class='muted'>Ninguno.</span>"}</p></section>`;
+  report.push("", "CACHÉS: " + (cachesList.join(", ") || "ninguna"), "SERVICE WORKERS: " + (sws.map(r => new URL(r.scope).pathname).join(", ") || "ninguno"));
+
+  if (est) {
+    h += `<section class="card"><h2>Espacio</h2><p>Ocupado por todo este sitio: <b>${kb(est.usage || 0)}</b> de ${kb(est.quota || 0)} disponibles.${persisted ? " El navegador ha aceptado no borrarlo aunque falte espacio." : " El navegador podría borrarlo si se queda sin espacio (lo evitan las apps que piden «almacenamiento persistente»)."}</p></section>`;
+    report.push("", `ESPACIO: ${kb(est.usage || 0)} de ${kb(est.quota || 0)} · persistente: ${persisted ? "sí" : "no"}`);
+  }
+  out.innerHTML = h;
+}
+document.getElementById("again").onclick = run;
+document.getElementById("copy").onclick = async () => {
+  const txt = report.join("\n");
+  try { await navigator.clipboard.writeText(txt); document.getElementById("msg").textContent = "Informe copiado: pégamelo en el chat."; }
+  catch (e) { const t = document.createElement("textarea"); t.value = txt; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); document.getElementById("msg").textContent = "Informe copiado."; }
+};
+run();
+</script>
+</body>
+</html>
