@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'">
+<title>Limpiar restos</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#1d2128; --muted:#6b7280; --line:#e1e4e8; --ok:#2b8a3e; --warn:#d9480f; --acc:#1971c2; --bad:#c92a2a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --card:#1e2127; --ink:#eceef2; --muted:#9aa1ad; --line:#30343c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 14px; }
+  h1 { font-size: 20px; margin: 4px 0 4px; } h2 { font-size: 16px; margin: 0 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .it { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .it:last-child { border-bottom: 0; }
+  .it input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .it b { word-break: break-all; } .why { display: block; font-size: 13px; color: var(--muted); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #e7f5ff; color: var(--acc); font-weight: 600; margin-left: 4px; }
+  .tag.unsure { background: #fff3e6; color: var(--warn); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  button, label.btn { font: inherit; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+  button.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .log { white-space: pre-wrap; font-size: 13px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Limpiar restos</h1>
+  <p class="muted small">Quita de <b id="site"></b>, solo en este navegador, lo que dejaron apps antiguas o que ya se mudaron a otro sitio. <b>No toca las apps que usas.</b> Antes de borrar descarga un archivo con todo lo que va a quitar, y con ese archivo puedes devolverlo con «Restaurar».</p>
+  <div class="card"><p class="small">1. Revisa la lista. Lo marcado es <b>seguro</b> que sobra. Lo que pone <span class="tag unsure">dudoso</span> va sin marcar: márcalo solo si sabes que no lo usas.<br>
+  2. Pulsa <b>Guardar copia y limpiar</b>: primero se descarga la copia y después se borra lo marcado.<br>
+  3. Abre después tus apps de este sitio para comprobar que todo sigue bien. Guarda el archivo unos días.</p></div>
+  <div id="out"><p class="muted">Buscando restos…</p></div>
+  <div class="card">
+    <h2>Restaurar</h2>
+    <p class="small muted">Si después de limpiar algo no está, abre aquí el archivo que se descargó: vuelve a poner lo que se quitó (no borra nada de lo que hay).</p>
+    <label class="btn">Elegir archivo de copia…<input type="file" id="rest" accept=".json,application/json" hidden></label>
+    <div id="restLog" class="log"></div>
+  </div>
+</main>
+<script>
+"use strict";
+/* Restos conocidos por sitio (informes de «Comprobar almacenamiento» del 18/12/2026).
+   sure: true = seguro que sobra (va marcado). Lo que no está aquí NO se toca nunca. */
+const KNOWN = {
+  guitarraapp: {
+    ls: [
+      ["qp", "¿Quién paga? antiguo (la app está ahora en herramientasapp)", true],
+      ["devoluciones_v1", "Devoluciones antiguo (ahora en herramientasapp)", true],
+      ["garajes_v1", "Garajes antiguo (ahora en herramientasapp)", true],
+      ["viajes_bk", "Gestor de viajes antiguo: copia interna (ahora en herramientasapp)", true],
+      ["viajes_v1", "Gestor de viajes antiguo (ahora en herramientasapp)", true],
+      ["viajes_v2", "Gestor de viajes antiguo (ahora en herramientasapp)", true],
+      ["misalud", "Mi salud antiguo (ahora en misaludapp)", true],
+      ["misenlaces:datos", "Mis enlaces antiguo (ahora en herramientasapp)", true],
+      ["hogar1", "Tareas del hogar antiguo (ahora en herramientasapp)", true],
+      ["compras_copia", "Supermercados antiguo (ahora en herramientasapp)", true],
+      ["rss_favs_v1", "Mi Lector RSS antiguo (ahora en herramientasapp)", true],
+      ["rss_font_v1", "Mi Lector RSS antiguo", true], ["rss_ideas_v1", "Mi Lector RSS antiguo", true],
+      ["rss_read_v1", "Mi Lector RSS antiguo", true], ["rss_source_overrides", "Mi Lector RSS antiguo", true], ["rss_theme_v1", "Mi Lector RSS antiguo", true],
+      ["chords1", "Probablemente de una versión antigua de Teoría o del diccionario de acordes", false],
+      ["prac5", "Probablemente de la versión 5 de la app de práctica (antes de Gimnasio)", false],
+      ["med1", "Desconocido (pequeño)", false], ["medidor_cfg", "Desconocido (pequeño)", false], ["vp_set", "Probablemente del prototipo de visor de partituras", false],
+    ],
+    idb: [
+      ["partituras_editor_lib_v1", "Editor de partituras antiguo (v10, carpeta /partituras/). El actual usa pt_partituras_db", true],
+      ["mi_lector_db", "Mi Lector RSS antiguo (ahora en herramientasapp)", true],
+      ["misalud", "Mi salud antiguo (ahora en misaludapp)", true],
+      ["compras", "Supermercados antiguo (ahora en herramientasapp)", true],
+    ],
+    caches: [["partituras-pwa-v11-1-r3", "Editor de partituras antiguo", true], ["qp-6.0.0", "¿Quién paga? antiguo", true], ["compras-v14", "Supermercados antiguo", true]],
+    sw: [["/supermercado/", "Supermercados antiguo", true], ["/amigos/", "¿Quién paga? antiguo", true], ["/enlaces/", "Mis enlaces antiguo", true], ["/partituras/", "Editor de partituras antiguo (el actual es /editorpartituras/)", true]],
+  },
+  herramientasapp: {
+    ls: [
+      ["rss_favs_v1", "Mi Lector RSS: resto de una versión antigua (la actual guarda todo en IndexedDB)", true],
+      ["botiquin1-cfg", "Botiquín antiguo (ahora en misaludapp)", false],
+    ],
+    idb: [
+      ["PruebaPRF", "Base de una prueba del puente (huella)", true],
+      ["botiquin", "Botiquín antiguo (ahora en misaludapp). Comprueba antes que allí están tus medicamentos", false],
+      ["migente", "Mi gente: base vacía; tus datos están en mg_db (cifrados)", false],
+      ["MiArchivoPersonalDB", "Versión antigua de Gestión documental (la actual usa ArchivoV2). Comprueba antes que no le falta nada", false],
+    ],
+    caches: [], sw: [],
+  },
+  misaludapp: { ls: [], idb: [], caches: [], sw: [] },
+};
+const qs = new URLSearchParams(location.search);
+const SITE = (qs.get("site") || location.hostname.split(".")[0]).toLowerCase();
+const K = KNOWN[SITE] || { ls: [], idb: [], caches: [], sw: [] };
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const kb = (n) => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB";
+let ITEMS = [];
+
+/* ---------- IndexedDB: leer una base entera (para la copia) ---------- */
+function openDb(name) { // sin versión: no cambia nada; si no existía, se cancela
+  return new Promise((res) => {
+    let none = false;
+    const q = indexedDB.open(name);
+    q.onupgradeneeded = () => { none = true; try { q.transaction.abort(); } catch (e) {} };
+    q.onsuccess = () => res(none ? null : q.result);
+    q.onerror = () => res(null);
+    q.onblocked = () => res(null);
+  });
+}
+const blobToData = (b) => new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => r(null); f.readAsDataURL(b); });
+async function enc(v) { // valores que se pueden guardar en JSON
+  if (v instanceof Blob) return { __blob: await blobToData(v), type: v.type };
+  if (v instanceof ArrayBuffer) return { __blob: await blobToData(new Blob([v])), ab: 1 };
+  if (ArrayBuffer.isView(v)) return { __blob: await blobToData(new Blob([v])), view: v.constructor.name };
+  if (typeof CryptoKey !== "undefined" && v instanceof CryptoKey) return { __cryptokey: 1 };
+  if (v instanceof Date) return { __date: v.toISOString() };
+  if (Array.isArray(v)) { const o = []; for (const x of v) o.push(await enc(x)); return o; }
+  if (v && typeof v === "object") { const o = {}; for (const k of Object.keys(v)) o[k] = await enc(v[k]); return o; }
+  return v;
+}
+function dataToBlob(u) { // sin fetch (la página no se conecta a nada)
+  const [head, body] = String(u).split(",");
+  const type = (head.match(/^data:([^;]*)/) || [])[1] || "";
+  const bin = /;base64/.test(head) ? atob(body || "") : decodeURIComponent(body || "");
+  const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type });
+}
+async function dec(v) {
+  if (Array.isArray(v)) { const o = []; for (const x of v) o.push(await dec(x)); return o; }
+  if (v && typeof v === "object") {
+    if (v.__blob) { const b = dataToBlob(v.__blob); if (v.ab) return await b.arrayBuffer(); if (v.view) { const ab = await b.arrayBuffer(); return new (globalThis[v.view] || Uint8Array)(ab); } return new Blob([b], { type: v.type || b.type }); }
+    if (v.__date) return new Date(v.__date);
+    if (v.__cryptokey) return undefined;
+    const o = {}; for (const k of Object.keys(v)) o[k] = await dec(v[k]); return o;
+  }
+  return v;
+}
+async function dumpDb(name) {
+  const db = await openDb(name);
+  if (!db) return null;
+  const out = { version: db.version, stores: {} };
+  for (const s of db.objectStoreNames) {
+    const st = db.transaction(s).objectStore(s);
+    const meta = { keyPath: st.keyPath, autoIncrement: st.autoIncrement, indexes: [...st.indexNames].map(n => { const i = st.index(n); return { n, keyPath: i.keyPath, unique: i.unique, multiEntry: i.multiEntry }; }), rows: [] };
+    const rows = await new Promise((res) => {
+      const r = [], c = db.transaction(s).objectStore(s).openCursor();
+      c.onsuccess = () => { const cur = c.result; if (cur) { r.push([cur.key, cur.value]); cur.continue(); } else res(r); };
+      c.onerror = () => res(r);
+    });
+    for (const [k, v] of rows) meta.rows.push({ k: await enc(k), v: await enc(v) });
+    out.stores[s] = meta;
+  }
+  db.close();
+  return out;
+}
+
+/* ---------- buscar ---------- */
+async function scan() {
+  document.getElementById("site").textContent = location.host + (qs.get("site") ? ` (como ${SITE})` : "");
+  ITEMS = [];
+  for (const [k, why, sure] of K.ls) { const v = localStorage.getItem(k); if (v != null) ITEMS.push({ kind: "ls", id: k, why, sure, size: (k.length + v.length) * 2 }); }
+  const names = indexedDB.databases ? (await indexedDB.databases()).map(d => d.name) : [];
+  for (const [n, why, sure] of K.idb) if (names.includes(n)) ITEMS.push({ kind: "idb", id: n, why, sure });
+  const cks = window.caches ? await caches.keys() : [];
+  for (const [n, why, sure] of K.caches) if (cks.includes(n)) ITEMS.push({ kind: "cache", id: n, why, sure });
+  const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+  for (const r of regs) {
+    const path = new URL(r.scope).pathname;
+    const known = K.sw.find(x => x[0] === path);
+    let gone = false;
+    try { const res = await fetch(r.scope, { cache: "no-store", method: "GET" }); gone = res.status === 404; } catch (e) {}
+    if (known || gone) ITEMS.push({ kind: "sw", id: path, reg: r, why: known ? known[1] + (gone ? " · la carpeta ya no existe en tu web" : "") : "La carpeta ya no existe en tu web", sure: true });
+  }
+  render();
+}
+const KIND = { ls: "localStorage", idb: "Base IndexedDB", cache: "Caché", sw: "Service worker" };
+function render() {
+  const out = document.getElementById("out");
+  if (!ITEMS.length) { out.innerHTML = `<div class="card"><h2 class="ok">✓ No hay restos conocidos en este sitio</h2><p class="small muted">Nada que limpiar aquí.</p></div>`; return; }
+  let h = `<div class="card"><h2>${ITEMS.length} resto(s) encontrados</h2>`;
+  ITEMS.forEach((it, i) => {
+    h += `<label class="it"><input type="checkbox" data-i="${i}" ${it.sure ? "checked" : ""}><span><b>${esc(it.id)}</b> <span class="tag${it.sure ? "" : " unsure"}">${it.sure ? KIND[it.kind] : "dudoso · " + KIND[it.kind]}</span>${it.size ? ` <span class="muted small">${kb(it.size)}</span>` : ""}<span class="why">${esc(it.why)}</span></span></label>`;
+  });
+  h += `<div class="row"><button class="danger" id="go">Guardar copia y limpiar lo marcado</button><span id="msg" class="small muted"></span></div><div id="log" class="log"></div></div>`;
+  h += `<p class="small muted">Las cachés y los service workers no tienen datos tuyos: si alguna app los necesita, los vuelve a crear sola al abrirla.</p>`;
+  out.innerHTML = h;
+  document.getElementById("go").onclick = clean;
+}
+
+/* ---------- limpiar ---------- */
+async function clean() {
+  const picked = [...document.querySelectorAll("input[data-i]")].filter(c => c.checked).map(c => ITEMS[+c.dataset.i]);
+  if (!picked.length) { alert("No hay nada marcado."); return; }
+  const data = picked.filter(x => x.kind === "ls" || x.kind === "idb");
+  if (!confirm(`Se va a quitar ${picked.length} resto(s) de este navegador (${data.length} con datos). Antes se descarga una copia con todo. ¿Seguir?`)) return;
+  const btn = document.getElementById("go"), log = document.getElementById("log");
+  btn.disabled = true; log.textContent = "Preparando la copia…\n";
+  // 1) copia
+  const bk = { format: "limpiar-restos", v: 1, site: location.host, date: new Date().toISOString(), localStorage: {}, indexedDB: {} };
+  for (const it of data) {
+    if (it.kind === "ls") bk.localStorage[it.id] = localStorage.getItem(it.id);
+    else { const d = await dumpDb(it.id); if (d) bk.indexedDB[it.id] = d; else { log.textContent += `✗ No se pudo leer la base ${it.id}: no se borrará.\n`; it.skip = true; } }
+  }
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+  const blob = new Blob([JSON.stringify(bk)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `restos_${SITE}_${stamp}.json`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  log.textContent += `✓ Copia descargada (${kb(blob.size)}): restos_${SITE}_${stamp}.json\n`;
+  if (!confirm("¿Se ha descargado la copia? Compruébalo en Descargas antes de seguir.\n\nAceptar = borrar ahora · Cancelar = no borrar nada")) { log.textContent += "No se ha borrado nada.\n"; btn.disabled = false; return; }
+  // 2) borrar
+  for (const it of picked) {
+    if (it.skip) continue;
+    try {
+      if (it.kind === "ls") localStorage.removeItem(it.id);
+      else if (it.kind === "cache") await caches.delete(it.id);
+      else if (it.kind === "sw") await it.reg.unregister();
+      else if (it.kind === "idb") await new Promise((res, rej) => { const q = indexedDB.deleteDatabase(it.id); q.onsuccess = res; q.onerror = () => rej(q.error); q.onblocked = () => rej(new Error("está abierta en otra pestaña: ciérrala y vuelve a intentarlo")); });
+      log.innerHTML += `<span class="ok">✓ ${esc(KIND[it.kind])}: ${esc(it.id)}</span>\n`;
+    } catch (e) { log.innerHTML += `<span class="bad">✗ ${esc(it.id)}: ${esc(e.message || e)}</span>\n`; }
+  }
+  log.innerHTML += "\nHecho. Abre tus apps de este sitio para comprobar que todo sigue bien.";
+  setTimeout(scan, 1500);
+}
+
+/* ---------- restaurar desde la copia ---------- */
+document.getElementById("rest").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const L = document.getElementById("restLog"); L.textContent = "";
+  let bk; try { bk = JSON.parse(await f.text()); } catch (er) { L.textContent = "El archivo no es una copia válida."; return; }
+  if (bk?.format !== "limpiar-restos") { L.textContent = "Este archivo no es una copia de «Limpiar restos»."; return; }
+  if (bk.site !== location.host && !confirm(`La copia es de ${bk.site} y estás en ${location.host}. ¿Restaurar aquí de todos modos?`)) return;
+  const lsK = Object.keys(bk.localStorage || {}), dbK = Object.keys(bk.indexedDB || {});
+  if (!confirm(`Se pondrán de nuevo ${lsK.length} dato(s) de localStorage y ${dbK.length} base(s). Lo que ya existe no se sustituye. ¿Seguir?`)) return;
+  for (const k of lsK) { if (localStorage.getItem(k) != null) { L.textContent += `= ${k}: ya existe, no se toca\n`; continue; } localStorage.setItem(k, bk.localStorage[k]); L.textContent += `✓ ${k}\n`; }
+  const have = indexedDB.databases ? (await indexedDB.databases()).map(d => d.name) : [];
+  for (const n of dbK) {
+    if (have.includes(n)) { L.textContent += `= base ${n}: ya existe, no se toca\n`; continue; }
+    const d = bk.indexedDB[n];
+    let db = null;
+    try {
+      const all = {}; // primero se preparan los datos; si algo falla, no se crea nada
+      for (const [s, m] of Object.entries(d.stores)) { all[s] = []; for (const r of m.rows) all[s].push([await dec(r.k), await dec(r.v)]); }
+      db = await new Promise((res, rej) => {
+        const q = indexedDB.open(n, d.version || 1);
+        q.onupgradeneeded = () => { for (const [s, m] of Object.entries(d.stores)) { const st = q.result.createObjectStore(s, { ...(m.keyPath != null ? { keyPath: m.keyPath } : {}), autoIncrement: Boolean(m.autoIncrement) }); for (const i of m.indexes || []) st.createIndex(i.n, i.keyPath, { unique: i.unique, multiEntry: i.multiEntry }); } };
+        q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+      });
+      for (const [s, m] of Object.entries(d.stores)) {
+        const rows = all[s];
+        await new Promise((res, rej) => { const t = db.transaction(s, "readwrite"), st = t.objectStore(s); for (const [k, v] of rows) { if (v === undefined) continue; if (m.keyPath != null) st.put(v); else st.put(v, k); } t.oncomplete = res; t.onerror = () => rej(t.error); });
+      }
+      db.close(); L.textContent += `✓ base ${n}\n`;
+    } catch (er) {
+      L.textContent += `✗ base ${n}: ${er.message || er}\n`;
+      if (db) { db.close(); indexedDB.deleteDatabase(n); } // no dejar una base a medias
+    }
+  }
+  L.textContent += "\nHecho."; scan();
+};
+scan();
+</script>
+</body>
+</html>
