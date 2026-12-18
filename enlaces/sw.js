@@ -2,8 +2,8 @@
    - Caché propia con prefijo «misenlaces-»: al actualizarse SOLO borra sus propias cachés antiguas.
      (La versión anterior borraba las cachés de TODAS las demás apps del mismo github.io.)
    - Solo atiende peticiones de su propia carpeta; el resto (otras apps, el puente de Google) no lo toca.
-   - No toca localStorage ni IndexedDB. */
-const P = "misenlaces-", V = P + "v2-5.0.2";
+   - No toca localStorage ni IndexedDB (los datos, desde la 5.1, están en IndexedDB «misEnlacesDB»). */
+const P = "misenlaces-", V = P + "v2-5.1.0";
 const BASE = new URL("./", self.location).href;
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {

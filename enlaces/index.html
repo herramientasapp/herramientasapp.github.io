@@ -164,7 +164,7 @@ const ICONOS = "🎵 🎸 🎹 🥁 🎤 🎧 🎼 🎬 📺 🎮 📚 🎓 💡
 const $ = id => document.getElementById(id[0] === "#" ? id.slice(1) : id); // admite "id" y "#id" (el bloque SP usa "#id")
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 /* Versión y parámetros de «Seguridad solo para el puente» (sección 3 del MD) */
-const APP = "Mis enlaces", VER = "5.0.2", FN = "mis_enlaces", APPS = ["Mis enlaces", "misenlaces"];
+const APP = "Mis enlaces", VER = "5.1.0", FN = "mis_enlaces", APPS = ["Mis enlaces", "misenlaces"];
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const bt = (txt, tit, fn, cls) => { const b = el("button", cls || "", txt); b.type = "button"; if (tit) { b.title = tit; b.setAttribute("aria-label", tit); } b.onclick = fn; return b; };
 const sj = JSON.stringify, uid = () => Math.random().toString(36).slice(2, 8);
@@ -174,7 +174,7 @@ const cmp = (a, b) => (a || "").localeCompare(b || "", "es", { numeric: true, se
 const dominio = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
 
 /* ============ DATOS ============
-   S = { cfg, arbol, ideas, cambios, ultimo }   (se guarda en localStorage)
+   S = { cfg, arbol, ideas, cambios, ultimo }   (v5.1: se guarda en IndexedDB, base «misEnlacesDB», almacén «kv», clave «datos»)
    ideas: [{ id, t (texto), d (fecha), ok (implementada), h (fecha implementada) }]
    nodo = { id, nombre, icono, o?:"m" (orden manual), hijos:[nodo], items:[elemento] }
    elemento: tipo "loop" {v,t,n,e}  |  "enlace" {url,n,d}  |  "prompt" {n,d,p}   ("f":1 = favorito) */
@@ -189,16 +189,59 @@ function leer(txt) {
   return { cfg: Array.isArray(o) ? null : o.cfg, arbol: a.map(nodo),
     ideas: Array.isArray(o) ? [] : (o.ideas || []).filter(i => i && i.t).map(i => ({ id: String(i.id || uid()), t: String(i.t), d: i.d || "", ok: !!i.ok, ...(i.h ? { h: i.h } : {}) })) };
 }
+/* v5.1: los datos pasan de localStorage a IndexedDB. La primera vez se copian, se comprueban leyéndolos de vuelta
+   y solo entonces se quitan de localStorage. Si el navegador no deja usar IndexedDB, se sigue con localStorage.
+   La conexión con Drive (me_pte) sigue en localStorage a propósito: está cifrada (ver el MD del puente). */
+const DB = (() => {
+  const N = "misEnlacesDB", ST = "kv"; let db = null, LS = 0;
+  const req = q => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  const tx = f => new Promise((res, rej) => { const t = db.transaction(ST, "readwrite"); f(t.objectStore(ST)); t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error("abortada")); });
+  const get = k => req(db.transaction(ST).objectStore(ST).get(k));
+  return {
+    get ls() { return LS; },
+    async abrir() { // devuelve el texto guardado (o null) y si se han pasado los datos de localStorage
+      let mig = false;
+      try {
+        db = await new Promise((res, rej) => { const r = indexedDB.open(N, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error("bloqueada")); });
+        let raw = await get("datos"), old = null;
+        try { old = localStorage.getItem(K); } catch (e) {}
+        if (old != null) {
+          if (raw == null) {
+            let ok = false; try { ok = !!(JSON.parse(old) || {}).arbol; } catch (e) {}
+            if (!ok) return { raw: old, mig }; // datos ilegibles: no se mueven (la app entra en modo «no escribir»)
+            await tx(s => s.put(old, "datos"));
+            if (await get("datos") !== old) { await tx(s => s.delete("datos")).catch(() => {}); throw new Error("verificación"); }
+            raw = old; mig = true;
+          } else if (old !== raw) await tx(s => s.put(old, "datos_ls_resto")); // ya pasada antes: lo de localStorage es un resto
+          try { localStorage.removeItem(K); } catch (e) {}
+        }
+        return { raw, mig };
+      } catch (e) {
+        console.warn("IndexedDB no disponible: sigo con localStorage", e); db = null; LS = 1;
+        let raw = null; try { raw = localStorage.getItem(K); } catch (er) {}
+        return { raw, mig: false };
+      }
+    },
+    async poner(txt) { if (LS) { localStorage.setItem(K, txt); return; } await tx(s => s.put(txt, "datos")); },
+    async comprobar(txt) { return LS ? localStorage.getItem(K) === txt : (await get("datos")) === txt; },
+  };
+})();
 let S, leidoOK = true; // si hay datos guardados pero no se pueden leer, NO se escribe nada encima
-try { const raw = localStorage.getItem(K); if (raw != null) { const g = JSON.parse(raw); if (g && g.arbol) S = g; else leidoOK = false; } } catch (e) { leidoOK = false; }
-if (!S) S = { cfg: JSON.parse(sj(CFG0)), arbol: [], ideas: [], cambios: 0, ultimo: "" };
-S.cfg = { ...JSON.parse(sj(CFG0)), ...S.cfg };
-S.ideas = S.ideas || []; S.cambios = S.cambios || (S.pend ? 1 : 0); delete S.pend; S.ultimo = S.ultimo || ""; // migración de versiones anteriores
-let edit = false;
+function prepararDatos(raw) {
+  try { if (raw != null) { const g = JSON.parse(raw); if (g && g.arbol) S = g; else leidoOK = false; } } catch (e) { leidoOK = false; }
+  if (!S) S = { cfg: JSON.parse(sj(CFG0)), arbol: [], ideas: [], cambios: 0, ultimo: "" };
+  S.cfg = { ...JSON.parse(sj(CFG0)), ...S.cfg };
+  S.ideas = S.ideas || []; S.cambios = S.cambios || (S.pend ? 1 : 0); delete S.pend; S.ultimo = S.ultimo || ""; // migración de versiones anteriores
+}
+let edit = false, errGuardar = 0;
+// guarda en segundo plano (IndexedDB); si falla, avisa una vez
 const guardar = () => {
   if (!leidoOK) { aviso("No se guarda: los datos de este navegador no se pudieron leer. Recarga la app."); return false; }
-  try { localStorage.setItem(K, sj(S)); return true; } catch (e) { aviso("No se pudo guardar en el navegador"); return false; }
+  DB.poner(sj(S)).then(() => { errGuardar = 0; }).catch(e => { console.error(e); if (!errGuardar) { errGuardar = 1; alert("No se pudo guardar en el navegador (¿almacenamiento lleno?). Haz una copia de seguridad cuanto antes."); } });
+  return true;
 };
+// guarda y comprueba leyendo de vuelta (para restaurar copias)
+async function guardarSeguro() { if (!leidoOK) return false; const t = sj(S); try { await DB.poner(t); return await DB.comprobar(t); } catch (e) { return false; } }
 // cambio(): cuenta como cambio pendiente de respaldo. cambio(false): guarda y repinta SIN contarlo (favoritos, reordenar)
 const cambio = (cuenta = true) => { if (cuenta) S.cambios = (S.cambios || 0) + 1; guardar(); render(); };
 // Campanita (hay cambios) y aviso grande (a partir del umbral)
@@ -475,7 +518,7 @@ function ajustes() {
     el("h2", "sec", "💾 Copia de seguridad"),
     el("p", "nota", `Incluye categorías, enlaces, favoritos, ideas y estos ajustes. Última copia: ${ult}. Cambios pendientes: ${S.cambios || 0}. Drive: ${spOn() ? "conectado (Apps/Backups/" + DAPP + ")" : "sin conectar"}.`), acc2,
     el("p", "nota", "El JSON sin cifrar lo puede leer cualquiera que tenga el archivo: úsalo solo si lo vas a guardar tú en un sitio seguro."),
-    el("p", "nota", `Mis enlaces · versión ${VER}. No uses «Borrar datos de sitios» para github.io en el navegador (borra todas tus apps a la vez) y, al desinstalar la app en un ordenador, no marques «Borrar también los datos de Chrome».`));
+    el("p", "nota", `Mis enlaces · versión ${VER} · datos en ${DB.ls ? "localStorage" : "IndexedDB"}. No uses «Borrar datos de sitios» para github.io en el navegador (borra todas tus apps a la vez) y, al desinstalar la app en un ordenador, no marques «Borrar también los datos de Chrome».`));
   if (!d.open) d.showModal();
 }
 
@@ -598,7 +641,7 @@ async function spApply(d) { // solo se llama tras leer, descifrar y validar la c
   const inc = leer(sj(d)), previo = sj(S);
   S.arbol = inc.arbol; if (inc.ideas.length) S.ideas = inc.ideas; if (inc.cfg) S.cfg = { ...S.cfg, ...inc.cfg };
   S.cambios = (S.cambios || 0) + 1;
-  if (!guardar()) { S = JSON.parse(previo); render(); throw new Error("No se pudo guardar"); }
+  if (!await guardarSeguro()) { S = JSON.parse(previo); guardar(); render(); throw new Error("No se pudo guardar"); }
   location.hash = ""; render();
 }
 async function spDone(now) { S.cambios = 0; S.ultimo = now; guardar(); render(); }
@@ -712,6 +755,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sh").h
 $("archivo").onchange = e => { if (e.target.files[0]) cargarArchivo(e.target.files[0]); e.target.value = ""; };
 window.onhashchange = render;
 
+/* ============ ARRANQUE (v5.1: primero se leen los datos de IndexedDB) ============ */
+(async () => {
+const { raw, mig } = await DB.abrir();
+prepararDatos(raw);
+
 /* ============ COMPARTIR HACIA LA APP (Android: Compartir › Mis enlaces) ============
    Solo rellena el formulario de Añadir con el enlace recibido; no guarda nada hasta que pulses Añadir. */
 const llegaCompartido = /[?&](url|text|title)=/.test(location.search); // (se lee antes de que compartido() limpie la dirección)
@@ -728,10 +776,13 @@ const llegaCompartido = /[?&](url|text|title)=/.test(location.search); // (se le
 })();
 
 render();
+if (mig) aviso("Datos pasados a la nueva base del navegador (IndexedDB). No hay que hacer nada.");
+else if (DB.ls) aviso("Este navegador no deja usar IndexedDB: se sigue guardando como antes.");
 if (!leidoOK) alert("No se han podido leer los datos guardados de Mis enlaces. La app NO escribirá nada para no estropearlos. Restaura una copia o avísame.");
 setTimeout(() => { if (!llegaCompartido && leidoOK && tocaCopia() && !$("dlg").open && $("sh").hidden) recordatorio(); }, 600);
 // PWA: service worker (solo funciona servida por https, p. ej. GitHub Pages)
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
 </script>
 </body>
 </html>
