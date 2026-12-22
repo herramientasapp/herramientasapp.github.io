@@ -1,7 +1,7 @@
 // Service worker de «Mis Apps»: guarda solo los archivos de esta carpeta. No atiende a las demás apps ni toca sus cachés.
-const VERSION = '1.0.0';   // igual que en index.html
+const VERSION = '1.2.0';   // igual que en index.html
 const P = 'misapps-', CACHE = P + VERSION, BASE = new URL('./', self.location).href;
-const ICONS = 'almacenamiento botiquin cajaherramientas carteleratv controlapps controldesoportes cursoapps deporte devoluciones diariosalud dondevamos enlaces garajes gestiondocumental guitarra lectorrss leemelo limpieza medicamentos migente misalud misgastos musica notasylistas quienpaga supermercados viajes wod'.split(' ').map(n => `icons/${n}.png`);
+const ICONS = 'almacenamiento botiquin cajaherramientas carteleratv controlapps controldesoportes cursoapps deporte devoluciones diariosalud dondevamos enlaces g-afinador g-bateria g-cursos g-editorpdf g-gimnasio g-loop g-metronomo g-oido g-partituras g-plan g-ritmos g-solfeo g-teoria g-visor garajes gestiondocumental guitarra lectorrss leemelo limpieza medicamentos migente misalud misgastos musica notasylistas quienpaga supermercados viajes wod'.split(' ').map(n => `icons/${n}.png`);
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', ...ICONS];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith(P) && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
