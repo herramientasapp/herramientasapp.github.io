@@ -2,6 +2,8 @@
 <html lang="es" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<!-- Solo se ejecuta lo que hay en esta carpeta; la app no se conecta a ningún otro sitio. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f172a">
@@ -141,6 +143,22 @@
   details.tb summary{font-weight:700;cursor:pointer;color:var(--accent)}
   details.tb p{font-size:.82rem;color:var(--muted);margin:6px 0}
 
+  /* Electricidad */
+  #vElec .scroll,#vCalc .scroll,#vHum .scroll,#vCol .scroll{font-size:.86rem}
+  #elTabs{margin:8px 10px 0}#elTabs button{padding:6px 4px;font-size:.84rem}
+  #vElec .pt-sec{padding:9px 10px;margin-bottom:8px}#vElec .pt-sec h3{margin-bottom:6px}#vElec .pt-sec input,#vElec .pt-sec select{padding:5px 7px;font-size:.9rem}
+  #vElec .pt-sec input[type=checkbox]{width:18px;height:18px;padding:0}
+  #vElec label{display:flex;flex-direction:column;font-size:.74rem;color:var(--muted);gap:2px;justify-content:flex-end}
+  #vElec .el-ck{flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;font-size:.84rem;color:var(--text);margin:8px 0}
+  .el-it{display:grid;grid-template-columns:1fr 66px auto 40px 30px;gap:5px;align-items:center;margin-bottom:4px;font-size:.8rem;color:var(--muted)}.el-it .x{padding:4px}
+  .el-out{margin-top:7px;line-height:1.4}.el-out:empty{display:none}.el-out>b:first-child{font-size:1.05rem}
+  .el-ok,.el-ojo,.el-mal{border-left:3px solid var(--ok);background:var(--card2);border-radius:6px;padding:5px 9px;margin:5px 0;font-size:.86rem}.el-ojo{border-color:var(--accent)}.el-mal{border-color:var(--bad)}
+  .el-bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin:5px 0}.el-bar i{display:block;height:100%}
+  .el-two{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}.el-two>div:first-child{flex:1 1 150px;min-width:0}.el-dib{flex:none;max-width:100%;overflow:hidden;color:var(--text)}.el-dib svg{display:block}
+  .el-ol{padding-left:19px;margin:6px 0;font-size:.86rem}.el-ol li{margin:3px 0}
+  .cab{display:inline-block;width:26px;height:11px;border-radius:6px;border:1px solid var(--line);vertical-align:-1px;margin-right:3px}
+  #vElec details.tb{padding:7px 10px;margin-bottom:6px}#vElec details.tb .ref-t{font-size:.8rem;margin-bottom:8px}
+
   /* Plomada */
   #camWrap{flex:1;position:relative;background:#000;overflow:hidden}
   #camVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -189,6 +207,64 @@
   .man .idx a{display:inline-block;margin:3px 6px 3px 0;color:var(--accent);text-decoration:none;font-weight:600}
   .man table{border-collapse:collapse;font-size:.84rem;margin:6px 0}
   .man td,.man th{border:1px solid var(--line);padding:4px 8px;text-align:left}
+  /* ---------- Diseño compacto ---------- */
+  .bar{padding:5px 8px;padding-top:calc(5px + env(safe-area-inset-top));gap:5px}.bar h2{font-size:.92rem}
+  .btn{padding:5px 9px;font-size:.78rem;border-radius:7px}
+  .scroll{padding:8px 10px}
+  nav button{padding:4px 0 3px;font-size:.6rem;gap:0}nav button b{font-size:1.05rem}
+  .hub{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px}
+  .hub button{display:grid;grid-template-columns:26px 1fr;gap:0 7px;align-items:center;align-content:center;padding:7px 9px;border-radius:9px;font-size:.84rem;min-height:50px}
+  .hub button b{grid-row:1/3;font-size:1.15rem;text-align:center}.hub button small{font-size:.66rem;line-height:1.2}
+  .lv-big{font-size:2.3rem}.lv-sub{font-size:.8rem;margin-top:1px}.lv-read{padding:3px 8px 6px}.tools{gap:5px;padding:0 8px 7px}.notice{margin:7px 10px;padding:7px 10px;font-size:.8rem;border-radius:8px}
+  .rl-read b{font-size:1.9rem}.rl-read small{font-size:.72rem}.rl-read{padding:4px 10px}.rl-tools .row{gap:5px}.rl-tools{gap:5px;right:8px;bottom:9px}
+  .calib{padding:7px 10px;padding-top:calc(7px + env(safe-area-inset-top));gap:5px;font-size:.78rem}
+  .fp-panel{padding:7px 10px;gap:6px;font-size:.8rem}.fp-panel .hint{font-size:.74rem}.fp-read{font-size:1.5rem}.fp-empty .btn{font-size:.88rem;padding:8px 13px}.fp-empty{gap:9px;font-size:.88rem}
+  .sn-big{font-size:2.7rem}.sn-big small{font-size:1rem}.sn-bar{height:9px}.sn-stats{margin-top:6px}.sn-stats b{font-size:1.05rem}
+  .pt-sec{padding:8px 10px;margin-bottom:7px;border-radius:8px}.pt-sec h3{margin-bottom:5px;font-size:.84rem}.pt-sec input,.pt-sec select{padding:4px 7px;font-size:.86rem}.pt-res{padding:7px 10px;margin-bottom:7px;font-size:.84rem}.pt-res .big{font-size:1.5rem}
+  .cv-r{padding:5px 10px;margin-bottom:4px;font-size:.84rem}.cv-r b{font-size:.94rem}
+  .ref-t{font-size:.78rem;margin:4px 0 8px}.ref-t td,.ref-t th{padding:3px 6px}details.tb{padding:6px 10px;margin-bottom:5px;font-size:.86rem;border-radius:8px}
+  .item{padding:6px 9px;margin-bottom:5px;gap:8px;border-radius:8px}.item .ic{font-size:1.1rem}.item .val{font-size:.94rem}.item .dt{font-size:.68rem}.item input{padding:3px 7px;font-size:.8rem;margin-top:3px}.x{padding:3px 5px;font-size:1rem}.empty{padding:18px 10px;font-size:.84rem}
+  .sec{margin-bottom:11px}.sec h3{font-size:.8rem;margin-bottom:4px}.sec p{font-size:.72rem;margin:3px 0}
+  .opt{padding:5px 10px;margin-bottom:4px;font-size:.82rem;border-radius:7px;min-height:34px}.opt input[type=checkbox]{width:18px;height:18px}.opt select{padding:2px 5px}
+  .seg{border-radius:8px;padding:2px}.seg button{padding:5px 4px;font-size:.8rem;border-radius:6px}
+  .link{padding:7px 10px;font-size:.84rem;margin-bottom:4px;border-radius:7px;color:var(--text);text-decoration:none}
+  .idea{padding:7px 10px;margin-bottom:5px;border-radius:8px}.itx{font-size:.84rem}.idea .meta{margin-top:4px;font-size:.68rem}textarea{min-height:64px;padding:6px 8px;font-size:.86rem}
+  .man{font-size:.86rem;line-height:1.42}.man h3{font-size:.96rem;margin:15px 0 4px}.man h4{font-size:.87rem;margin:9px 0 3px}.man .tip{padding:6px 9px;margin:6px 0;font-size:.8rem}.man .idx a{margin:1px 7px 1px 0}.man table{font-size:.78rem}
+  .box{padding:13px}.box h3{font-size:.96rem;margin-bottom:5px}.box p{font-size:.84rem;margin:4px 0 9px}.toast{padding:7px 12px;font-size:.8rem;bottom:calc(60px + env(safe-area-inset-bottom))}
+  input[type=checkbox]{accent-color:var(--accent)}
+
+  /* Pestañas de las utilidades nuevas */
+  .tabs{margin:7px 10px 0}
+  #vHum label,#vCalc label,#vCol label{display:flex;flex-direction:column;font-size:.72rem;color:var(--muted);gap:2px;justify-content:flex-end}
+  .hm-cap{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.hm-cap select{flex:1;min-width:0}
+  #vHum select,#vCol select,.hm-note{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:.82rem}.hm-note{width:100%;margin-bottom:7px}
+  /* Calculadoras */
+  .ca-dis{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 11px;margin-bottom:7px;text-align:right}
+  #caEx{font-size:1.45rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto;min-height:1.9rem}#caRs{color:var(--muted);font-size:1.02rem;min-height:1.4rem;font-variant-numeric:tabular-nums}#caRs small{float:left;font-size:.72rem}.ca-err{color:var(--bad);font-size:.84rem}
+  .ca-k{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:460px;margin:0 auto 6px}.ca-k button{border:1px solid var(--line);background:var(--card);border-radius:8px;height:44px;font-size:1.15rem;font-weight:600;cursor:pointer;touch-action:manipulation}.ca-k button:active{background:var(--line)}.ca-k .o{background:var(--card2)}.ca-k .r{color:var(--bad);background:var(--card2)}.ca-k .eq{grid-column:1/-1;background:var(--accent);color:var(--accent-tx);border-color:var(--accent);height:38px}
+  .ca-k.sci{grid-template-columns:repeat(5,1fr);gap:4px}.ca-k.sci button{height:33px;font-size:.82rem}
+  .ca-h{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:var(--muted);margin:4px 0}.ca-hi{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:5px 2px;font-size:.84rem;cursor:pointer;text-align:right}.ca-hi span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ca-am{margin-top:5px;font-size:.8rem}.ca-am summary{color:var(--accent);cursor:pointer}
+  /* Zumbidos */
+  .hm-big{min-height:62px}.hm-big b{display:block;font-size:2rem;line-height:1.15;font-variant-numeric:tabular-nums}.hm-big .hint{display:block}
+  #hmCv,#hmTl,#hmSp{width:100%;display:block;margin:6px 0;border-radius:6px}
+  .hm-p{display:flex;align-items:center;gap:8px;padding:3px 0;border-top:1px solid var(--line);font-size:.86rem;font-variant-numeric:tabular-nums}.hm-p span:nth-child(2){color:var(--muted);font-size:.76rem;flex:1}.hm-b{display:flex;gap:5px}
+  #vHum .hm-ck{flex-direction:row;align-items:center;justify-content:flex-start;gap:7px}#vHum .hm-ck input{width:18px;height:18px}
+  #hmDark{position:fixed;inset:0;background:#000;z-index:90;display:flex;align-items:center;justify-content:center;text-align:center;color:#3b3b3b;font-size:1.5rem;line-height:1.35;touch-action:manipulation}#hmDark small{font-size:.74rem;color:#333}
+  /* Colores */
+  #vCol .pt-grid label{min-width:0}#vCol .pt-grid input{width:100%}
+  #coFull:not([hidden]) ~ .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
+  #vPlomada .bar h2{min-width:14px;overflow:hidden}#vPlomada #pmLines button{padding:4px 5px;font-size:.74rem}
+  .co-ph{overflow:auto;max-height:52vh;border:1px solid var(--line);border-radius:8px;margin-bottom:7px;background:#000}.co-ph canvas{display:block;cursor:crosshair}
+  .co-s{width:46px;height:38px;border-radius:8px;border:1px solid var(--line);cursor:pointer;padding:0;flex:none}.co-r{display:flex;align-items:center;gap:10px;margin:7px 0}.co-r>div{flex:1;min-width:0}
+  .co-row{display:flex;gap:4px;margin-bottom:7px}.co-row .co-s{flex:1;width:auto;height:40px}.co-pt{font-size:.76rem;color:var(--muted);margin-bottom:2px}.co-room{width:100%;max-width:520px;display:block;border-radius:8px;margin:7px auto}
+  .co-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;margin-bottom:6px}.co-ral{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 0 3px;overflow:hidden;cursor:pointer;text-align:center;font-size:.74rem;display:flex;flex-direction:column}.co-ral i{height:32px;display:block}.co-ral small{font-size:.62rem;color:var(--muted);line-height:1.15;padding:0 3px}
+  .co-c summary{display:flex;align-items:center;gap:9px;color:var(--text)!important;list-style:none}.co-c summary i{width:34px;height:28px;border-radius:6px;border:1px solid var(--line);flex:none}.co-c summary small{display:block;font-weight:400;color:var(--muted);font-size:.7rem}
+  .co-cmp{display:flex;height:60px;border-radius:8px;overflow:hidden;margin-top:6px}.co-cmp i{flex:1}
+  #vCol input[type=color]{width:52px;height:34px;padding:2px;border:1px solid var(--line);border-radius:7px;background:var(--card)}
+  #vCol .co-c input{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 7px;font-size:.82rem;min-width:0}
+  #coFull{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center}#coCtl{background:rgba(15,23,42,.82);color:#f1f5f9;border-radius:12px;padding:8px 10px;margin:0 8px calc(12px + env(safe-area-inset-bottom));max-width:360px;width:100%}#coCtl .btn{background:#1e293b;color:#f1f5f9;border-color:#475569}.co-t{font-size:.8rem;margin-bottom:6px}.co-g{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+
   /* ---------- Móvil en horizontal: menú a la izquierda y paneles a la derecha ---------- */
   @media (orientation: landscape) and (max-height: 600px){
     body{flex-direction:row}
@@ -327,8 +403,12 @@
     <button data-go="vBrujula"><b>🧭</b>Brújula<small>orientación de fachadas, placas, antenas</small></button>
     <button data-go="vPintura"><b>🎨</b>Pintura<small>cuántos litros y botes comprar</small></button>
     <button data-go="vSono"><b>🔊</b>Sonómetro<small>nivel de ruido aproximado</small></button>
+    <button data-go="vHum"><b>〰️</b>Zumbidos<small>frecuencia de un ruido grave y a qué horas suena</small></button>
+    <button data-go="vCol"><b>🖌️</b>Colores<small>captar, comparar, paletas y carta RAL</small></button>
+    <button data-go="vCalc"><b>🧮</b>Calculadoras<small>estándar, científica y económica</small></button>
     <button data-go="vConv"><b>⇄</b>Conversor<small>pulgadas, galones, psi, pendientes…</small></button>
     <button data-go="vTablas"><b>📋</b>Tablas<small>brocas, tacos, tornillos, secado, lijas</small></button>
+    <button data-go="vElec"><b>⚡</b>Electricidad<small>vatios, alargadores, cables, cuadro, bombillas, pilas</small></button>
   </div></div>
 </section>
 
@@ -380,6 +460,32 @@
   <div class="scroll" id="tbBody"></div>
 </section>
 
+<!-- ============ ELECTRICIDAD ============ -->
+<section class="view" id="vElec">
+  <div class="bar"><button class="btn" data-back>←</button><h2>⚡ Electricidad</h2><button class="btn" data-help="electricidad">?</button></div>
+  <div class="seg" id="elTabs"><button data-t="calc">Calculadoras</button><button data-t="casa">En casa</button><button data-t="cons">Bombillas, pilas</button></div>
+  <div class="scroll" id="elBody"></div>
+</section>
+
+<!-- ============ CALCULADORAS, ZUMBIDOS Y COLORES ============ -->
+<section class="view" id="vCalc">
+  <div class="bar"><button class="btn" data-back>←</button><h2>🧮 Calculadoras</h2><button class="btn" data-help="calculadoras">?</button></div>
+  <div class="seg tabs" id="caTabs"><button data-t="std">Estándar</button><button data-t="sci">Científica</button><button data-t="eco">Económica</button></div>
+  <div class="scroll" id="caBody"></div>
+</section>
+
+<section class="view" id="vHum">
+  <div class="bar"><button class="btn" data-back>←</button><h2>〰️ Zumbidos</h2><button class="btn pri" id="hmGo">▶ Escuchar</button><button class="btn" data-help="zumbidos">?</button></div>
+  <div class="seg tabs" id="hmTabs"><button data-t="busca">Buscar</button><button data-t="vigila">Vigilar</button><button data-t="log">Registro</button></div>
+  <div class="scroll" id="hmBody"></div>
+</section>
+
+<section class="view" id="vCol">
+  <div class="bar"><button class="btn" data-back>←</button><h2>🖌️ Colores</h2><button class="btn" data-help="colores">?</button></div>
+  <div class="seg tabs" id="coTabs"><button data-t="capta">Captar</button><button data-t="mis">Mis colores</button><button data-t="pal">Paleta</button><button data-t="ral">RAL</button></div>
+  <div class="scroll" id="coBody"></div>
+</section>
+
 <!-- ============ GUARDADAS ============ -->
 <section class="view" id="vGuardadas">
   <div class="bar"><h2>💾 Medidas guardadas</h2><button class="btn danger" id="gdClear">Borrar todas</button><button class="btn" data-help="guardadas" title="Ayuda">?</button></div>
@@ -419,13 +525,16 @@
 
 <!-- Modal genérico -->
 <div class="modal" id="modal"><div class="box"><h3 id="mTitle"></h3><p id="mText"></p><div class="row" id="mBtns"></div></div></div>
+<div id="hmDark" hidden><div id="hmDarkT"></div></div>
+<div id="coFull" hidden><div id="coCtl"></div></div>
+<input type="file" id="coCam" accept="image/*" capture="environment" hidden><input type="file" id="coGal" accept="image/*" hidden>
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept="application/json,.json" hidden>
 
 <script>
 'use strict';
 /* ================= BASE ================= */
-const APP = 'caja-herramientas', VERSION = '1.5.0';
+const APP = 'caja-herramientas', VERSION = '1.7.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
@@ -482,7 +591,8 @@ async function keepAwake(on){
 
 /* ================= NAVEGACIÓN ================= */
 let current = null;
-const NAV_PARENT = { vPlomada: 'vHerr', vBrujula: 'vHerr', vPintura: 'vHerr', vSono: 'vHerr', vConv: 'vHerr', vTablas: 'vHerr', vIdeas: 'vMas', vManual: 'vMas' };
+const needAwake = () => ['vRegla', 'vNivel', 'vPlomada', 'vBrujula', 'vSono'].includes(current) || HU.on || !$('#coFull').hidden;
+const NAV_PARENT = { vPlomada: 'vHerr', vBrujula: 'vHerr', vPintura: 'vHerr', vSono: 'vHerr', vConv: 'vHerr', vTablas: 'vHerr', vElec: 'vHerr', vCalc: 'vHerr', vHum: 'vHerr', vCol: 'vHerr', vIdeas: 'vMas', vManual: 'vMas' };
 function show(id){
   if (current === id) return;
   const prev = current; current = id;
@@ -492,7 +602,8 @@ function show(id){
   if (prev === 'vFoto' && typeof fpCloseCam === 'function') fpCloseCam();
   if (id === 'vNivel' || id === 'vPlomada') startSensors(); else stopSensors();
   if (prev === 'vNivel' && typeof levelSoundOff === 'function') levelSoundOff();
-  keepAwake(['vRegla', 'vNivel', 'vPlomada', 'vBrujula', 'vSono'].includes(id));
+  if (prev === 'vHum' && !HU.rec) huStop();
+  keepAwake(needAwake());
   if (id === 'vRegla') requestAnimationFrame(drawRuler);
   if (id === 'vPlomada') startCamera();
   if (prev === 'vBrujula') bjStop();
@@ -501,6 +612,10 @@ function show(id){
   if (id === 'vPintura') ptRender();
   if (id === 'vConv') cvRender();
   if (id === 'vTablas') tbRender();
+  if (id === 'vElec') elRender();
+  if (id === 'vCalc') caRender();
+  if (id === 'vHum') hmRender();
+  if (id === 'vCol') coRender();
   if (id === 'vFoto') { fpRenderPanel(); requestAnimationFrame(fpDraw); }
   if (id === 'vGuardadas') renderMeas();
   if (id === 'vMas') renderMas();
@@ -510,7 +625,7 @@ function show(id){
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { keepAwake(['vRegla', 'vNivel', 'vPlomada'].includes(current)); if (current === 'vPlomada') startCamera(); }
+  if (document.visibilityState === 'visible') { keepAwake(needAwake()); if (current === 'vPlomada') startCamera(); }
   else if (current === 'vPlomada') stopCamera();
 });
 
@@ -1053,7 +1168,7 @@ function renderMas(){
     <div class="sec"><h3>Otros</h3>
       <button class="link" data-help="inicio">📖 Manual de uso <span>›</span></button>
       <button class="link" id="goIdeas">💡 Ideas de mejora <span>${IDEAS.filter(i => !i.done).length} pendientes ›</span></button>
-      <div class="link soon">🎨 Colores y muestrarios <span>próximamente</span></div>
+      <a class="link" href="tarjeta-de-referencia.pdf" download="Tarjeta de referencia.pdf">🏁 Tarjeta de referencia para imprimir <span>PDF ⬇</span></a>
       <p>Caja de herramientas v${VERSION}. Los datos se guardan solo en este dispositivo, en una base de datos propia («${DB_NAME}») que no toca las de tus otras apps.</p>
     </div>`;
 }
@@ -1078,7 +1193,7 @@ $('#masBody').addEventListener('change', e => {
 
 // --- Copia de seguridad (archivo JSON) ---
 async function backup(){
-  const data = { app: APP, version: VERSION, date: new Date().toISOString(), settings: S, calib: CAL, measures: MEAS, ideas: IDEAS };
+  const data = { app: APP, version: VERSION, date: new Date().toISOString(), settings: S, calib: CAL, measures: MEAS, ideas: IDEAS, elec: EL, paint: PT, calc: CA, hum: { ...HM, A: null, B: null }, colors: CO };
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const name = `caja-herramientas-${new Date().toISOString().slice(0, 10)}.json`;
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -1091,10 +1206,15 @@ $('#fileIn').addEventListener('change', async e => {
   try {
     const d = JSON.parse(await f.text());
     if (d.app !== APP) throw new Error('no es una copia de esta app');
-    const ok = await ask('Restaurar copia', `Copia del ${esc(nowStr(d.date))}: ${d.measures?.length || 0} medidas y ${d.ideas?.length || 0} ideas.<br>Sustituirá los datos actuales de este dispositivo.`, [{ label: 'Cancelar', value: false }, { label: 'Restaurar', value: true, pri: true }]);
+    const ok = await ask('Restaurar copia', `Copia del ${esc(nowStr(d.date))}: ${d.measures?.length || 0} medidas, ${d.colors?.list?.length || 0} colores, ${d.hum?.ses?.length || 0} vigilancias y ${d.ideas?.length || 0} ideas.<br>Sustituirá los datos actuales de este dispositivo.`, [{ label: 'Cancelar', value: false }, { label: 'Restaurar', value: true, pri: true }]);
     if (!ok) return;
     S = { ...DEF_S, ...d.settings }; MEAS = d.measures || []; IDEAS = d.ideas || [];
     if (d.calib) CAL = d.calib;
+    if (d.elec && typeof d.elec === 'object') { EL = { ...DEF_EL, ...d.elec, items: Array.isArray(d.elec.items) ? d.elec.items : [] }; await saveEL(); }
+    if (d.paint && typeof d.paint === 'object') { PT = { ...JSON.parse(JSON.stringify(DEF_PT)), ...d.paint }; await savePT(); }
+    if (d.calc && typeof d.calc === 'object') { CA = { ...DEF_CA, ...d.calc, hist: Array.isArray(d.calc.hist) ? d.calc.hist : [] }; await saveCA(); }
+    if (d.hum && typeof d.hum === 'object' && !HU.rec) { hmLoad(d.hum); await saveHM(); }
+    if (d.colors && typeof d.colors === 'object') { coLoad(d.colors); await saveCO(); }
     await Promise.all([kvSet('settings', S), kvSet('calib', CAL), kvSet('measures', MEAS), kvSet('ideas', IDEAS)]);
     META.changes = 0; await kvSet('meta', META);
     applyTheme(); renderMas(); toast('Copia restaurada');
@@ -1102,12 +1222,12 @@ $('#fileIn').addEventListener('change', async e => {
 });
 async function maybeAskBackup(){
   if (!STARTED_WITH_DATA) return;
-  const hasData = MEAS.length || IDEAS.length || CAL.ruler || CAL.level.done;
+  const hasData = CO.list.length || HM.ses.length || MEAS.length || IDEAS.length || CAL.ruler || CAL.level.done;
   if (!hasData) return;
   const months = META.lastBackup ? (Date.now() - META.lastBackup) / (30.44 * 86400e3) : Infinity;
   if (months < S.backupMonths && META.changes < S.backupChanges) return;
   const why = !META.lastBackup ? 'Aún no has hecho ninguna copia.' : (META.changes >= S.backupChanges ? `Hay ${META.changes} cambios desde la última copia.` : 'Ha pasado tiempo desde la última copia.');
-  const r = await ask('¿Hacer copia de seguridad?', why + '<br>Se descargará un archivo con tus medidas, calibraciones e ideas.', [{ label: 'Ahora no', value: false }, { label: 'Hacer copia', value: true, pri: true }]);
+  const r = await ask('¿Hacer copia de seguridad?', why + '<br>Se descargará un archivo con tus medidas, colores, calibraciones e ideas.', [{ label: 'Ahora no', value: false }, { label: 'Hacer copia', value: true, pri: true }]);
   if (r) backup();
 }
 
@@ -1978,6 +2098,582 @@ function tbRender(){
     <p>La «pulgada» de fontanería no es el diámetro real: por eso una rosca de 1/2″ mide unos 21 mm.</p></details>`;
 }
 
+// ---------- ELECTRICIDAD ----------
+// Datos de vivienda: Reglamento electrotécnico para baja tensión (ITC-BT-19, 25 y 27) y su guía técnica.
+const DEF_EL = { tab: 'calc', v: 230, w: '2000', a: '', last: 'w', items: [{ n: 'Radiador', w: 2000, c: 1 }], max: 3500, maxR: 1000, roll: false, len: 10, sec: 1.5, cw: '100', ch: '4', cd: '30', cp: '0,15', dl: '20', di: '16', ds: 2.5, ip1: 4, ip2: 4, cas: 'E27', pil: 'AA (LR6)' };
+let EL = { ...DEF_EL };
+const saveEL = () => kvSet('elec', EL).catch(() => {});
+const RHO = 0.0192;   // Ω·mm²/m del cobre a 40 °C: reproduce la tabla de longitudes de la guía del reglamento
+const caida = (l, i, s) => 2 * l * i * RHO / s;
+const EL_AP = [['Hervidor', 2200], ['Horno', 2500], ['Microondas', 1200], ['Tostadora', 900], ['Cafetera', 1200], ['Freidora de aire', 1500], ['Frigorífico', 150], ['Lavadora', 2200], ['Lavavajillas', 2000], ['Secadora', 2300], ['Plancha', 2400], ['Secador de pelo', 2000], ['Aspirador', 800], ['Radiador', 2000], ['Termo', 1500], ['Aire acond. portátil', 1000], ['Televisor', 100], ['Ordenador', 200], ['Portátil', 65], ['Lámpara LED', 10], ['Taladro', 700], ['Amoladora', 1000], ['Sierra circular', 1400], ['Otro aparato', 500]];
+const EL_CIR = [['C1', 'Iluminación', 10, '1,5', 30], ['C2', 'Enchufes de uso general y frigorífico', 16, '2,5', 20], ['C3', 'Cocina y horno', 25, '6', 2], ['C4', 'Lavadora, lavavajillas y termo', 20, '4', 3], ['C5', 'Enchufes de baño y encimera de cocina', 16, '2,5', 6], ['C8', 'Calefacción eléctrica', 25, '6', '–'], ['C9', 'Aire acondicionado', 25, '6', '–'], ['C10', 'Secadora', 16, '2,5', 1], ['C11', 'Automatización y domótica', 10, '1,5', '–']];
+const EL_IP1 = ['Sin protección', 'Objetos de 50 mm o más (una mano)', 'Objetos de 12,5 mm o más (un dedo)', 'Objetos de 2,5 mm o más (una herramienta)', 'Objetos de 1 mm o más (un alambre)', 'Polvo: puede entrar algo, sin dañar', 'Polvo: no entra nada'];
+const EL_IP2 = ['Sin protección', 'Goteo vertical', 'Goteo con el aparato inclinado hasta 15°', 'Lluvia fina, hasta 60° de la vertical', 'Salpicaduras desde cualquier lado', 'Chorros de agua', 'Chorros fuertes de agua', 'Inmersión temporal (1 m, 30 min)', 'Inmersión continua, según el fabricante', 'Chorros a alta presión y temperatura'];
+// casquillos: [nombre, medida mm, tipo (r rosca · p patillas · b bayoneta), tensión, uso]
+const EL_CAS = [['E27', 27, 'r', '230 V', 'Rosca gorda: la bombilla normal'], ['E14', 14, 'r', '230 V', 'Rosca fina: lámparas de mesa, apliques, campanas'], ['GU10', 10, 'g', '230 V', 'Foco empotrado, dos patas gruesas que giran'], ['GU5.3 (MR16)', 5.33, 'p', '12 V', 'Foco con transformador, dos agujas'], ['G9', 9, 'p', '230 V', 'Cápsula pequeña con dos lazos'], ['G4', 4, 'p', '12 V', 'Cápsula muy pequeña, dos agujas'], ['G13', 13, 'p', '230 V', 'Tubo T8 (26 mm de grueso)'], ['G5', 5, 'p', '230 V', 'Tubo T5 (16 mm de grueso)'], ['B22', 22, 'b', '230 V', 'Bayoneta: Reino Unido y lámparas antiguas']];
+// pilas: [nombre, otros nombres, V, Ø o ancho, alto, tipo (c cilindro · b botón · q cuadrada), fondo]
+const EL_PIL = [['AA (LR6)', 'R6, Mignon', 1.5, 14.5, 50.5, 'c'], ['AAA (LR03)', 'R03, Micro', 1.5, 10.5, 44.5, 'c'], ['C (LR14)', 'R14, Baby', 1.5, 26.2, 50, 'c'], ['D (LR20)', 'R20, Mono', 1.5, 34.2, 61.5, 'c'], ['9 V (6LR61)', 'de petaca pequeña, PP3', 9, 26.5, 48.5, 'q'], ['N (LR1)', 'Lady', 1.5, 12, 30.2, 'c'], ['23A', 'A23, MN21, 8LR932', 12, 10.3, 28.5, 'c'], ['27A', 'A27, MN27', 12, 8, 28.2, 'c'], ['CR123A', 'CR17345', 3, 17, 34.5, 'c'], ['CR2032', '', 3, 20, 3.2, 'b'], ['CR2025', '', 3, 20, 2.5, 'b'], ['CR2016', '', 3, 20, 1.6, 'b'], ['CR2450', '', 3, 24.5, 5, 'b'], ['CR1632', '', 3, 16, 3.2, 'b'], ['CR1620', '', 3, 16, 2, 'b'], ['CR1220', '', 3, 12.5, 2, 'b'], ['LR44', 'A76, AG13, 357 (SR44)', 1.5, 11.6, 5.4, 'b'], ['LR43', 'AG12, 186', 1.5, 11.6, 4.2, 'b'], ['LR54', 'AG10, 189, LR1130', 1.5, 11.6, 3.05, 'b'], ['LR41', 'AG3, 192', 1.5, 7.9, 3.6, 'b']];
+const elIn = (k, l, extra = '') => `<label>${l}<input inputmode="decimal" autocomplete="off" data-e="${k}" value="${esc(EL[k])}" ${extra}></label>`;
+const elSel = (k, l, opts) => `<label>${l}<select data-e="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(EL[k]) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+const cab = (c1, c2) => `<span class="cab" style="background:${c2 ? `repeating-linear-gradient(135deg,${c1} 0 6px,${c2} 6px 12px)` : c1}"></span>`;
+const SECS = [['0.75', '0,75 mm²'], ['1', '1 mm²'], ['1.5', '1,5 mm²'], ['2.5', '2,5 mm²'], ['4', '4 mm²'], ['6', '6 mm²'], ['10', '10 mm²']];
+function elRender(){
+  document.querySelectorAll('#elTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === EL.tab));
+  $('#elBody').innerHTML = { calc: elCalcHtml, casa: elCasaHtml, cons: elConsHtml }[EL.tab]();
+  if (EL.tab === 'calc') elUpd(); if (EL.tab === 'cons') elCons();
+}
+const elCalcHtml = () => `
+  <div class="pt-sec"><h3>Vatios y amperios</h3>
+    <div class="pt-grid">${elSel('v', 'Tensión', [[230, '230 V (casa)'], [400, '400 V trifásica'], [12, '12 V'], [24, '24 V'], [5, '5 V (USB)']])}${elIn('w', 'Vatios (W)')}${elIn('a', 'Amperios (A)')}</div>
+    <div class="el-out" id="elO1"></div></div>
+  <div class="pt-sec"><h3>¿Puedo enchufarlo todo aquí?</h3>
+    <div class="hint" style="margin-bottom:6px">Para una regleta, un alargador o un enchufe. Los vatios vienen en la placa del aparato: cámbialos por los del tuyo.</div>
+    <div id="elItems"></div>
+    <select id="elAdd" style="margin:2px 0 8px"><option value="">+ Añadir un aparato…</option>${EL_AP.map(([n, w], i) => `<option value="${i}">${n} (${w} W)</option>`).join('')}</select>
+    <div class="pt-grid">${elIn('max', 'Máximo de su etiqueta (W)')}${elIn('len', 'Largo del cable (m)')}${elSel('sec', 'Grosor del cable', SECS.slice(0, 4))}</div>
+    <label class="el-ck"><input type="checkbox" data-e="roll" ${EL.roll ? 'checked' : ''}> El cable está enrollado, aunque sea en parte</label>
+    <div class="pt-grid" id="elRoll" ${EL.roll ? '' : 'hidden'}>${elIn('maxR', 'Máximo enrollado (W)')}</div>
+    <div class="el-out" id="elO2"></div></div>
+  <div class="pt-sec"><h3>Lo que gasta y lo que cuesta</h3>
+    <div class="pt-grid">${elIn('cw', 'Vatios (W)')}${elIn('ch', 'Horas al día')}${elIn('cd', 'Días al mes')}</div>
+    <div class="pt-grid" style="margin-top:6px">${elIn('cp', 'Precio del kWh (€)')}</div>
+    <div class="el-out" id="elO3"></div></div>
+  <div class="pt-sec"><h3>Largo máximo de un cable</h3>
+    <div class="pt-grid">${elIn('di', 'Amperios (A)')}${elSel('ds', 'Grosor del cable', SECS)}${elIn('dl', 'Largo (m)')}</div>
+    <div class="el-out" id="elO4"></div></div>`;
+function elItems(){
+  $('#elItems').innerHTML = EL.items.map((x, i) => `<div class="el-it"><input data-i="${i}" data-f="n" value="${esc(x.n)}" aria-label="Aparato"><input inputmode="decimal" data-i="${i}" data-f="w" value="${esc(x.w)}" aria-label="Vatios"><span>W ×</span><input inputmode="numeric" data-i="${i}" data-f="c" value="${esc(x.c)}" aria-label="Cantidad"><button class="x" data-del="${i}" aria-label="Quitar ${esc(x.n)}">✕</button></div>`).join('') || '<div class="hint" style="margin-bottom:6px">Añade los aparatos que quieres conectar a la vez.</div>';
+}
+const elMsg = (k, h) => `<div class="el-${k}">${h}</div>`;
+const aTxt = a => fmt(a, a < 10 ? 2 : 1) + ' A';
+function elUpd(skip){
+  if (!skip) elItems();
+  const V = num(EL.v), tri = V === 400, f = tri ? Math.sqrt(3) * 400 : V;
+  let W = num(EL.w), A = num(EL.a);
+  if (EL.last === 'w') { A = W / f; EL.a = W ? fmt(A, 2) : ''; const e = $('[data-e=a]'); if (document.activeElement !== e) e.value = EL.a; }
+  else { W = A * f; EL.w = A ? String(Math.round(W * 10) / 10).replace('.', ',') : ''; const e = $('[data-e=w]'); if (document.activeElement !== e) e.value = EL.w; }
+  $('#elO1').innerHTML = W > 0 ? `<b>${fmt(W, W < 100 ? 1 : 0)} W = ${aTxt(A)}</b>` + (V === 230
+    ? (A <= 10 ? elMsg('ok', 'Cabe en cualquier enchufe normal de 16 A.')
+      : A <= 16 ? elMsg('ok', 'Cabe en un enchufe normal de 16 A (3680 W), él solo. Si va a estar horas encendido, mejor directo a la pared, sin alargador.')
+      : A <= 25 ? elMsg('mal', `Demasiado para un enchufe normal: necesita un circuito propio, con automático de ${A <= 20 ? '20 A y cable de 4' : '25 A y cable de 6'} mm² como mínimo.`)
+      : elMsg('mal', 'Pasa de lo que admite un circuito doméstico corriente (25 A). Consulta con un instalador.')) : tri ? '<div class="hint">Trifásica, con carga equilibrada.</div>' : '<div class="hint">En baja tensión, los mismos vatios son muchos más amperios: hacen falta cables más gruesos.</div>') + '<div class="hint">En motores y fluorescentes los amperios reales son algo más altos.</div>' : '';
+  const sum = EL.items.reduce((s, x) => s + num(x.w) * (num(x.c) || 0), 0), lab = Math.min(3680, num(EL.roll ? EL.maxR : EL.max)), I = sum / 230, d = caida(num(EL.len), I, num(EL.sec)), pc = d / 230 * 100;
+  $('#elO2').innerHTML = sum ? `<b>${fmt(sum, 0)} W · ${aTxt(I)}</b><div class="el-bar"><i style="width:${Math.min(100, lab ? sum / lab * 100 : 100)}%;background:${sum > lab ? 'var(--bad)' : sum > lab * .8 ? 'var(--accent)' : 'var(--ok)'}"></i></div>`
+    + (!lab ? elMsg('mal', 'Escribe el máximo que pone en la etiqueta.') : sum > lab ? elMsg('mal', `<b>No.</b> Te pasas ${fmt(sum - lab, 0)} W del máximo${EL.roll ? ' con el cable enrollado. Desenróllalo entero o quita aparatos.' : (num(EL.max) > 3680 && sum > 3680 ? ': un enchufe de 16 A no da más de 3680 W.' : '. Quita aparatos o repártelos en otro circuito.')}`)
+      : sum > lab * .8 ? elMsg('ojo', 'Sí, pero va justo. No lo dejes así durante horas y toca el cable y la clavija: si queman, desconecta.') : elMsg('ok', 'Sí, con margen.'))
+    + (num(EL.len) > 0 ? `<div class="hint">En ${esc(EL.len)} m de cable se pierden ${fmt(d, 1)} V (${fmt(pc, 1)} %).${pc > 3 ? ' Es mucho: mejor un cable más corto o más grueso.' : ''}</div>` : '') + '<div class="hint">Cuenta también lo que ya esté conectado en ese circuito: el automático suele ser de 16 A para todos sus enchufes.</div>' : '';
+  const kd = num(EL.cw) / 1000 * num(EL.ch), km = kd * num(EL.cd), p = num(EL.cp);
+  $('#elO3').innerHTML = km ? `<b>${fmt(km * p, 2)} € al mes</b> · ${fmt(km, 1)} kWh<div>${fmt(km * p * 12, 2)} € al año · ${fmt(km * 12, 0)} kWh</div><div class="hint">Pon el precio de tu factura, con los impuestos si quieres el coste final. Los aparatos con termostato (frigorífico, radiador, horno) no gastan su máximo todo el rato.</div>` : '';
+  const i4 = num(EL.di), s4 = num(EL.ds), l4 = num(EL.dl), mx = i4 ? 0.03 * 230 * s4 / (2 * i4 * RHO) : 0, d4 = caida(l4, i4, s4), min = i4 <= 10 ? 1.5 : i4 <= 16 ? 2.5 : i4 <= 20 ? 4 : i4 <= 25 ? 6 : 0;
+  $('#elO4').innerHTML = i4 && s4 ? `<b>Hasta ${fmt(Math.floor(mx), 0)} m</b> <span class="hint">con una caída del 3 %, el máximo en viviendas</span>` + (l4 ? `<div>En ${esc(EL.dl)} m: ${fmt(d4, 1)} V, el ${fmt(d4 / 2.3, 1)} %.</div>` : '') + (!min ? elMsg('mal', 'Más de 25 A: que lo calcule un instalador.') : s4 < min ? elMsg('mal', `Para ${esc(EL.di)} A en una instalación fija de vivienda hacen falta al menos ${String(min).replace('.', ',')} mm².`) : elMsg('ok', 'El grosor llega para esos amperios en una instalación de vivienda corriente (cobre, en tubo empotrado).')) : '';
+}
+const elCasaHtml = () => `
+  <details class="tb" open><summary>⚠ Antes de tocar nada</summary>
+    <ol class="el-ol"><li><b>Baja el automático</b> del circuito, y mejor el general. El interruptor de la pared no basta.</li><li><b>Avisa</b> a los de casa, o pega una nota en el cuadro.</li><li><b>Comprueba que no hay tensión</b> con un comprobador de dos puntas, probándolo antes en un enchufe que funcione. El destornillador buscapolos puede engañar.</li><li>Mide todos los hilos entre sí, no solo la fase.</li><li>Manos y suelo secos, calzado con suela y herramienta aislada.</li></ol>
+    <p>Cambiar una lámpara, un enchufe o un interruptor por otro igual es bricolaje. Añadir circuitos, tocar el cuadro o la instalación del baño es trabajo de un <b>instalador autorizado</b>.</p>
+    <p><b>Llama ya a un profesional</b> si huele a quemado, hay enchufes calientes o ennegrecidos, chispas, o notas calambre al tocar un grifo o un electrodoméstico.</p>
+    <p><b>Si alguien se electrocuta:</b> no lo toques, corta la corriente y llama al 112.</p></details>
+  <details class="tb"><summary>Colores de los cables</summary>
+    <table class="ref-t"><tr><th>Color</th><th>Qué es</th></tr>
+    <tr><td>${cab('#7cc4ee')} Azul claro</td><td><b>Neutro</b></td></tr><tr><td>${cab('#3fae49', '#f7d417')} Verde y amarillo</td><td><b>Tierra</b> (protección). Nunca para otra cosa</td></tr>
+    <tr><td>${cab('#7a4a21')} Marrón</td><td><b>Fase</b></td></tr><tr><td>${cab('#1b1b1b')} Negro</td><td><b>Fase</b></td></tr><tr><td>${cab('#9aa0a6')} Gris</td><td><b>Fase</b> (la tercera, en trifásica; también se ve en la vuelta de un interruptor)</td></tr></table>
+    <p>⚠ <b>No te fíes solo del color.</b> En casas antiguas, o con arreglos de aficionado, puede haber cualquier cosa: un azul puede llevar tensión. Mide siempre.</p>
+    <p>En un interruptor se corta la fase, nunca el neutro: el hilo que va del interruptor a la lámpara tiene tensión cuando está encendida. En corriente continua (12 V, USB) el rojo es positivo y el negro, negativo.</p></details>
+  <details class="tb"><summary>Circuitos de una vivienda</summary>
+    <table class="ref-t"><tr><th></th><th>Para qué</th><th>Auto­mático</th><th>Cable</th><th>Puntos máx.</th></tr>${EL_CIR.map(c => `<tr><td><b>${c[0]}</b></td><td>${c[1]}</td><td>${c[2]} A</td><td>${c[3]} mm²</td><td>${c[4]}</td></tr>`).join('')}</table>
+    <p>Mínimos del reglamento actual (ITC-BT-25). C6, C7 y C12 son circuitos añadidos cuando hay más puntos; C13 es la recarga del coche eléctrico.</p>
+    <p>En C4 se admite separar cada aparato en su propio circuito, con automático de 16 A. Las viviendas anteriores a 2003 suelen tener menos circuitos y cables más finos.</p>
+    <p>⚠ <b>El automático protege al cable, no al aparato.</b> Si salta, no lo cambies por uno de más amperios: el cable podría arder.</p></details>
+  <details class="tb"><summary>El cuadro y qué hacer si salta</summary>
+    <table class="ref-t"><tr><th>Pieza</th><th>Para qué sirve</th></tr><tr><td><b>General (IGA)</b></td><td>Corta toda la casa. Mínimo 25 A</td></tr><tr><td><b>Diferencial</b></td><td>Salva vidas: corta si se escapa corriente, por ejemplo a través de una persona. 30 mA, con botón «T» de prueba</td></tr><tr><td><b>Automáticos (PIA)</b></td><td>Uno por circuito: cortan si hay demasiado consumo o un cortocircuito</td></tr><tr><td><b>Sobretensiones</b></td><td>Protege los aparatos de picos. No está en todas las casas</td></tr></table>
+    <p><b>Salta el diferencial:</b> baja todos los automáticos, sube el diferencial y ve subiéndolos de uno en uno. El que lo haga saltar tiene la avería. Desenchufa todo lo de ese circuito y prueba los aparatos uno a uno: suelen ser los que llevan agua o resistencia. Si salta sin nada enchufado, llama a un electricista.</p>
+    <p><b>Salta un automático:</b> demasiadas cosas a la vez en ese circuito, o un cortocircuito. Desenchufa y vuelve a subirlo. Si salta al instante, no insistas.</p>
+    <p><b>Se va la luz y en el cuadro no ha saltado nada:</b> puede ser el contador, por pasarte de la potencia contratada, o un corte de la zona.</p>
+    <p>Pulsa el botón «T» del diferencial una vez al mes, salvo que el fabricante indique otra cosa. Si no salta, hay que cambiarlo.</p>
+    <table class="ref-t"><tr><th>General</th><th>Potencia que admite</th></tr><tr><td>25 A</td><td>5750 W</td></tr><tr><td>32 A</td><td>7360 W</td></tr><tr><td>40 A</td><td>9200 W</td></tr><tr><td>50 A</td><td>11.500 W</td></tr><tr><td>63 A</td><td>14.490 W</td></tr></table></details>
+  <details class="tb"><summary>Zonas del baño</summary>
+    <table class="ref-t"><tr><th>Zona</th><th>Dónde</th><th>Qué se puede poner</th></tr>
+    <tr><td><b>0</b></td><td>Dentro de la bañera o el plato</td><td>Nada, salvo aparatos hechos para ello (IPX7)</td></tr>
+    <tr><td><b>1</b></td><td>Encima, hasta 2,25 m de alto</td><td>Ni enchufes ni interruptores. Solo aparatos fijos permitidos, IPX4 como mínimo</td></tr>
+    <tr><td><b>2</b></td><td>60 cm alrededor de la zona 1</td><td>Ni enchufes ni interruptores normales. Luces y calefactores fijos IPX4 con diferencial de 30 mA</td></tr>
+    <tr><td><b>3</b></td><td>Los 2,40 m siguientes</td><td>Enchufes con diferencial de 30 mA</td></tr></table>
+    <p>Un enchufe normal debe quedar, por tanto, <b>a más de 60 cm del borde</b> de la bañera o la ducha. En duchas de obra sin plato, la zona 1 se mide desde la ducha: 60 cm con rociador fijo y 1,20 m con mango. Resumen de la ITC-BT-27: para obras, consulta a un instalador.</p></details>
+  <details class="tb"><summary>Alargadores y regletas</summary>
+    <ul class="el-ol"><li><b>Desenrolla el cable entero</b> si vas a conectar algo potente. Enrollado se calienta y aguanta mucho menos: típicamente 1000-1200 W, frente a 3000-3500 W extendido. Lo dice su etiqueta.</li><li>Nunca enchufes un alargador en otro, ni una regleta en otra.</li><li>Radiadores, hornos, lavadoras y termos, directos a la pared.</li><li>No lo tapes con alfombras ni lo pilles con puertas o muebles.</li><li>Para el exterior: IP44 como mínimo y cable de goma (H07RN-F).</li><li>Si la clavija baila, el plástico amarillea o quema al tacto, tíralo.</li></ul>
+    <p>Usa «¿Puedo enchufarlo todo aquí?», en Calculadoras.</p></details>`;
+const elConsHtml = () => `
+  <div class="pt-sec"><h3>Bombillas y casquillos</h3><div class="el-two"><div>${elSel('cas', 'Casquillo', EL_CAS.map(c => [c[0], c[0]]))}<div class="el-out" id="elO5"></div></div><div class="el-dib" id="elD1"></div></div></div>
+  <div class="pt-sec"><h3>Pilas</h3><div class="el-two"><div>${elSel('pil', 'Pila', EL_PIL.map(c => [c[0], c[0]]))}<div class="el-out" id="elO6"></div></div><div class="el-dib" id="elD2"></div></div>
+    <div class="hint" id="elReal"></div></div>
+  <div class="pt-sec"><h3>Grados IP (polvo y agua)</h3><div class="pt-grid" style="grid-template-columns:1fr 1fr">${elSel('ip1', 'Primera cifra: sólidos', EL_IP1.map((t, i) => [i, `${i} · ${t}`]))}${elSel('ip2', 'Segunda cifra: agua', EL_IP2.map((t, i) => [i, `${i} · ${t}`]))}</div><div class="el-out" id="elO7"></div></div>
+  <details class="tb"><summary>Vatios antiguos y lúmenes</summary>
+    <table class="ref-t"><tr><th>Incandescente</th><th>Lúmenes</th><th>LED aprox.</th></tr><tr><td>25 W</td><td>250 lm</td><td>3 W</td></tr><tr><td>40 W</td><td>470 lm</td><td>5 W</td></tr><tr><td>60 W</td><td>806 lm</td><td>8 W</td></tr><tr><td>75 W</td><td>1055 lm</td><td>10 W</td></tr><tr><td>100 W</td><td>1521 lm</td><td>13 W</td></tr></table>
+    <p>Compara <b>lúmenes</b>, no vatios: los vatios son lo que gasta, los lúmenes lo que alumbra. No pongas una bombilla de más vatios reales que los que marca la lámpara.</p></details>
+  <details class="tb"><summary>Color de la luz</summary>
+    <table class="ref-t"><tr><th>Kelvin</th><th>Tono</th><th>Para</th></tr><tr><td>${cab('#ffd29b')} 2700 K</td><td>Cálida</td><td>Salón, dormitorio</td></tr><tr><td>${cab('#ffe0bd')} 3000 K</td><td>Cálida, algo más blanca</td><td>Salón, baño</td></tr><tr><td>${cab('#fff1e0')} 4000 K</td><td>Neutra</td><td>Cocina, baño, taller</td></tr><tr><td>${cab('#e6efff')} 6500 K</td><td>Fría, como un día nublado</td><td>Garaje, trastero</td></tr></table>
+    <p>Para ver bien los colores (cocina, taller, pintura) busca un índice CRI o Ra de 90 o más. Con regulador, la bombilla debe poner «regulable»; si no, parpadea o zumba.</p></details>
+  <details class="tb"><summary>Todas las pilas</summary>
+    <table class="ref-t"><tr><th>Pila</th><th>También</th><th>V</th><th>Medida (mm)</th></tr>${EL_PIL.map(p => `<tr><td><b>${p[0]}</b></td><td>${p[1] || '–'}</td><td>${String(p[2]).replace('.', ',')}</td><td>${p[5] === 'q' ? `${fmt(p[3], 1)} × 17,5 × ${fmt(p[4], 1)}` : `Ø ${String(p[3]).replace('.', ',')} × ${String(p[4]).replace('.', ',')}`}</td></tr>`).join('')}</table>
+    <p>En las CR las cifras son la medida: CR2032 = 20 mm de diámetro y 3,2 de grueso. No cambies una por otra más fina: puede hacer mal contacto. Las recargables AA y AAA dan 1,2 V y valen casi siempre.</p>
+    <p>⚠ <b>Si un niño se traga una pila de botón, es una urgencia:</b> llama al 112 aunque parezca que está bien. No mezcles pilas nuevas y viejas, y llévalas al contenedor de pilas.</p></details>
+  <details class="tb"><summary>Qué IP necesito</summary>
+    <table class="ref-t"><tr><th>Sitio</th><th>Mínimo orientativo</th></tr><tr><td>Interior seco</td><td>IP20</td></tr><tr><td>Baño, zonas 1 y 2</td><td>IPX4</td></tr><tr><td>Exterior a cubierto o bajo alero</td><td>IP44</td></tr><tr><td>Exterior a la intemperie, o donde se riega</td><td>IP65</td></tr><tr><td>Empotrado en el suelo del jardín</td><td>IP67</td></tr><tr><td>Bajo el agua (fuente, piscina)</td><td>IP68 y tensión de seguridad de 12 V</td></tr></table>
+    <p>Una «X» quiere decir que esa cifra no se ha ensayado: IPX4 solo garantiza el agua.</p></details>`;
+// Dibujos a tamaño real con la calibración de la regla
+function elCons(){
+  const k = ppm(), cal = CAL.ruler && calKeyOK(CAL.ruler.key), sv = (w, h, b) => `<svg width="${(w * k).toFixed(1)}" height="${(h * k).toFixed(1)}" viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor" stroke-width=".4">${b}</svg>`;
+  const c = EL_CAS.find(x => x[0] === EL.cas) || EL_CAS[0], m = c[1];
+  $('#elO5').innerHTML = `<b>${c[0]}</b> · ${c[3]}<div>${c[4]}</div><div class="hint">${c[2] === 'r' || c[2] === 'b' ? `${fmt(m, 0)} mm de diámetro` : `${String(m).replace('.', ',')} mm entre los centros de las patas`}${c[3] === '12 V' ? '. Necesita transformador: nunca directa a 230 V' : ''}</div>`;
+  const R = m / 2 + 1;
+  $('#elD1').innerHTML = c[2] === 'r' ? sv(2 * R, 2 * R, `<circle cx="${R}" cy="${R}" r="${m / 2}"/><circle cx="${R}" cy="${R}" r="${m / 2 - 1.5}" stroke-dasharray="1 1"/><circle cx="${R}" cy="${R}" r="${m / 7}" fill="currentColor"/>`)
+    : c[2] === 'b' ? sv(m + 6, 2 * R, `<circle cx="${m / 2 + 3}" cy="${R}" r="${m / 2}"/><path d="M1 ${R}h2M${m + 3} ${R}h2" stroke-width="2"/><circle cx="${m / 2 - 2}" cy="${R}" r="2"/><circle cx="${m / 2 + 8}" cy="${R}" r="2"/>`)
+    : (() => { const r = c[2] === 'g' ? 2.5 : c[0] === 'G13' ? 1.2 : c[0] === 'G9' ? 1 : .7, w = m + 8; return sv(w, 12, `<circle cx="4" cy="6" r="${r}" fill="currentColor"/><circle cx="${4 + m}" cy="6" r="${r}" fill="currentColor"/><path d="M4 10.5h${m}M4 9.5v2M${4 + m} 9.5v2"/>`); })();
+  const p = EL_PIL.find(x => x[0] === EL.pil) || EL_PIL[0];
+  $('#elO6').innerHTML = `<b>${p[0]}</b> · ${String(p[2]).replace('.', ',')} V<div>${p[1] ? 'También: ' + p[1] : ''}</div><div class="hint">${p[5] === 'q' ? `${fmt(p[3], 1)} × 17,5 × ${fmt(p[4], 1)} mm` : `Ø ${String(p[3]).replace('.', ',')} × ${String(p[4]).replace('.', ',')} mm`}</div>`;
+  $('#elD2').innerHTML = p[5] === 'b' ? sv(p[3] + 1, p[3] + 3 + p[4], `<circle cx="${p[3] / 2 + .5}" cy="${p[3] / 2 + .5}" r="${p[3] / 2}"/><path d="M${p[3] / 2 - 1.5} ${p[3] / 2 + .5}h4M${p[3] / 2 + .5} ${p[3] / 2 - 1.5}v4"/><rect x=".5" y="${p[3] + 2.3}" width="${p[3]}" height="${p[4]}" rx=".5"/>`)
+    : p[5] === 'q' ? sv(p[3] + 1, p[4] + 1, `<rect x=".5" y="2.5" width="${p[3]}" height="${p[4] - 2}" rx="1.5"/><circle cx="7" cy="1.6" r="1.2"/><circle cx="${p[3] - 6}" cy="1.6" r="1.2"/>`)
+    : sv(p[3] + 1, p[4] + 1, `<rect x=".5" y="1.9" width="${p[3]}" height="${p[4] - 1.4}" rx="1"/><rect x="${p[3] / 2 + .5 - p[3] * .18}" y=".5" width="${p[3] * .36}" height="1.4"/><path d="M${p[3] / 2 - 1} ${p[4] * .2}h3M${p[3] / 2 + .5} ${p[4] * .2 - 1.5}v3"/>`);
+  $('#elReal').innerHTML = cal ? 'Los dibujos salen a <b>tamaño real</b>: apoya la pila o la bombilla encima para identificarla.' : '⚠ Para que los dibujos salgan a tamaño real, calibra antes la regla (📏 Regla › Calibrar).';
+  $('#elO7').innerHTML = `<b>IP${EL.ip1}${EL.ip2}</b><div>Sólidos: ${EL_IP1[EL.ip1]}.</div><div>Agua: ${EL_IP2[EL.ip2]}.</div>`;
+}
+$('#elTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; EL.tab = b.dataset.t; saveEL(); elRender(); $('#elBody').scrollTop = 0; });
+$('#elBody').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.i) { EL.items[+t.dataset.i][t.dataset.f] = t.value; }
+  else if (t.dataset.e) { const k = t.dataset.e; EL[k] = t.type === 'checkbox' ? t.checked : t.value; if (k === 'w' || k === 'a') EL.last = k; if (k === 'roll') $('#elRoll').hidden = !EL.roll; }
+  else return;
+  saveEL(); EL.tab === 'cons' ? elCons() : elUpd(true);
+});
+$('#elBody').addEventListener('change', e => { if (e.target.id !== 'elAdd' || e.target.value === '') return; const [n, w] = EL_AP[+e.target.value]; EL.items.push({ n, w, c: 1 }); e.target.value = ''; saveEL(); elUpd(); });
+$('#elBody').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; EL.items.splice(+b.dataset.del, 1); saveEL(); elUpd(); });
+
+// ---------- CALCULADORAS ----------
+const DEF_CA = { tab: 'std', deg: true, ex: '', hist: [], ans: 0, mem: 0, q: 'i', P: '6000', C: '200', N: '36', T: '7', G: '0', S: '0', aq: 'vf', V0: '5000', A: '100', Y: '10', R: '3', VF: '', tin: '7', tae: '', per: 12, tl: 'tin', base: '100', iva: '21', tot: '', il: 'base', pr: '80', dto: '20', pa: '80', pb: '64' };
+let CA = { ...DEF_CA };
+const saveCA = () => kvSet('calc', CA).catch(() => {});
+// Intérprete propio de expresiones: no se usa eval
+function caEval(src, deg = CA.deg, ans = CA.ans){
+  const s = src.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/\s+/g, '');
+  const re = /(\d+\.?\d*|\.\d+)(E[+-]?\d+)?|asin|acos|atan|sin|cos|tan|ln|log|abs|Ans|√|∛|π|e|[-+*/^()!%²]/gy; const T = []; let m;
+  while (re.lastIndex < s.length) { const at = re.lastIndex; m = re.exec(s); if (!m || m.index !== at) throw new Error('No entiendo la operación'); if (/^[\d.]/.test(m[0]) && /^[\d.]/.test(T[T.length - 1] || '')) throw new Error('Hay un número mal escrito'); T.push(m[0]); }
+  let i = 0; const D = deg ? Math.PI / 180 : 1, F = { sin: x => Math.sin(x * D), cos: x => Math.cos(x * D), tan: x => { if (Math.abs(Math.cos(x * D)) < 1e-12) throw new Error('La tangente no existe ahí'); return Math.tan(x * D); }, asin: x => Math.asin(x) / D, acos: x => Math.acos(x) / D, atan: x => Math.atan(x) / D, ln: Math.log, log: Math.log10, abs: Math.abs, '√': Math.sqrt, '∛': Math.cbrt };
+  const fact = n => { if (n < 0 || n > 170 || n !== Math.floor(n)) throw new Error('El factorial pide un entero de 0 a 170'); let r = 1; for (let k = 2; k <= n; k++) r *= k; return r; };
+  const prim = () => { const t = T[i++]; if (t === undefined) throw new Error('Operación incompleta');
+    if (/^[\d.]/.test(t)) return parseFloat(t); if (t === 'π') return Math.PI; if (t === 'e') return Math.E; if (t === 'Ans') return ans;
+    if (t === '(') { const v = add(); if (T[i] === ')') i++; else if (i < T.length) throw new Error('Falta un paréntesis'); return v; }
+    if (F[t]) { if (T[i] === '(') { i++; const v = add(); if (T[i] === ')') i++; return F[t](v); } return F[t](pow()[0]); }
+    throw new Error('Operación incompleta'); };
+  const post = () => { let v = prim(), p = false; for (;;) { if (T[i] === '!') { v = fact(v); i++; } else if (T[i] === '²') { v = v * v; i++; } else if (T[i] === '%') { v /= 100; p = true; i++; } else return [v, p]; } };
+  const pow = () => { const [b, p] = post(); if (T[i] === '^') { i++; return [b ** un()[0], false]; } return [b, p]; };
+  const un = () => { if (T[i] === '-') { i++; return [-un()[0], false]; } if (T[i] === '+') { i++; return un(); } return pow(); };
+  const mul = () => { let [v, p] = un(); for (;;) { const t = T[i]; if (t === '*') { i++; v *= un()[0]; p = false; } else if (t === '/') { i++; const d = un()[0]; if (d === 0) throw new Error('No se puede dividir entre 0'); v /= d; p = false; } else if (t !== undefined && !/^[-+)*/^!%²]$/.test(t)) { v *= pow()[0]; p = false; } else return [v, p]; } };
+  // «200 + 10 %» suma el 10 % de 200, como en las calculadoras de mano
+  const add = () => { let v = mul()[0]; while (T[i] === '+' || T[i] === '-') { const g = T[i++] === '+' ? 1 : -1, [b, p] = mul(); v = p ? v * (1 + g * b) : v + g * b; } return v; };
+  if (!T.length) return null; const v = add(); if (i < T.length) throw new Error('Sobra un paréntesis'); if (Number.isNaN(v)) throw new Error('No tiene resultado real'); if (!isFinite(v)) throw new Error('El número es demasiado grande');
+  return Math.abs(v) < 1e-14 ? 0 : +v.toPrecision(13);
+}
+const caFmt = v => { if (v == null) return ''; const a = Math.abs(v); if (a && (a >= 1e13 || a < 1e-7)) return v.toExponential(8).replace(/\.?0+e/, 'e').replace('.', ',').replace('e+', 'E').replace('e', 'E').replace(/-/g, '−'); return v.toLocaleString('es-ES', { maximumFractionDigits: 10, useGrouping: 'always' }).replace('-', '−'); };
+const caRaw = v => String(+v.toPrecision(13)).replace('.', ',').replace('e+', 'E').replace('e', 'E').replace(/^-/, '−');
+const K_STD = ['C', '(', ')', '⌫', '7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', ',', '%', '+'];
+const K_SCI = ['sin(', 'cos(', 'tan(', 'ln(', 'log(', 'asin(', 'acos(', 'atan(', '√(', '∛(', '^', '²', '!', 'π', 'e', '1/', 'abs(', 'E', 'Ans', 'M+', 'M−', 'MR', 'MC', 'GR', '10^'];
+const K_LB = { '^': 'xʸ', '²': 'x²', '!': 'n!', '1/': '1/x', 'abs(': '|x|', 'E': '×10ⁿ', '10^': '10ˣ', 'asin(': 'sin⁻¹', 'acos(': 'cos⁻¹', 'atan(': 'tan⁻¹' };
+function caRender(){
+  document.querySelectorAll('#caTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === CA.tab));
+  if (CA.tab === 'eco') { $('#caBody').innerHTML = ecHtml(); ecUpd(); return; }
+  const key = k => `<button data-k="${k}" class="${/^[\d,]$/.test(k) ? '' : k === 'C' || k === '⌫' ? 'r' : 'o'}">${k === 'GR' ? (CA.deg ? 'GRAD' : 'RAD') : (K_LB[k] || k.replace('(', k.length > 1 ? '' : '('))}</button>`;
+  $('#caBody').innerHTML = `<div class="ca-dis"><div id="caEx"></div><div id="caRs"></div></div>
+    ${CA.tab === 'sci' ? `<div class="ca-k sci">${K_SCI.map(key).join('')}</div>` : ''}
+    <div class="ca-k">${K_STD.map(key).join('')}<button data-k="=" class="eq">=</button></div>
+    <div id="caHist"></div>`;
+  caShow(); caHist();
+}
+let caErr = '', caDone = false;
+function caShow(){
+  const e = $('#caEx'); if (!e) return; e.textContent = CA.ex || '0'; e.scrollLeft = 1e6; let r = '';
+  if (caErr) r = `<span class="ca-err">${esc(caErr)}</span>`; else try { const v = caEval(CA.ex); if (v != null) r = '= ' + caFmt(v); } catch (x) {}
+  $('#caRs').innerHTML = r + (CA.mem ? `<small>M ${caFmt(CA.mem)}</small>` : '');
+}
+const caHist = () => { $('#caHist').innerHTML = CA.hist.length ? `<div class="ca-h"><b>Últimas operaciones</b><button class="btn" data-k="HC">Borrar</button></div>` + CA.hist.map((h, i) => `<button class="ca-hi" data-h="${i}"><span>${esc(h.e)}</span><b>${caFmt(h.r)}</b></button>`).join('') : ''; };
+function caKey(k){
+  caErr = ''; const fresh = caDone; caDone = false; const cur = () => { try { return caEval(CA.ex) ?? 0; } catch (e) { return 0; } };
+  if (k === 'C') CA.ex = '';
+  else if (k === '⌫') CA.ex = CA.ex.replace(/(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|ln\(|log\(|abs\(|√\(|∛\(|Ans|.)$/, '');
+  else if (k === '=') { try { const v = caEval(CA.ex); if (v != null) { if (CA.ex !== caRaw(v)) CA.hist.unshift({ e: CA.ex, r: v }); CA.hist.length = Math.min(CA.hist.length, 20); CA.ans = v; CA.ex = caRaw(v); caDone = true; } } catch (e) { caErr = e.message; } caHist(); }
+  else if (k === 'GR') { CA.deg = !CA.deg; saveCA(); caRender(); return; }
+  else if (k === 'HC') { CA.hist = []; caHist(); }
+  else if (k === 'M+') CA.mem = +(CA.mem + cur()).toPrecision(13); else if (k === 'M−') CA.mem = +(CA.mem - cur()).toPrecision(13); else if (k === 'MC') CA.mem = 0;
+  else if (k === 'MR') CA.ex = (fresh ? '' : CA.ex) + caRaw(CA.mem);
+  else { if (fresh && !/^[-+−×÷^²!%E]$/.test(k)) CA.ex = ''; if (k === ',' && !/\d$/.test(CA.ex)) k = '0,'; if (k === ',' && /\d*,\d*$/.test(CA.ex)) return caShow(); if (/^[+×÷]$/.test(k) && /[+−×÷]$/.test(CA.ex)) CA.ex = CA.ex.slice(0, -1); if (CA.ex.length < 120) CA.ex += k; }
+  saveCA(); caShow();
+}
+$('#caTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CA.tab = b.dataset.t; saveCA(); caRender(); $('#caBody').scrollTop = 0; });
+$('#caBody').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) return caKey(b.dataset.k); const h = e.target.closest('[data-h]'); if (h) { const r = caRaw(CA.hist[+h.dataset.h].r); CA.ex = caDone ? r : CA.ex + (/[\d)πe!²%]$/.test(CA.ex) ? '×' : '') + (r[0] === '−' && CA.ex ? `(${r})` : r); caDone = false; caErr = ''; saveCA(); caShow(); $('#caBody').scrollTop = 0; } });
+document.addEventListener('keydown', e => {
+  if (current !== 'vCalc' || CA.tab === 'eco' || e.ctrlKey || e.metaKey || e.altKey || $('#modal').classList.contains('open')) return;
+  const k = { Enter: '=', '=': '=', Backspace: '⌫', Escape: 'C', Delete: 'C', '*': '×', '/': '÷', '-': '−', '.': ',', ',': ',', '+': '+', '%': '%', '(': '(', ')': ')', '^': '^', '!': '!' }[e.key] || (/^\d$/.test(e.key) ? e.key : ''); if (k) { e.preventDefault(); caKey(k); }
+});
+// --- Económica ---
+const eur = v => fmt(v, 2) + ' €', bis = (f, a, b) => { let fa = f(a); for (let k = 0; k < 200; k++) { const m = (a + b) / 2, fm = f(m); if ((fm > 0) === (fa > 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const vaRenta = (c, i, n) => Math.abs(i) < 1e-12 ? c * n : c * (1 - (1 + i) ** -n) / i;
+const cuotaDe = (p, i, n) => Math.abs(i) < 1e-12 ? p / n : p * i / (1 - (1 + i) ** -n);
+const tasaDe = (p, c, n) => bis(i => vaRenta(c, i, n) - p, -0.5, 20);   // interés por mes que iguala el importe con las cuotas
+const enum0 = v => num(String(v).replace(/\.(?=\d{3}(\D|$))/g, ''));   // admite «1.500,50»
+function prest(q, x){
+  let { P, C, N, T, G, S } = x, i = T / 1200, r = {};
+  if (q === 'i') { if (!(P > 0 && C > 0 && N > 0)) return null; if (C * N < P - 0.005) return { err: `Con esas cuotas pagarías ${eur(C * N)}, menos de lo que te prestan. Revisa los datos.` }; i = Math.abs(C * N - P) < 0.005 ? 0 : tasaDe(P, C, N); }
+  else if (q === 'c') { if (!(P > 0 && N > 0)) return null; C = cuotaDe(P, i, N); }
+  else if (q === 'p') { if (!(C > 0 && N > 0)) return null; P = vaRenta(C, i, N); }
+  else { if (!(P > 0 && C > 0)) return null; if (C <= P * i) return { err: `Con esa cuota no se acaba de pagar nunca: solo los intereses del primer mes son ${eur(P * i)}.` }; r.nx = i ? -Math.log(1 - P * i / C) / Math.log(1 + i) : P / C; N = Math.ceil(r.nx - 1e-6); }
+  let last = C; if (q === 'n') { let s = P; for (let k = 1; k < N; k++) s = s * (1 + i) - C; last = s * (1 + i); }
+  const tot = C * (N - 1) + last + G + S * N, net = P - G; let tae = null;
+  if (net > 0) { const f = m => { let v = 0; for (let k = 1; k <= N; k++) v += ((k === N ? last : C) + S) / (1 + m) ** k; return v - net; }; const m = tot - G <= net + 0.005 ? 0 : bis(f, 0, 20); tae = ((1 + m) ** 12 - 1) * 100; }
+  return { P, C, N, i, tin: i * 1200, tae, tot, int: C * (N - 1) + last - P, last };
+}
+function ahorro(q, x){
+  const { V0, A, VF } = x, vf = (r, m) => { const i = (1 + r) ** (1 / 12) - 1; return V0 * (1 + i) ** m + (Math.abs(i) < 1e-12 ? A * m : A * ((1 + i) ** m - 1) / i); };
+  let r = x.R / 100, m = Math.round(x.Y * 12), a = A, f = VF;
+  if (q === 'vf') { if (!(m > 0)) return null; f = vf(r, m); }
+  else if (q === 'r') { if (!(m > 0 && VF > 0 && V0 + A > 0)) return null; r = bis(z => vf(z, m) - VF, -0.99, 20); if (r > 19.9 || r < -0.98) return { err: 'No hay ningún interés razonable que dé ese resultado.' }; }
+  else if (q === 'a') { if (!(m > 0 && VF > 0)) return null; const i = (1 + r) ** (1 / 12) - 1, falta = VF - V0 * (1 + i) ** m; if (falta <= 0) return { err: 'No hace falta aportar nada: con lo inicial ya llegas.' }; a = Math.abs(i) < 1e-12 ? falta / m : falta * i / ((1 + i) ** m - 1); }
+  else { if (!(VF > 0)) return null; m = 0; while (m < 1200 && vf(r, m) < VF - 0.005) m++; if (m >= 1200) return { err: 'Ni en 100 años: sube la aportación o el interés.' }; }
+  return { r: r * 100, m, a, f, put: V0 + a * m };
+}
+const ecIn = (k, l) => `<label>${l}<input inputmode="decimal" autocomplete="off" data-c="${k}" value="${esc(CA[k])}"></label>`;
+const ecSel = (k, l, o) => `<label>${l}<select data-c="${k}">${o.map(([v, t]) => `<option value="${v}" ${String(CA[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+const ecHtml = () => `
+  <div class="pt-sec"><h3>Préstamo o compra a plazos</h3>${ecSel('q', 'Quiero saber', [['i', 'El tipo de interés que me cobran'], ['c', 'La cuota de cada mes'], ['n', 'Cuántos meses tardaré en pagarlo'], ['p', 'Cuánto puedo pedir']])}
+    <div class="pt-grid" style="margin-top:6px">${CA.q !== 'p' ? ecIn('P', 'Importe financiado (€)') : ''}${CA.q !== 'c' ? ecIn('C', 'Cuota al mes (€)') : ''}${CA.q !== 'n' ? ecIn('N', 'Número de meses') : ''}${CA.q !== 'i' ? ecIn('T', 'Interés anual TIN (%)') : ''}${ecIn('G', 'Gastos al empezar (€)')}${ecIn('S', 'Seguro o extra al mes (€)')}</div>
+    <div class="el-out" id="ec1"></div></div>
+  <div class="pt-sec"><h3>Ahorro e inversión</h3>${ecSel('aq', 'Quiero saber', [['vf', 'Cuánto tendré al final'], ['r', 'El interés que me ha dado'], ['a', 'Cuánto aportar cada mes'], ['t', 'Cuánto tardaré']])}
+    <div class="pt-grid" style="margin-top:6px">${ecIn('V0', 'Dinero inicial (€)')}${CA.aq !== 'a' ? ecIn('A', 'Aportación al mes (€)') : ''}${CA.aq !== 't' ? ecIn('Y', 'Años') : ''}${CA.aq !== 'r' ? ecIn('R', 'Interés anual TAE (%)') : ''}${CA.aq !== 'vf' ? ecIn('VF', 'Dinero al final (€)') : ''}</div>
+    <div class="el-out" id="ec2"></div></div>
+  <div class="pt-sec"><h3>TIN y TAE</h3><div class="pt-grid">${ecIn('tin', 'TIN (%)')}${ecIn('tae', 'TAE (%)')}${ecSel('per', 'Se paga cada', [[12, 'mes'], [4, 'trimestre'], [2, 'semestre'], [1, 'año']])}</div><div class="hint" style="margin-top:5px">El TIN es el interés «a secas»; la TAE cuenta además cada cuánto se paga (y, en un préstamo, los gastos). Para comparar ofertas, mira la TAE.</div></div>
+  <div class="pt-sec"><h3>IVA y descuentos</h3><div class="pt-grid">${ecIn('base', 'Sin IVA (€)')}${ecIn('iva', 'IVA (%)')}${ecIn('tot', 'Con IVA (€)')}</div>
+    <div class="pt-grid" style="margin-top:6px;grid-template-columns:1fr 1fr">${ecIn('pr', 'Precio (€)')}${ecIn('dto', 'Descuento (%)')}</div><div class="el-out" id="ec3"></div>
+    <div class="pt-grid" style="margin-top:6px;grid-template-columns:1fr 1fr">${ecIn('pa', 'Costaba (€)')}${ecIn('pb', 'Cuesta (€)')}</div><div class="el-out" id="ec4"></div></div>
+  <div class="hint">Cálculos orientativos: para decidir, compara con la oferta por escrito de la entidad.</div>`;
+function ecUpd(){
+  const g = k => enum0(CA[k]), put = (k, v) => { CA[k] = v; const e = $(`[data-c="${k}"]`); if (e && document.activeElement !== e) e.value = v; }, yr = m => m >= 12 ? ` (${Math.floor(m / 12)} año${m >= 24 ? 's' : ''}${m % 12 ? ` y ${m % 12} mes${m % 12 > 1 ? 'es' : ''}` : ''})` : '';
+  const r = prest(CA.q, { P: g('P'), C: g('C'), N: Math.min(600, Math.round(g('N'))), T: g('T'), G: g('G'), S: g('S') });
+  if (!r) $('#ec1').innerHTML = '<span class="hint">Rellena los datos.</span>'; else if (r.err) $('#ec1').innerHTML = elMsg('mal', r.err);
+  else {
+    const h = { i: `${fmt(r.tin, 2)} % de interés anual (TIN)`, c: `${eur(r.C)} al mes`, n: `${r.N} meses${yr(r.N)}`, p: eur(r.P) }[CA.q], rows = []; let s = r.P, ia = 0, ca = 0;
+    for (let k = 1; k <= r.N; k++) { const it = s * r.i, pg = k === r.N ? s + it : r.C; ia += it; ca += pg - it; s = s + it - pg; if (k % 12 === 0 || k === r.N) { rows.push(`<tr><td>${Math.ceil(k / 12)}</td><td>${eur(ia)}</td><td>${eur(ca)}</td><td>${eur(Math.max(0, s))}</td></tr>`); ia = ca = 0; } }
+    $('#ec1').innerHTML = `<b>${h}</b>${r.tae != null ? `<div>TAE, con los gastos: <b>${fmt(r.tae, 2)} %</b></div>` : ''}<div>Pagarás en total ${eur(r.tot)}: ${eur(r.int)} de intereses${r.tot - r.P - r.int > 0.005 ? ` y ${eur(r.tot - r.P - r.int)} de gastos` : ''}.</div>${CA.q === 'n' ? `<div class="hint">La última cuota será de ${eur(r.last)}.</div>` : ''}<details class="ca-am"><summary>Año a año</summary><table class="ref-t"><tr><th>Año</th><th>Intereses</th><th>Devuelto</th><th>Queda</th></tr>${rows.join('')}</table></details>`;
+  }
+  const a = ahorro(CA.aq, { V0: g('V0'), A: g('A'), Y: Math.min(100, g('Y')), R: g('R'), VF: g('VF') });
+  $('#ec2').innerHTML = !a ? '<span class="hint">Rellena los datos.</span>' : a.err ? elMsg('ojo', a.err) : `<b>${{ vf: eur(a.f), r: `${fmt(a.r, 2)} % anual (TAE)`, a: `${eur(a.a)} al mes`, t: `${a.m} meses${yr(a.m)}` }[CA.aq]}</b><div>Pones ${eur(a.put)} y ${a.f - a.put >= -0.005 ? 'ganas' : 'pierdes'} ${eur(Math.abs(a.f - a.put))}, antes de impuestos.</div>`;
+  const n = +CA.per, two = v => String(+v.toFixed(3)).replace('.', ',');
+  if (CA.tl === 'tin') put('tae', two(((1 + g('tin') / 100 / n) ** n - 1) * 100)); else put('tin', two(((1 + g('tae') / 100) ** (1 / n) - 1) * n * 100));
+  const t = 1 + g('iva') / 100, c2 = v => String(+v.toFixed(2)).replace('.', ',');
+  if (CA.il === 'base') put('tot', c2(g('base') * t)); else put('base', c2(g('tot') / t));
+  $('#ec3').innerHTML = `<b>${eur(g('pr') * (1 - g('dto') / 100))}</b> · te ahorras ${eur(g('pr') * g('dto') / 100)}`;
+  const d = g('pa') ? (g('pb') / g('pa') - 1) * 100 : 0; $('#ec4').innerHTML = g('pa') ? `<b>${d <= 0 ? 'Baja' : 'Sube'} un ${fmt(Math.abs(d), 1)} %</b> · ${eur(Math.abs(g('pb') - g('pa')))}` : '';
+}
+$('#caBody').addEventListener('input', e => { const k = e.target.dataset.c; if (!k) return; CA[k] = e.target.value; if (k === 'tin' || k === 'tae') CA.tl = k; if (k === 'base' || k === 'tot') CA.il = k; saveCA(); if (k === 'q' || k === 'aq') { const y = $('#caBody').scrollTop; caRender(); $('#caBody').scrollTop = y; } else ecUpd(); });
+
+// ---------- ZUMBIDOS: buscar un ruido grave y apuntar cuándo se enciende y se apaga ----------
+// El micrófono se analiza por frecuencias (FFT de unos 4 s, 0,25 Hz de detalle): equivale a un filtro paso banda muy estrecho en cada frecuencia.
+// La vibración es una ayuda: los navegadores entregan como mucho unas 60 lecturas por segundo y redondeadas a 0,1 m/s².
+const DEF_HM = { tab: 'busca', lo: 20, hi: 200, sens: 10, mode: 'any', f: 0, tol: 2, vib: true, A: null, B: null, ses: [] };
+let HM = { ...DEF_HM };
+const saveHM = () => kvSet('hum', HM).catch(() => {});
+const HU = { on: false, rec: null, t: 0, ring: [], pk: [], tones: [], vb: [], cap: null, rows: [], view: null };
+const HZ_MAX = 320, ROW_S = 30, R_LO = 15, R_N = 240;
+const med = a => { const b = Float32Array.from(a).sort(); return b.length ? b[b.length >> 1] : 0; };
+const dB = p => 10 * Math.log10(p + 1e-20), hz = f => fmt(f, 1) + ' Hz';
+// Ruido de fondo alrededor de cada frecuencia (mediana de los ±10 Hz vecinos) y cuánto sobresale cada una
+function huProm(pw, df){
+  const n = pw.length, d = new Float32Array(n), fl = new Float32Array(n), w = Math.max(4, Math.round(10 / df)), g = Math.max(1, Math.round(1.5 / df)), st = Math.max(1, Math.round(1 / df));
+  for (let i = 0; i < n; i++) d[i] = dB(pw[i]);
+  let prev = 0, pv = null; const at = i => { const a = []; for (let k = Math.max(2, i - w); k <= Math.min(n - 1, i + w); k++) if (Math.abs(k - i) > g) a.push(d[k]); return med(a); };
+  for (let i = 0; i < n + st; i += st) { const j = Math.min(n - 1, i), v = at(j); if (pv === null) pv = v; for (let k = prev; k <= j; k++) fl[k] = pv + (v - pv) * (k - prev) / Math.max(1, j - prev); prev = j; pv = v; }
+  const p = new Float32Array(n); for (let i = 0; i < n; i++) p[i] = d[i] - fl[i]; return { d, fl, p };
+}
+function huPeaks(pw, df, lo, hi, min){
+  const { d, p } = huProm(pw, df), g = Math.max(1, Math.round(1.5 / df)), out = [];
+  for (let i = Math.max(2, Math.ceil(lo / df)); i <= Math.min(pw.length - 2, Math.floor(hi / df)); i++) {
+    if (p[i] < min) continue; let top = true; for (let k = Math.max(0, i - g); k <= Math.min(pw.length - 1, i + g); k++) if (d[k] > d[i] || (d[k] === d[i] && k < i)) { top = false; break; } if (!top) continue;
+    const a = d[i - 1], b = d[i], c = d[i + 1], q = a - 2 * b + c, o = q ? Math.max(-.5, Math.min(.5, .5 * (a - c) / q)) : 0; out.push({ f: (i + o) * df, p: p[i], l: b });
+  }
+  return out.sort((x, y) => y.p - x.p).slice(0, 8);
+}
+function huFft(re, im){
+  const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let L = 2; L <= n; L <<= 1) { const a = -2 * Math.PI / L; for (let i = 0; i < n; i += L) for (let k = 0; k < L / 2; k++) { const c = Math.cos(a * k), s = Math.sin(a * k), u = i + k, v = u + L / 2, x = re[v] * c - im[v] * s, y = re[v] * s + im[v] * c; re[v] = re[u] - x; im[v] = im[u] - y; re[u] += x; im[u] += y; } }
+}
+const alias = (f, fs) => Math.abs(f - Math.round(f / fs) * fs);   // dónde «cae» una frecuencia demasiado alta para el sensor de movimiento
+function huVib(){
+  const v = HU.vb, now = performance.now(); while (v.length && v[0].t < now - 6000) v.shift(); if (v.length < 64 || now - v[v.length - 1].t > 1500) return null;
+  const N = v.length >= 256 ? 256 : v.length >= 128 ? 128 : 64, s = v.slice(-N), fs = (N - 1) * 1000 / (s[N - 1].t - s[0].t); if (!isFinite(fs) || fs < 15) return null;
+  const pw = new Float32Array(N / 2); let e = 0;
+  for (const ax of ['x', 'y', 'z']) { const m = s.reduce((a, q) => a + q[ax], 0) / N, re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < N; i++) { const u = s[i][ax] - m; e += u * u; re[i] = u * (.5 - .5 * Math.cos(2 * Math.PI * i / (N - 1))); } huFft(re, im); for (let k = 0; k < N / 2; k++) pw[k] += re[k] ** 2 + im[k] ** 2; }
+  const r = { fs, rms: Math.sqrt(e / N), f: 0, p: 0 }; if (r.rms < 0.002) return r;
+  const df = fs / N, fl = med(Array.from(pw).slice(3).map(dB)); let b = 0; for (let k = Math.ceil(3 / df); k < N / 2 - 1; k++) if (!b || pw[k] > pw[b]) b = k; r.f = b * df; r.p = dB(pw[b]) - fl; return r;
+}
+const vbPush = (x, y, z) => { if (x != null) { HU.vb.push({ t: performance.now(), x, y, z }); if (HU.vb.length > 1200) HU.vb.splice(0, 400); } };
+const vbEv = e => { const a = e.accelerationIncludingGravity; if (a && !HU.gen) vbPush(a.x, a.y, a.z); };
+async function huStart(){
+  if (HU.on) return true; let st;
+  try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+  catch (e) { toast('No se puede usar el micrófono (revisa los permisos del navegador)', 4000); return false; }
+  const AC = window.AudioContext || window.webkitAudioContext; let src; HU.stream = st;
+  try { HU.ctx = new AC({ sampleRate: 8000 }); src = HU.ctx.createMediaStreamSource(st); } catch (e) { try { HU.ctx?.close(); } catch (x) {} HU.ctx = new AC(); src = HU.ctx.createMediaStreamSource(st); }
+  HU.an = HU.ctx.createAnalyser(); HU.an.fftSize = 32768; HU.an.smoothingTimeConstant = 0; src.connect(HU.an); HU.src = src;
+  HU.df = HU.ctx.sampleRate / HU.an.fftSize; HU.n = Math.ceil(HZ_MAX / HU.df); HU.buf = new Float32Array(HU.an.frequencyBinCount); HU.ring = []; HU.tones = []; HU.pk = []; HU.vb = []; HU.on = true; HU.t0 = Date.now(); HU.last = Date.now();
+  st.getAudioTracks()[0].addEventListener('ended', () => { if (HU.on) { toast('El móvil ha cortado el micrófono', 5000); huStop(); } });
+  if (HM.vib) { try { if (IS_IOS && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch (e) {} window.addEventListener('devicemotion', vbEv); try { const a = new Accelerometer({ frequency: 60 }); a.addEventListener('reading', () => { HU.gen = true; vbPush(a.x, a.y, a.z); }); a.addEventListener('error', () => { HU.gen = false; }); a.start(); HU.acc = a; } catch (e) {} }
+  HU.t = setInterval(huTick, 1000); keepAwake(true); huBtn(); return true;
+}
+async function huStop(){
+  if (HU.rec) await huRecStop(); HU.on = false; clearInterval(HU.t); huTone(0); HU.stream?.getTracks().forEach(t => t.stop()); HU.ctx?.close().catch(() => {}); HU.stream = HU.ctx = null; HU.cap = null;
+  window.removeEventListener('devicemotion', vbEv); try { HU.acc?.stop(); } catch (e) {} HU.acc = null; HU.gen = false; keepAwake(needAwake()); huBtn(); if (current === 'vHum') hmRender();
+}
+const huBtn = () => { const b = $('#hmGo'); b.textContent = HU.on ? (HU.rec ? '● Vigilando' : '■ Parar') : '▶ Escuchar'; b.classList.toggle('on', !!HU.rec); };
+function huTick(){
+  if (!HU.on) return; const now = Date.now(), gap = now - HU.last > 15000; const from = HU.last; HU.last = now;
+  if (HU.ctx.state === 'suspended') HU.ctx.resume();
+  if (gap) { HU.ring = []; HU.tones.forEach(t => huClose(t, from, true)); HU.tones = []; if (HU.rec) HU.rec.gaps.push([from, now]); HU.t0 = now; }
+  HU.an.getFloatFrequencyData(HU.buf); const pw = new Float32Array(HU.n); let any = false; for (let i = 0; i < HU.n; i++) { const v = HU.buf[i]; if (isFinite(v) && v > -190) { any = true; pw[i] = 10 ** (v / 10); } }
+  HU.mute = !any; if (now - HU.t0 < 4500) { HU.warm = true; return huShow(); } HU.warm = false;
+  if (any) { HU.ring.push({ t: now, pw }); if (HU.ring.length > 45) HU.ring.shift(); }
+  const last = HU.ring.slice(-8), avg = new Float32Array(HU.n); last.forEach(r => { for (let i = 0; i < HU.n; i++) avg[i] += r.pw[i] / last.length; }); HU.avg = avg; HU.v = HM.vib ? huVib() : null;
+  HU.pk = any && last.length ? huPeaks(avg, HU.df, HM.lo, HM.hi, last.length < 5 ? 99 : 6) : [];
+  if (HU.cap && any) { for (let i = 0; i < HU.n; i++) HU.cap.acc[i] += pw[i]; if (++HU.cap.n >= 15) { const c = HU.cap; HM[c.k] = { t: now, df: HU.df, pw: Array.from(c.acc, x => +(x / c.n).toExponential(3)) }; HU.cap = null; saveHM(); toast('Muestra guardada'); if (current === 'vHum' && HM.tab === 'busca') hmRender(); } }
+  huTrack(now); if (HU.rec) huRow(now, avg); huShow();
+}
+// Nivel de una frecuencia en cada segundo, para afinar la hora de encendido y apagado
+const lvAt = (r, f) => { let m = 0; for (let i = Math.max(0, Math.round((f - 1) / HU.df)); i <= Math.min(HU.n - 1, Math.round((f + 1) / HU.df)); i++) m = Math.max(m, r.pw[i]); return dB(m); };
+function huTrack(now){
+  const thr = HM.sens, tol = Math.max(HM.tol, HU.df * 1.5), one = HM.mode === 'one' && HM.f > 0, seen = new Set();
+  const cand = HU.pk.filter(p => !one || Math.abs(p.f - HM.f) <= tol);
+  for (const p of cand) { let t = HU.tones.find(t => t.s === 'mic' && !seen.has(t) && Math.abs(t.f - p.f) <= tol); if (!t) { if (p.p < thr || HU.tones.length >= 10) continue; t = { s: 'mic', f: p.f, p: p.p, n: 0, miss: 0, on: 0, l: p.l, v: false }; HU.tones.push(t); } if (p.p < thr - 3) continue; seen.add(t); t.n++; t.miss = 0; t.seen = now; t.f += (p.f - t.f) * .1; t.p = Math.max(t.p, p.p); t.now = p.p; t.l = Math.max(t.l - .05, p.l); }
+  const v = HU.v; HU.vOk = false;
+  if (v && v.p >= thr + 5) { const near = t => Math.abs(alias(t.f, v.fs) - v.f) < .8; let t = HU.tones.find(t => t.s === 'mic' && near(t)); if (t) { t.vn = (t.vn || 0) + 1; if (t.vn >= 5) t.v = true; HU.vOk = true; } else if (!one || Math.abs(alias(HM.f, v.fs) - v.f) < .8) { t = HU.tones.find(t => t.s === 'vib' && Math.abs(t.raw - v.f) < 1); if (!t) { t = { s: 'vib', f: one ? HM.f : v.f, raw: v.f, p: v.p, n: 0, miss: 0, on: 0, v: true }; HU.tones.push(t); } seen.add(t); t.n++; t.miss = 0; t.seen = now; t.p = Math.max(t.p, v.p); t.now = v.p; } }
+  HU.tones = HU.tones.filter(t => {
+    if (!seen.has(t)) t.miss++;
+    if (!t.on && t.n >= 6) { t.on = now - 8000; if (t.s === 'mic') { const r = HU.ring.slice(-22); let k = r.length - 1; while (k > 0 && lvAt(r[k - 1], t.f) > t.l - 6) k--; t.on = r[k].t - 2000; } if (HU.rec) { t.on = Math.max(t.on, HU.rec.a); t.ev = { a: t.on, b: 0, f: t.f, p: t.p, s: t.s, v: t.v }; HU.rec.ev.push(t.ev); saveHM(); } }
+    if (t.ev) { t.ev.f = +t.f.toFixed(2); t.ev.p = Math.round(t.p); t.ev.v = t.v; }
+    if (t.miss < (t.on ? 10 : 4)) return true;
+    let off = (t.seen || now) - 2000; if (t.s === 'mic') { const r = HU.ring; for (let k = r.length - 1; k >= 0; k--) if (lvAt(r[k], t.f) > t.l - 6) { off = r[k].t - 1000; break; } }
+    huClose(t, off); return false;
+  });
+}
+function huClose(t, at, cut){ if (!t.ev || !HU.rec) return; t.ev.b = Math.max(t.ev.a + 1000, at); if (cut) t.ev.c = 1; if (t.ev.b - t.ev.a < 8000 && !cut) HU.rec.ev = HU.rec.ev.filter(e => e !== t.ev); t.ev = null; saveHM(); }
+function huRow(now, avg){
+  if (now - HU.rec.lr < ROW_S * 1000) return; HU.rec.lr = now; const { p } = huProm(avg, HU.df), row = new Uint8Array(R_N); for (let i = 0; i < R_N; i++) { let m = 0; for (let k = Math.floor((R_LO + i) / HU.df); k < (R_LO + i + 1) / HU.df; k++) m = Math.max(m, p[k] || 0); row[i] = Math.min(255, m * 6); }
+  HU.rows.push([now, row]); HU.rec.b = now; if (HU.rows.length % 2 === 0) saveHM(); if (HU.rows.length % 10 === 0) kvSet('humspec:' + HU.rec.id, HU.rows).catch(() => {});
+}
+async function huRecStart(){
+  if (!await huStart()) return; const now = Date.now(); HU.rec = { id: now.toString(36), a: now, b: now, ev: [], gaps: [], mode: HM.mode, f: HM.f, note: '', lr: now }; HU.rows = [];
+  HU.tones.forEach(t => { if (t.on) { t.on = now; t.ev = { a: now, b: 0, f: +t.f.toFixed(2), p: Math.round(t.p), s: t.s, v: t.v }; HU.rec.ev.push(t.ev); } }); HM.ses.unshift(HU.rec); await saveHM(); huBtn(); hmRender();
+}
+async function huRecStop(){
+  const r = HU.rec; if (!r) return; const now = Date.now(); HU.tones.forEach(t => { if (t.ev) { huClose(t, now, true); } }); r.b = now; delete r.lr; r.live = 0; HU.rec = null; r.ev.sort((a, b) => a.a - b.a);
+  if (HU.rows.length) await kvSet('humspec:' + r.id, HU.rows).catch(() => {}); await saveHM(); changed(); HU.view = r.id; huBtn(); toast('Vigilancia guardada en «Registro»');
+}
+// Tono de comprobación, para oírlo con auriculares y ver si es el mismo que notas
+function huTone(f){ if (HU.osc) { try { HU.osc.stop(); } catch (e) {} HU.osc = null; HU.oc?.close().catch(() => {}); const w = HU.of; HU.of = 0; if (!f || w === f) return; } if (!f) return; const c = HU.oc = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(.35, c.currentTime + .4); o.connect(g).connect(c.destination); o.start(); HU.osc = o; HU.of = f; }
+function huHint(f, all = []){
+  const b = all.find(x => x.f < f - 5 && [2, 3, 4].some(k => Math.abs(x.f * k - f) < .5 * k)); if (b && Math.abs(f - 100) > .7) return `Es un múltiplo de ${hz(b.f)}: seguramente el mismo aparato.`;
+  if (Math.abs(f - 50) <= .25) return 'Justo 50 Hz, la frecuencia de la red. Repítelo con el móvil sin cargador para descartar que sea una interferencia.';
+  if (Math.abs(f - 100) <= .7) return 'El doble de la red eléctrica: zumbido típico de transformadores y motores.';
+  if (f >= 45.5 && f < 49.75) return 'Típico de un motor de unas 2.900 vueltas: bomba de agua o de presión, compresor de nevera o de aire, extractor.';
+  if (f >= 22.5 && f <= 25) return 'Típico de un motor de unas 1.450 vueltas: ventilador, extracción comunitaria, bomba de calefacción.';
+  if (f >= 15 && f <= 16.7) return 'Típico de un motor lento, de unas 950 vueltas: ventilador grande.';
+  return `Si es un motor, giraría a unas ${fmt(f * 60, 0)} vueltas por minuto (o a una fracción). Los aparatos con velocidad variable pueden dar cualquier frecuencia.`;
+}
+const hmBtns = p => `<span class="hm-b"><button class="btn" data-tone="${p.f.toFixed(2)}">🎧</button><button class="btn" data-watch="${p.f.toFixed(2)}">Vigilar</button></span>`;
+function hmDiff(){
+  const { A, B } = HM; if (!A || !B) return ''; if (Math.abs(A.df - B.df) > 1e-6) return '<div class="hint">Las dos muestras no se pueden comparar: vuelve a tomarlas.</div>';
+  const pk = huPeaks(Float32Array.from(A.pw), A.df, HM.lo, HM.hi, 6).map(p => { const m = (o) => { let v = 0; for (let i = Math.round((p.f - 1) / A.df); i <= Math.round((p.f + 1) / A.df); i++) v = Math.max(v, o.pw[i] || 0); return dB(v); }; return { ...p, d: m(A) - m(B) }; }).filter(p => p.d >= 6).sort((a, b) => b.d - a.d).slice(0, 4);
+  return pk.length ? `<div class="hint">Esto aparece solo cuando lo notas:</div>${pk.map(p => `<div class="hm-p"><b>${hz(p.f)}</b><span>+${fmt(p.d, 0)} dB</span>${hmBtns(p)}</div>`).join('')}<div class="hint">${huHint(pk[0].f, pk)}</div>` : '<div class="hint">No hay diferencia clara. Prueba con el móvil en el suelo o contra la pared donde más se nota, y en silencio.</div>';
+}
+function hmRender(){
+  document.querySelectorAll('#hmTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === HM.tab)); huBtn(); const B = $('#hmBody'), sel = (k, l, o) => `<label>${l}<select data-h="${k}">${o.map(([v, t]) => `<option value="${v}" ${String(HM[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  if (HM.tab === 'busca') {
+    const cap = (k, l) => `<button class="btn" data-cap="${k}">${l}${HM[k] ? ' ✓' : ''}</button><span class="hint">${HM[k] ? nowStr(HM[k].t) : ''}</span>`;
+    B.innerHTML = `<div class="pt-sec"><div id="hmBig" class="hm-big"></div><canvas id="hmCv"></canvas><div id="hmPk"></div><div class="hint" id="hmVib"></div></div>
+      <div class="pt-sec"><h3>¿Cuál es el que notas?</h3><div class="hint">Toma una muestra de 15 segundos cuando lo notes y otra cuando no. La app las compara y te dice qué frecuencia cambia. Pon el móvil en el mismo sitio las dos veces.</div><div class="hm-cap">${cap('A', '🔴 Ahora lo noto')}${cap('B', '⚪ Ahora no')}</div><div id="hmDf">${hmDiff()}</div></div>
+      <div class="pt-sec"><h3>Filtro</h3><div class="pt-grid" style="grid-template-columns:1fr 1fr">${sel('band', 'Solo escuchar', [['15-60', 'Muy grave (15-60 Hz)'], ['20-120', 'Grave (20-120 Hz)'], ['20-200', 'Normal (20-200 Hz)'], ['20-300', 'Amplio (20-300 Hz)']]).replace(`value="${HM.lo}-${HM.hi}" `, `value="${HM.lo}-${HM.hi}" selected `)}<label class="hm-ck">Sensor de vibración<input type="checkbox" data-h="vib" ${HM.vib ? 'checked' : ''}></label></div></div>`;
+  } else if (HM.tab === 'vigila') {
+    B.innerHTML = `<div class="pt-sec">${sel('mode', 'Qué vigilar', [['any', 'Cualquier zumbido que aparezca'], ['one', 'Solo una frecuencia']])}
+      <div class="pt-grid" style="margin-top:6px">${HM.mode === 'one' ? `<label>Frecuencia (Hz)<input inputmode="decimal" data-h="f" value="${HM.f ? String(+HM.f.toFixed(2)).replace('.', ',') : ''}"></label>${sel('tol', 'Margen', [[1, '± 1 Hz'], [2, '± 2 Hz'], [4, '± 4 Hz'], [8, '± 8 Hz']])}` : ''}${sel('sens', 'Sensibilidad', [[7, 'Alta'], [10, 'Normal'], [14, 'Baja']])}</div>
+      <div class="hm-cap" style="margin-top:8px">${HU.rec ? '<button class="btn danger" id="hmEnd">■ Terminar y guardar</button><button class="btn pri" id="hmNight">🌙 Pantalla negra</button>' : '<button class="btn pri" id="hmRec">● Empezar a vigilar</button>'}</div>
+      <div id="hmLive"></div></div>
+      <div class="pt-sec"><h3>Para dejarlo horas</h3><ul class="el-ol"><li>Déjalo <b>enchufado</b>, sobre el suelo o el mueble donde más se nota, sin funda blanda debajo.</li><li><b>No apagues la pantalla ni cambies de app:</b> el móvil cortaría el micrófono. Usa «Pantalla negra»: apenas gasta y no alumbra.</li><li>Ponlo en modo avión o «no molestar»: una llamada interrumpe la escucha.</li><li>No se graba ningún sonido: solo se guardan frecuencias, niveles y horas.</li></ul></div>`;
+  } else hmLog();
+  huShow();
+}
+function huShow(){
+  if (!$('#hmDark').hidden) { const d = new Date(), a = HU.tones.filter(t => t.on); $('#hmDarkT').innerHTML = `${d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}<br><small>${a.length ? '● ' + a.map(t => hz(t.f)).join(' · ') : '○ nada'}<br>toca dos veces para volver</small>`; $('#hmDarkT').style.transform = `translate(${(d.getMinutes() % 7 - 3) * 14}px,${(d.getMinutes() % 11 - 5) * 16}px)`; return; }
+  if (current !== 'vHum') return;
+  if (HM.tab === 'busca' && $('#hmBig')) {
+    const st = !HU.on ? 'Pulsa «Escuchar»' : HU.mute ? 'El micrófono no da señal' : HU.warm || HU.ring.length < 5 ? 'Escuchando… unos segundos' : '', P = HU.on ? HU.pk.filter(p => p.p >= HM.sens - 2).slice(0, 5) : [];
+    $('#hmBig').innerHTML = st ? `<span class="hint">${st}</span>` : HU.cap ? `<b>${15 - HU.cap.n} s</b><span class="hint">Tomando la muestra: no hagas ruido</span>` : P.length ? `<b>${hz(P[0].f)}</b><span class="hint">${huHint(P[0].f, P)}</span>` : '<b>–</b><span class="hint">Nada que sobresalga del ruido de fondo. Prueba en silencio y con el móvil apoyado donde más se note.</span>';
+    if (!st) $('#hmPk').innerHTML = P.map(p => `<div class="hm-p"><b>${hz(p.f)}</b><span>+${fmt(p.p, 0)} dB</span>${hmBtns(p)}</div>`).join('');
+    const v = HU.v; $('#hmVib').innerHTML = !HU.on || !HM.vib || HU.warm ? '' : !v ? '📳 El sensor de vibración no da datos (en Brave: candado → Permisos → Sensores de movimiento).' : v.p >= HM.sens + 5 ? `📳 Vibración a ${hz(v.f)}${HU.vOk ? ': <b>coincide</b> con el sonido, es el mismo motor.' : `. Este sensor solo ve hasta ${fmt(v.fs / 2, 0)} Hz: si el motor es más rápido, la cifra no es la real.`}` : '📳 Sin vibración clara.';
+    huDraw();
+  }
+  if (HM.tab === 'vigila' && $('#hmLive')) { const r = HU.rec, a = HU.tones.filter(t => t.on); $('#hmLive').innerHTML = !r ? '' : `<div class="el-${a.length ? 'ojo' : 'ok'}">${HU.mute ? 'El micrófono no da señal' : a.length ? '<b>Encendido ahora:</b> ' + a.map(t => `${hz(t.f)} desde las ${hhmm(t.on)}`).join(', ') : 'Ahora mismo, nada'}</div><div class="hint">Vigilando desde las ${hhmm(r.a)} · ${r.ev.length} ${r.ev.length === 1 ? 'encendido' : 'encendidos'}</div>`; }
+}
+const hhmm = t => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), hms = t => new Date(t).toLocaleTimeString('es-ES'), dur = ms => { const s = Math.round(ms / 1000); return s < 60 ? s + ' s' : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60 ? s % 60 + ' s' : ''}`.trim() : `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`; };
+function cvPrep(id, h){ const cv = $(id), W = cv.clientWidth, d = window.devicePixelRatio || 1; if (!W) return null; cv.style.height = h + 'px'; cv.width = Math.round(W * d); cv.height = Math.round(h * d); const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.font = '10px system-ui'; const s = getComputedStyle(document.documentElement); return { c, W, H: h, k: n => s.getPropertyValue('--' + n).trim() }; }
+function huDraw(){
+  const x = cvPrep('#hmCv', 130); if (!x) return; const { c, W, H, k } = x, X = f => (f - HM.lo) / (HM.hi - HM.lo) * W; c.fillStyle = k('bg'); c.fillRect(0, 0, W, H); c.fillStyle = k('muted'); c.strokeStyle = k('line');
+  const st = HM.hi > 150 ? 50 : HM.hi > 70 ? 20 : 10; for (let f = Math.ceil(HM.lo / st) * st; f <= HM.hi; f += st) { c.beginPath(); c.moveTo(X(f), 0); c.lineTo(X(f), H - 12); c.stroke(); c.fillText(f, Math.min(W - 32, X(f) + 2), H - 2); }
+  if (!HU.on || !HU.avg || HU.ring.length < 2) return; const { p } = huProm(HU.avg, HU.df); c.strokeStyle = k('accent'); c.lineWidth = 1.5; c.beginPath(); for (let i = Math.ceil(HM.lo / HU.df), a = 0; i <= Math.min(HU.n - 1, HM.hi / HU.df); i++) { const y = H - 16 - Math.max(-2, Math.min(40, p[i])) / 40 * (H - 24); a++ ? c.lineTo(X(i * HU.df), y) : c.moveTo(X(i * HU.df), y); } c.stroke();
+  const y = H - 16 - HM.sens / 40 * (H - 24); c.setLineDash([4, 4]); c.strokeStyle = k('bad'); c.lineWidth = 1; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); c.setLineDash([]);
+}
+// Agrupa los encendidos por frecuencia parecida
+function hmGroups(ev){ const g = []; [...ev].sort((a, b) => a.f - b.f).forEach(e => { const q = g.find(x => Math.abs(x.f - e.f) <= 1.5 && x.s === e.s); if (q) { q.ev.push(e); q.f = q.ev.reduce((s, z) => s + z.f, 0) / q.ev.length; } else g.push({ f: e.f, s: e.s, ev: [e] }); }); const t = q => q.ev.reduce((s, e) => s + (e.b || Date.now()) - e.a, 0); g.forEach(q => { q.t = t(q); q.ev.sort((a, b) => a.a - b.a); }); return g.sort((a, b) => b.ev.length - a.ev.length || b.t - a.t); }
+async function hmLog(){
+  const B = $('#hmBody'), r = HM.ses.find(s => s.id === HU.view) || HM.ses[0]; if (!r) { B.innerHTML = '<div class="empty">Aún no hay vigilancias guardadas.</div>'; return; } HU.view = r.id;
+  const G = hmGroups(r.ev), end = HU.rec === r ? Date.now() : r.b, day = new Date(r.a).toDateString() !== new Date(end).toDateString(), T = t => (day ? new Date(t).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) + ' ' : '') + hms(t);
+  B.innerHTML = `<div class="hm-cap"><select id="hmSes">${HM.ses.map(s => `<option value="${s.id}" ${s === r ? 'selected' : ''}>${nowStr(s.a)} · ${dur((HU.rec === s ? Date.now() : s.b) - s.a)}${s.note ? ' · ' + esc(s.note) : ''}</option>`).join('')}</select><button class="btn" id="hmCsv">CSV</button><button class="btn danger" id="hmDel" ${HU.rec === r ? 'hidden' : ''}>✕</button></div>
+    <input id="hmNote" class="hm-note" placeholder="Nota (sitio, aparatos encendidos…)" value="${esc(r.note || '')}">
+    ${r.ev.length ? `<canvas id="hmTl"></canvas>` : '<div class="empty">No se detectó ningún zumbido.</div>'}<canvas id="hmSp" hidden></canvas><div class="hint" id="hmSpT" hidden>Cada franja clara es una frecuencia que sobresale: arriba las agudas y abajo las graves.</div>
+    ${r.gaps.length ? `<div class="el-ojo">Sin escuchar: ${r.gaps.map(g => `${hhmm(g[0])}-${hhmm(g[1])}`).join(', ')}</div>` : ''}
+    ${G.map((g, i) => { const n = g.ev.length, iv = g.ev.slice(1).map((e, j) => e.a - g.ev[j].a); return `<details class="tb" ${i === 0 ? 'open' : ''}><summary>${g.s === 'vib' ? '📳 ' : ''}${hz(g.f)} · ${n} ${n === 1 ? 'vez' : 'veces'} · ${dur(g.t)}</summary><p>${g.s === 'vib' ? 'Solo detectado por vibración: si el motor es rápido, la frecuencia puede no ser la real.' : huHint(g.f, G)}${g.ev.some(e => e.v) && g.s !== 'vib' ? ' Confirmado por vibración.' : ''}</p><p>Encendido ${fmt(g.t / (end - r.a) * 100, 0)} % del tiempo · media ${dur(g.t / n)}${iv.length ? ` · arranca cada ${dur(iv.reduce((a, b) => a + b, 0) / iv.length)}` : ''}</p><table class="ref-t"><tr><th>Se enciende</th><th>Se apaga</th><th>Dura</th></tr>${g.ev.slice(0, 200).map(e => `<tr><td>${T(e.a)}${e.a <= r.a + 1000 ? ' *' : ''}</td><td>${e.b ? T(e.b) + (e.c ? ' *' : '') : 'sigue'}</td><td>${dur((e.b || Date.now()) - e.a)}</td></tr>`).join('')}</table></details>`; }).join('')}
+    ${r.ev.some(e => e.c || e.a <= r.a + 1000) ? '<div class="hint">* Ya estaba encendido al empezar, o seguía encendido al terminar.</div>' : ''}`;
+  if (r.ev.length) {
+    const L = G.slice(0, 6), x = cvPrep('#hmTl', 18 + L.length * 20); if (x) { const { c, W, H, k } = x, x0 = 52, X = t => x0 + (t - r.a) / Math.max(1, end - r.a) * (W - x0 - 4); c.fillStyle = k('card'); c.fillRect(0, 0, W, H); L.forEach((g, i) => { const y = 4 + i * 20; c.fillStyle = k('text'); c.fillText(hz(g.f), 4, y + 11); c.fillStyle = k('line'); c.fillRect(x0, y, W - x0 - 4, 14); c.fillStyle = k('accent'); g.ev.forEach(e => c.fillRect(X(e.a), y, Math.max(1.5, X(e.b || end) - X(e.a)), 14)); }); hmAxis(c, r.a, end, X, H - 3, k('muted'), W); }
+  }
+  const rows = HU.rec === r ? HU.rows : await kvGet('humspec:' + r.id).catch(() => null); if (!rows || rows.length < 3 || !$('#hmSp') || HU.view !== r.id) return; $('#hmSp').hidden = $('#hmSpT').hidden = false;
+  const x = cvPrep('#hmSp', 150), top = Math.min(R_N, HM.hi - R_LO); if (!x) return; const { c, W, H, k } = x, x0 = 52, X = t => x0 + (t - r.a) / Math.max(1, end - r.a) * (W - x0 - 4), h = H - 14; c.fillStyle = '#0b1020'; c.fillRect(x0, 0, W - x0 - 4, h);
+  rows.forEach(([t, a]) => { const l = X(t - ROW_S * 1000), w = Math.max(1, X(t) - l + .5); for (let i = 0; i < top; i++) { const v = a[i] / 6; if (v > 6) { c.fillStyle = `hsl(${45 - Math.min(30, v)},95%,${Math.min(75, 8 + v * 2.6)}%)`; c.fillRect(l, h - (i + 1) / top * h, w, h / top + .5); } } });
+  c.fillStyle = k('muted'); for (let f = 50; f <= HM.hi; f += 50) c.fillText(f + ' Hz', 4, h - (f - R_LO) / top * h + 4); hmAxis(c, r.a, end, X, H - 2, k('muted'), W);
+}
+function hmAxis(c, a, b, X, y, col, W){ const st = [60e3, 120e3, 300e3, 600e3, 1800e3, 3600e3, 7200e3, 10800e3, 21600e3].find(s => (b - a) / s <= 6) || 43200e3, off = new Date(a).getTimezoneOffset() * 60e3; c.fillStyle = col; let n = 0; for (let t = Math.ceil((a - off) / st) * st + off; t <= b; t += st) { if (X(t) < W - 28) { c.fillText(hhmm(t), X(t) - 2, y); n++; } } if (!n) c.fillText(hhmm(a), X(a), y); }
+$('#hmTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; HM.tab = b.dataset.t; saveHM(); hmRender(); $('#hmBody').scrollTop = 0; });
+$('#hmGo').addEventListener('click', async () => { if (HU.rec) { HM.tab = 'vigila'; hmRender(); } else if (HU.on) huStop(); else if (await huStart()) hmRender(); });
+$('#hmBody').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.tone) { huTone(+t.dataset.tone); toast(HU.osc ? `Sonando ${hz(HU.of)}. Con auriculares: el altavoz del móvil no llega a tonos tan graves.` : 'Tono parado', 3500); }
+  else if (t.dataset.watch) { if (HU.rec) return toast('Termina antes la vigilancia en marcha'); HM.mode = 'one'; HM.f = +t.dataset.watch; HM.tab = 'vigila'; saveHM(); hmRender(); $('#hmBody').scrollTop = 0; }
+  else if (t.dataset.cap) { if (HU.cap) return; const was = HU.on; if (!await huStart()) return; HU.cap = { k: t.dataset.cap, n: 0, acc: new Float64Array(HU.n) }; if (!was) hmRender(); huShow(); $('#hmBody').scrollTop = 0; }
+  else if (t.id === 'hmRec') { if (HM.mode === 'one' && !(HM.f >= 10 && HM.f <= 300)) return toast('Escribe una frecuencia entre 10 y 300 Hz'); if (HM.mode === 'one' && (HM.f < HM.lo || HM.f > HM.hi)) { HM.lo = 15; HM.hi = 300; } huRecStart(); }
+  else if (t.id === 'hmEnd') { await huStop(); HM.tab = 'log'; saveHM(); hmRender(); }
+  else if (t.id === 'hmNight') { $('#hmDark').hidden = false; document.documentElement.requestFullscreen?.().catch(() => {}); huShow(); }
+  else if (t.id === 'hmCsv') { const r = HM.ses.find(s => s.id === HU.view), f = x => new Date(x - new Date(x).getTimezoneOffset() * 60e3).toISOString().slice(0, 19).replace('T', ' '); saveFile('\ufeff' + ['Frecuencia (Hz);Se enciende;Se apaga;Segundos;Detectado por', ...r.ev.map(x => [String(x.f).replace('.', ','), f(x.a), x.b ? f(x.b) : '', x.b ? Math.round((x.b - x.a) / 1000) : '', x.s === 'vib' ? 'vibración' : x.v ? 'sonido y vibración' : 'sonido'].join(';'))].join('\r\n'), `zumbidos-${f(r.a).slice(0, 10)}.csv`, 'text/csv'); }
+  else if (t.id === 'hmDel') { if (!await ask('Borrar vigilancia', '¿Seguro? No se puede deshacer.', [{ label: 'Cancelar', value: false }, { label: 'Borrar', value: true, danger: true }])) return; const id = HU.view; HM.ses = HM.ses.filter(s => s.id !== id); HU.view = null; await saveHM(); kvDel('humspec:' + id).catch(() => {}); hmRender(); }
+});
+$('#hmBody').addEventListener('change', e => {
+  const t = e.target, k = t.dataset.h; if (t.id === 'hmSes') { HU.view = t.value; hmLog(); return; } if (t.id === 'hmNote') { const r = HM.ses.find(s => s.id === HU.view); if (r) { r.note = t.value.trim(); saveHM(); } return; }
+  if (!k) return; if (HU.rec && k !== 'sens') { toast('Termina antes la vigilancia en marcha'); hmRender(); return; }
+  if (k === 'band') [HM.lo, HM.hi] = t.value.split('-').map(Number); else if (k === 'vib') { HM.vib = t.checked; } else if (k === 'f') HM.f = num(t.value); else if (k === 'mode') HM.mode = t.value; else HM[k] = +t.value; HU.tones = HU.rec ? HU.tones : []; saveHM(); hmRender();
+});
+$('#hmDark').addEventListener('dblclick', () => { $('#hmDark').hidden = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); hmRender(); });
+window.addEventListener('beforeunload', e => { if (HU.rec) { e.preventDefault(); e.returnValue = ''; } });
+function saveFile(txt, name, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+// Si el móvil cerró la app a mitad, la vigilancia se da por terminada en el último momento guardado
+function hmLoad(v){ HM = { ...DEF_HM, ...v, ses: Array.isArray(v.ses) ? v.ses : [] }; HM.ses.forEach(s => { delete s.lr; s.ev = s.ev || []; s.gaps = s.gaps || []; s.ev.forEach(e => { if (!e.b) { e.b = Math.max(e.a + 1000, s.b); e.c = 1; } }); }); }
+
+// ---------- COLORES ----------
+// Equivalencias RAL en pantalla: datos de los paquetes libres ral-colors y ralative (licencia MIT, © Ibon Eskudero y otros). Aproximadas, no oficiales.
+const RAL = '1000CDBA88Beige verdoso|1001D0B084Beige|1002D2AA6DAmarillo arena|1003F9A800Amarillo señales|1004E49E00Amarillo oro|1005CB8E00Amarillo miel|1006E29000Amarillo maíz|1007E88C00Amarillo narciso|1011AF804FBeige pardo|1012DDAF27Amarillo limón|1013E3D9C6Blanco perla|1014DDC49AMarfil|1015E6D2B5Marfil claro|1016F1DD38Amarillo azufre|1017F6A950Amarillo azafrán|1018FACA30Amarillo de zinc|1019A48F7ABeige agrisado|1020A08F65Amarillo oliva|1021F6B600Amarillo colza|1023F7B500Amarillo tráfico|1024BA8F4CAmarillo ocre|1026FFFF00Amarillo brillante|1027A77F0EAmarillo curry|1028FF9B00Amarillo melón|1032E2A300Amarillo retama|1033F99A1CAmarillo dalia|1034EB9C52Amarillo pastel|1035908370Beige perlado|103680643FOro perlado|1037F09200Amarillo sol|2000DD7907Amarillo naranja|2001BE4E20Rojo anaranjado|2002C63927Naranja sanguíneo|2003FA842BNaranja pálido|2004E75B12Naranja puro|2005FF2300Naranja brillante|2007FFA421Naranja claro brillante|2008F3752CRojo claro anaranjado|2009E15501Naranja tráfico|2010D4652FNaranja señales|2011EC7C25Naranja intenso|2012DB6A50Naranja salmón|2013954527Naranja perlado|2017FA4402Naranja RAL|3000AB2524Rojo vivo|3001A02128Rojo señales|3002A1232BRojo carmín|30038D1D2CRojo rubí|3004701F29Rojo púrpura|30055E2028Rojo vino|3007402225Rojo negruzco|3009703731Rojo óxido|30117E292CRojo pardo|3012CB8D73Rojo beige|30139C322ERojo tomate|3014D47479Rojo viejo|3015E1A6ADRosa claro|3016AC4034Rojo coral|3017D3545FRosa|3018D14152Rojo fresa|3020C1121CRojo tráfico|3022D56D56Rojo salmón|3024F70000Rojo brillante|3026FF0000Rojo claro brillante|3027B42041Rojo frambuesa|3028E72512Rojo puro|3031AC323BRojo oriente|3032711521Rojo rubí perlado|3033B24C43Rosa perlado|40018A5A83Rojo lila|4002933D50Rojo violeta|4003D15B8FVioleta érica|4004691639Burdeos|400583639DLila azulado|4006992572Púrpura tráfico|40074A203BVioleta púrpura|4008904684Violeta señales|4009A38995Violeta pastel|4010C63678Magenta tele|40118773A1Violeta perlado|40126B6880Morado perlado|5000384C70Azul violeta|50011F4764Azul verdoso|50022B2C7CAzul ultramar|50032A3756Azul zafiro|50041D1F2AAzul negruzco|5005154889Azul señales|500741678DAzul brillante|5008313C48Azul grisáceo|50092E5978Azul azur|501013447CAzul genciana|5011232C3FAzul acero|50123481B8Azul luminoso|5013232D53Azul cobalto|50146C7C98Azul colombino|50152874B2Azul celeste|50170E518DAzul tráfico|501821888FAzul turquesa|50191A5784Azul capri|50200B4151Azul océano|502107737AAzul agua|50222F2A5AAzul noche|50234D668EAzul lejanía|50246A93B0Azul pastel|5025296478Genciana perlado|5026102C54Azul noche perlado|6000327662Verde pátina|600128713EVerde esmeralda|6002276235Verde hoja|60034B573EVerde oliva|60040E4243Verde azulado|60050F4336Verde musgo|600640433BOliva grisáceo|6007283424Verde botella|600835382EVerde parduzco|600926392FVerde abeto|60103E753BVerde hierba|601168825BVerde reseda|601231403DVerde negruzco|6013797C5AVerde caña|6014444337Amarillo oliva|60153D403AOliva negruzco|6016026A52Verde turquesa|6017468641Verde mayo|601848A43FVerde amarillento|6019B7D9B1Verde blanquecino|6020354733Verde cromo|602186A47CVerde pálido|60223E3C32Oliva parduzco|6024008754Verde tráfico|602553753CVerde helecho|6026005D52Verde ópalo|602781C0BBVerde luminoso|60282D5546Verde pino|6029007243Verde menta|60320F8558Verde señales|6033478A84Turquesa menta|60347FB0B2Turquesa pastel|60351B542CVerde perlado|6036005D4CVerde ópalo perlado|603725E712Verde puro|603800F700Verde brillante|70007E8B92Gris ardilla|70018F999FGris plata|7002817F68Gris oliva|70037A7B6DGris musgo|70049EA0A1Gris señales|70056B716FGris ratón|7006756F61Gris beige|7008746643Gris caqui|70095B6259Gris verdoso|7010575D57Gris lona|7011555D61Gris hierro|7012596163Gris basalto|7013555548Gris parduzco|701551565CGris pizarra|7016373F43Gris antracita|70212E3234Gris negruzco|70224B4D46Gris sombra|7023818479Gris hormigón|7024474A50Gris grafita|7026374447Gris granito|7030939388Gris piedra|70315D6970Gris azulado|7032B9B9A8Gris guijarro|7033818979Gris cemento|7034939176Gris amarillento|7035CBD0CCGris luminoso|70369A9697Gris platino|70377C7F7EGris polvo|7038B4B8B0Gris ágata|70396B695FGris cuarzo|70409DA3A6Gris ventana|70428F9695Gris tráfico A|70434E5451Gris tráfico B|7044BDBDB2Gris seda|704591969AGris tele 1|704682898EGris tele 2|7047CFD0CFGris tele 4|7048888175Gris musgo perlado|8000887142Pardo verdoso|80019C6B30Pardo ocre|80027B5141Marrón señales|800380542FPardo arcilla|80048F4E35Pardo cobre|80076F4A2FPardo corzo|80086F4F28Pardo oliva|80115A3A29Pardo nuez|8012673831Pardo rojo|801449392DSepia|8015633A34Castaño|80164C2F26Caoba|801744322DChocolate|80193F3A3APardo grisáceo|8022211F20Pardo negruzco|8023A65E2FPardo anaranjado|802479553CPardo beige|8025755C49Pardo pálido|80284E3B2BMarrón tierra|8029773C27Cobre perlado|9001EFEBDCBlanco crema|9002DDDED4Blanco grisáceo|9003F4F8F4Blanco señales|90042E3032Negro señales|90050A0A0DNegro intenso|9006A5A8A6Aluminio blanco|90078F8F8CAluminio gris|9010F7F9EFBlanco puro|9011292C2FNegro grafito|9012FFFDE6Blanco sala limpia|9016F7FBF5Blanco tráfico|90172A2D2FNegro tráfico|9018CFD3CDBlanco papiro|90229C9C9CGris claro perlado|90237E8182Gris oscuro perlado'.split('|').map(s => ({ n: s.slice(0, 4), hex: '#' + s.slice(4, 10), t: s.slice(10) }));
+const DEF_CO = { tab: 'capta', list: [], base: '' };
+let CO = { ...DEF_CO };
+const CF = { img: null, z: 1, r: 0, step: 'w', p: {}, res: null, view: null };
+const saveCO = () => kvSet('colors', CO).catch(() => {});
+const s2l = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, l2s = v => { v = Math.max(0, Math.min(1, v)); return 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055); };
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), rgbHex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase(), okHex = h => /^#[0-9a-f]{6}$/i.test(h);
+function linLab([r, g, b]){ const f = t => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116, X = f((.4124564 * r + .3575761 * g + .1804375 * b) / .95047), Y = f(.2126729 * r + .7151522 * g + .072175 * b), Z = f((.0193339 * r + .119192 * g + .9503041 * b) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; }
+const hexLab = h => linLab(hexRgb(h).map(s2l));
+function labLin([L, a, b]){ const fy = (L + 16) / 116, g = t => t ** 3 > 216 / 24389 ? t ** 3 : (116 * t - 16) / (24389 / 27), X = .95047 * g(fy + a / 500), Y = g(fy), Z = 1.08883 * g(fy - b / 200); return [3.2404542 * X - 1.5371385 * Y - .4985314 * Z, -.969266 * X + 1.8760108 * Y + .041556 * Z, .0556434 * X - .2040259 * Y + 1.0572252 * Z]; }
+const labHex = l => rgbHex(labLin(l).map(l2s));
+// Tono y claridad fijos; baja la viveza hasta que la pantalla pueda mostrarlo
+function lchHex(L, C, h){ for (; C > 0; C -= 1) { const v = labLin([L, C * Math.cos(h * D2R), C * Math.sin(h * D2R)]); if (v.every(x => x > -.002 && x < 1.002)) return rgbHex(v.map(l2s)); } return labHex([L, 0, 0]); }
+const labLch = ([L, a, b]) => [L, Math.hypot(a, b), (Math.atan2(b, a) * R2D + 360) % 360];
+// Diferencia entre colores CIEDE2000
+function dE(p, q){
+  const [L1, a1, b1] = p, [L2, a2, b2] = q, cm = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2, G = .5 * (1 - Math.sqrt(cm ** 7 / (cm ** 7 + 25 ** 7))), x1 = a1 * (1 + G), x2 = a2 * (1 + G), C1 = Math.hypot(x1, b1), C2 = Math.hypot(x2, b2), H = (x, y) => x || y ? (Math.atan2(y, x) * R2D + 360) % 360 : 0, h1 = H(x1, b1), h2 = H(x2, b2);
+  let dh = h2 - h1; if (C1 * C2 === 0) dh = 0; else if (dh > 180) dh -= 360; else if (dh < -180) dh += 360; const dL = L2 - L1, dC = C2 - C1, dH = 2 * Math.sqrt(C1 * C2) * Math.sin(dh / 2 * D2R), Lm = (L1 + L2) / 2, Cm = (C1 + C2) / 2; let hm = h1 + h2; if (C1 * C2 !== 0) hm = Math.abs(h1 - h2) <= 180 ? hm / 2 : hm < 360 ? hm / 2 + 180 : hm / 2 - 180;
+  const co = x => Math.cos(x * D2R), T = 1 - .17 * co(hm - 30) + .24 * co(2 * hm) + .32 * co(3 * hm + 6) - .2 * co(4 * hm - 63), SL = 1 + .015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), SC = 1 + .045 * Cm, SH = 1 + .015 * Cm * T, RT = -2 * Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * D2R);
+  return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * dC / SC * dH / SH);
+}
+RAL.forEach(r => { r.lab = hexLab(r.hex); });
+const ralNear = (lab, n = 3) => RAL.map(r => ({ ...r, d: dE(lab, r.lab) })).sort((a, b) => a.d - b.d).slice(0, n);
+const dTxt = d => d < 1 ? 'iguales a simple vista' : d < 2 ? 'casi iguales, hay que juntarlos para verlo' : d < 3.5 ? 'parecidos, se nota si están juntos' : d < 6 ? 'se nota la diferencia' : d < 12 ? 'claramente distintos' : 'colores diferentes';
+const lrv = h => { const [r, g, b] = hexRgb(h).map(s2l); return (.2126 * r + .7152 * g + .0722 * b) * 100; };
+const sw = (hex, extra = '', txt = '') => `<button class="co-s" style="background:${hex}" ${extra} aria-label="${esc(txt || hex)}"></button>`;
+function coName(h){ const [L, C, a] = labLch(hexLab(h)); if (C < 5) return L > 93 ? 'Blanco' : L > 75 ? 'Gris claro' : L > 45 ? 'Gris' : L > 18 ? 'Gris oscuro' : 'Negro'; const t = a < 20 || a >= 350 ? 'rosa' : a < 45 ? 'rojo' : a < 70 ? 'naranja' : a < 105 ? 'amarillo' : a < 165 ? 'verde' : a < 225 ? 'turquesa' : a < 295 ? 'azul' : 'violeta', q = a >= 45 && a < 105 && L < 60 ? 'marrón' : a >= 45 && a < 105 && C < 25 ? 'beige' : t; return q[0].toUpperCase() + q.slice(1) + (L > 78 ? ' claro' : L < 35 ? ' oscuro' : '') + (C < 15 && q !== 'beige' ? ' grisáceo' : ''); }
+async function coSave(hex, name, tex, note){ const c = { id: Date.now().toString(36) + Math.floor(Math.random() * 1e3).toString(36), name: name || coName(hex), hex, note: note || '', ts: Date.now() }; if (tex) c.tex = tex; CO.list.unshift(c); await saveCO(); changed(); toast('Guardado en «Mis colores»: ' + c.name); return c; }
+// --- Captar con la tarjeta ---
+const STEPS = [['w', 'Blanco'], ['g', 'Gris'], ['k', 'Negro'], ['c', 'Color']];
+function cfSample(x, y, r){ const c = CF.img.getContext('2d', { willReadFrequently: true }), x0 = Math.max(0, Math.round(x - r)), y0 = Math.max(0, Math.round(y - r)), w = Math.min(CF.img.width - x0, 2 * r + 1), h = Math.min(CF.img.height - y0, 2 * r + 1), d = c.getImageData(x0, y0, w, h).data, ch = [[], [], []]; let sat = 0, n = 0;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((x0 + i - x) ** 2 + (y0 + j - y) ** 2 <= r * r) { const k = (j * w + i) * 4; n++; if (Math.max(d[k], d[k + 1], d[k + 2]) >= 253) sat++; for (let q = 0; q < 3; q++) ch[q].push(d[k + q]); }
+  // media recortada: quita el 15 % más claro y más oscuro (brillos, motas)
+  return { x, y, lin: ch.map(a => { a.sort((p, q) => p - q); const t = Math.floor(a.length * .15), b = a.slice(t, a.length - t); return b.reduce((s, v) => s + s2l(v), 0) / b.length; }), sat: sat / Math.max(1, n) }; }
+const CARD = { w: .86, k: .04 };   // reflectancia aproximada del papel y de la tinta negra
+function cfCorr(){
+  const { w, g, k } = CF.p; if (!w) return null; const K = [0, 1, 2].map(i => k ? k.lin[i] : 0), f = (v, i) => k ? (v - K[i]) / Math.max(.02, w.lin[i] - K[i]) : v / Math.max(.02, w.lin[i]); let ex = [1, 1, 1];
+  // El gris debe salir neutro: se iguala el medio tono de los tres canales
+  if (g && k && g.lin[1] < w.lin[1] * .8 && g.lin[1] > K[1] + (w.lin[1] - K[1]) * .06) { const n = g.lin.map((v, i) => Math.min(.95, Math.max(.02, f(v, i)))), m = n[0] * .2126 + n[1] * .7152 + n[2] * .0722; ex = n.map(v => Math.max(.7, Math.min(1.4, Math.log(m) / Math.log(v)))); }
+  const b = k ? CARD.k : 0; return lin => lin.map((v, i) => b + Math.max(0, f(v, i)) ** ex[i] * (CARD.w - b));
+}
+function cfCalc(){ const f = cfCorr(), c = CF.p.c; CF.res = f && c ? rgbHex(f(c.lin).map(l2s)) : null; }
+function cfWarn(){ const { w, g, k, c } = CF.p, o = []; if (w && w.sat > .1) o.push('El blanco está quemado (demasiada luz): repite la foto tocando sobre la tarjeta para bajar la exposición.'); if (w && Math.max(...w.lin) < .12) o.push('La foto es muy oscura: busca más luz.'); if (w && k && w.lin[1] < k.lin[1] * 3) o.push('El blanco y el negro se parecen demasiado: revisa los puntos.'); if (g && w && k && (g.lin[1] > w.lin[1] * .8 || g.lin[1] < k.lin[1] + (w.lin[1] - k.lin[1]) * .06)) o.push('El gris no queda entre el blanco y el negro: revisa el punto.'); if (c && c.sat > .1) o.push('El color tiene brillos: elige otra zona o repite sin flash.'); return o; }
+function cfTex(){ const f = cfCorr(), p = CF.p.c, s = 200, r = Math.max(CF.r * 5, 60), cv = document.createElement('canvas'); cv.width = cv.height = s; const x = Math.max(0, Math.min(CF.img.width - 2 * r, p.x - r)), y = Math.max(0, Math.min(CF.img.height - 2 * r, p.y - r)), c = cv.getContext('2d'); c.drawImage(CF.img, x, y, Math.min(2 * r, CF.img.width), Math.min(2 * r, CF.img.height), 0, 0, s, s); const d = c.getImageData(0, 0, s, s); for (let i = 0; i < d.data.length; i += 4) { const v = f([s2l(d.data[i]), s2l(d.data[i + 1]), s2l(d.data[i + 2])]); for (let q = 0; q < 3; q++) d.data[i + q] = l2s(v[q]); } c.putImageData(d, 0, 0); return cv.toDataURL('image/jpeg', .8); }
+async function cfLoad(file){
+  try { const u = URL.createObjectURL(file), im = new Image(); await new Promise((a, b) => { im.onload = a; im.onerror = b; im.src = u; }); const s = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); Object.assign(CF, { img: c, z: 1, r: Math.max(4, Math.round(c.width * .006)), step: 'w', p: {}, res: null }); coRender(); } catch (e) { toast('No se pudo abrir la foto'); }
+}
+function cfDraw(){ const cv = $('#cfCv'); if (!cv || !CF.img) return; cv.width = CF.img.width; cv.height = CF.img.height; cv.style.width = CF.z * 100 + '%'; const c = cv.getContext('2d'); c.drawImage(CF.img, 0, 0); const lw = CF.img.width / cv.clientWidth || 1; STEPS.forEach(([s, l]) => { const p = CF.p[s]; if (!p) return; c.lineWidth = 4 * lw; c.strokeStyle = '#000'; c.beginPath(); c.arc(p.x, p.y, CF.r + 2 * lw, 0, 7); c.stroke(); c.lineWidth = 2 * lw; c.strokeStyle = s === CF.step ? '#fbbf24' : '#fff'; c.stroke(); c.font = `700 ${13 * lw}px system-ui`; c.lineWidth = 3 * lw; c.strokeStyle = '#000'; c.strokeText(l[0], p.x + CF.r + 5 * lw, p.y - 4 * lw); c.fillStyle = '#fff'; c.fillText(l[0], p.x + CF.r + 5 * lw, p.y - 4 * lw); }); }
+const cfTip = { w: 'Toca un cuadro <b>blanco</b> de la tarjeta (o un folio blanco, si no la llevas).', g: 'Toca el parche <b>gris</b>, abajo a la izquierda de la tarjeta.', k: 'Toca un cuadro <b>negro</b>.', c: 'Toca la <b>superficie</b> cuyo color quieres. Puedes tocar varias veces.' };
+function cfPanel(){ cfCalc(); const W = cfWarn(), h = CF.res; $('#cfPn').innerHTML = `<div class="seg" id="cfSt">${STEPS.map(([s, l]) => `<button data-s="${s}" class="${CF.step === s ? 'on' : ''}">${l}${CF.p[s] ? ' ✓' : ''}</button>`).join('')}</div>
+    <div class="hint">${cfTip[CF.step]}${CF.step === 'g' || CF.step === 'k' ? ' Si no hay, pasa a «Color».' : ''}</div>
+    <div class="hm-cap"><button class="btn" data-z="1">🔍 ${CF.z}×</button><button class="btn" data-r="-1">Zona −</button><button class="btn" data-r="1">Zona +</button><button class="btn" data-new="1">Otra foto</button></div>
+    ${W.map(t => elMsg('ojo', t)).join('')}${h ? `<div class="co-r">${sw(h, 'data-full="res"')}<div><b>${coName(h)}</b><div class="hint">${h} · más cercano: RAL ${(n => `${n.n} ${n.t}`)(ralNear(hexLab(h), 1)[0])}</div></div><button class="btn pri" data-savec="1">💾</button></div>${CF.p.k ? '' : '<div class="hint">Sin el negro y el gris la corrección es más floja.</div>'}` : ''}`; }
+// --- Pantalla completa: la pantalla imita la superficie ---
+function cvOpen(o){ CF.view = { ...o, lab: hexLab(o.hex), o: o.hex, tx: false }; $('#coFull').hidden = false; $('#coCtl').hidden = false; keepAwake(true); cvShow(); }
+function cvShow(){ const v = CF.view, h = labHex(v.lab), F = $('#coFull'); v.hex = v.lab.every((x, i) => x === hexLab(v.o)[i]) ? v.o : h; F.style.background = v.tx && v.tex ? `url(${v.tex}) center/cover` : v.hex; const b = (k, t) => `<button class="btn" data-a="${k}">${t}</button>`;
+  $('#coCtl').innerHTML = `<div class="co-t"><b>${esc(v.name || coName(v.hex))}</b> ${v.hex}</div><div class="co-g">${b('L+', '☀ Claro')}${b('a+', '+ Rojo')}${b('b+', '+ Amarillo')}${b('L-', '🌑 Oscuro')}${b('a-', '+ Verde')}${b('b-', '+ Azul')}</div><div class="hm-cap">${b('reset', '↺')}${v.tex ? b('tex', v.tx ? 'Color liso' : 'Textura') : ''}${b('pal', '🎨 Paleta')}${b('save', '💾 Guardar')}${b('x', '✕ Cerrar')}</div>`; }
+$('#coFull').addEventListener('click', async e => { const b = e.target.closest('[data-a]'), v = CF.view; if (!b) { if (!e.target.closest('#coCtl')) $('#coCtl').hidden = !$('#coCtl').hidden; return; } const a = b.dataset.a, i = 'Lab'.indexOf(a[0]);
+  if (a === 'x') { $('#coFull').hidden = true; keepAwake(needAwake()); } else if (a === 'reset') { v.lab = hexLab(v.o); cvShow(); } else if (a === 'tex') { v.tx = !v.tx; cvShow(); } else if (a === 'pal') { CO.base = v.hex; CO.tab = 'pal'; saveCO(); $('#coFull').hidden = true; keepAwake(needAwake()); coRender(); }
+  else if (a === 'save') { await coSave(v.hex, v.hex === v.o ? v.name : (v.name || coName(v.hex)) + ' (ajustado)', v.hex === v.o ? v.tex : ''); if (CO.tab === 'mis') coRender(); } else if (i >= 0) { v.lab[i] += a[1] === '+' ? 1 : -1; v.lab[0] = Math.max(0, Math.min(100, v.lab[0])); v.tx = false; cvShow(); } });
+// --- Paleta ---
+function coPal(h){ const [L, C, a] = labLch(hexLab(h)), l = x => Math.max(8, Math.min(96, x)), c = Math.max(C, 12), t = (x, y, z) => lchHex(l(x), y, (z + 360) % 360);
+  return [['Más claro y más oscuro', [90, 78, 64, 50, 36, 22].map(x => t(x, C, a))], ['Vecinos: tranquilos y fáciles de combinar', [-50, -25, 0, 25, 50].map(x => x ? t(L, C, a + x) : h)], ['Opuesto: contraste para un detalle', [h, t(L, c, a + 180), t(L > 55 ? 35 : 75, c, a + 180), t(L, c, a + 150), t(L, c, a + 210)]], ['Tres colores: alegre', [h, t(L, c, a + 120), t(L, c, a + 240)]], ['Neutros que le van', [96, 88, 72, 50, 28].map(x => t(x, Math.min(5, C * .15 + 1.5), a))]]; }
+function coRoom(h){ const [L, C, a] = labLch(hexLab(h)), t = (x, y, z) => lchHex(x, y, (z + 360) % 360), n = Math.min(5, C * .15 + 1.5), acc = t(L > 60 ? 48 : 70, Math.max(C, 28), a + 180); return `<svg viewBox="0 0 320 150" class="co-room" role="img" aria-label="Ejemplo de habitación con esta paleta"><rect width="320" height="112" fill="${h}"/><rect y="106" width="320" height="6" fill="${t(95, 2, a)}"/><rect y="112" width="320" height="38" fill="${t(62, 18, 70)}"/><rect x="20" y="18" width="62" height="58" fill="${t(97, 1, a)}"/><rect x="25" y="23" width="25" height="48" fill="#cfe3f2"/><rect x="52" y="23" width="25" height="48" fill="#cfe3f2"/><rect x="118" y="68" width="124" height="34" rx="8" fill="${t(L > 55 ? 42 : 82, n + 3, a)}"/><rect x="108" y="82" width="144" height="32" rx="8" fill="${t(L > 55 ? 48 : 87, n + 3, a)}"/><rect x="132" y="74" width="26" height="22" rx="4" fill="${acc}"/><rect x="200" y="74" width="26" height="22" rx="4" fill="${t(L > 55 ? 70 : 60, C, a + 25)}"/><rect x="150" y="22" width="52" height="34" fill="${t(97, 1, a)}"/><rect x="155" y="27" width="42" height="24" fill="${acc}"/><path d="M286 112V52" stroke="${t(25, 3, a)}" stroke-width="3"/><path d="M270 52l8-24h16l8 24z" fill="${t(93, n, a)}"/><ellipse cx="180" cy="132" rx="96" ry="11" fill="${t(88, n, a)}"/></svg>`; }
+const coGrid = (r, big) => r.length ? r.map(x => `<button class="co-ral" data-ral="${x.n}"><i style="background:${x.hex}"></i><b>${x.n}</b><small>${esc(x.t)}${big ? '' : ''}</small></button>`).join('') : '<div class="empty">Ninguno coincide.</div>';
+function coRender(){
+  document.querySelectorAll('#coTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === CO.tab)); const B = $('#coBody');
+  if (CO.tab === 'capta') {
+    if (!CF.img) B.innerHTML = `<div class="pt-sec"><h3>Captar un color real</h3><ol class="el-ol"><li>Pon la <b>tarjeta de referencia</b> pegada a la superficie, en el mismo plano.</li><li>Haz la foto con luz de día, sin flash, sin sombras ni brillos.</li><li>Toca en la foto el blanco, el gris y el negro de la tarjeta, y luego el color.</li></ol><div class="hm-cap"><button class="btn pri" data-cam="1">📷 Hacer foto</button><button class="btn" data-cam="0">🖼 Elegir foto</button></div></div>
+      <div class="pt-sec"><h3>Igualar a ojo</h3><div class="hint">Elige un color parecido, ponlo a pantalla completa junto a la superficie y afínalo con los botones hasta que coincidan.</div><div class="hm-cap" style="margin-top:6px"><input type="color" id="coPick" value="#c8b89a"><button class="btn" data-hand="1">Abrir a pantalla completa</button></div></div>
+      <div class="hint">⚠ Ningún móvil da el color exacto: ni la cámara ni la pantalla. Sirve para acercarte, elegir la carta de colores y descartar. Para comprar la pintura, lleva una muestra física o pide probar.</div>`;
+    else { B.innerHTML = '<div class="co-ph"><canvas id="cfCv"></canvas></div><div id="cfPn"></div>'; cfDraw(); cfPanel(); }
+  } else if (CO.tab === 'mis') {
+    B.innerHTML = CO.list.length ? CO.list.map(c => { const n = ralNear(hexLab(c.hex), 3); return `<details class="tb co-c" data-id="${esc(c.id)}"><summary><i style="background:${okHex(c.hex) ? c.hex : '#888'}"></i><span>${esc(c.name)}<small>${esc(c.note || nowStr(c.ts))}</small></span></summary>
+        <div class="co-r">${sw(c.hex, 'data-full="mis"')}<div class="hint">${c.hex} · RGB ${hexRgb(c.hex).join(', ')}<br>Refleja el ${fmt(lrv(c.hex), 0)} % de la luz</div></div>
+        <div class="pt-grid" style="grid-template-columns:1fr 1fr"><label>Nombre<input data-n="name" value="${esc(c.name)}"></label><label>Nota (dónde, marca…)<input data-n="note" value="${esc(c.note)}"></label></div>
+        <p>RAL más parecidos:</p><div class="co-gr">${coGrid(n)}</div><p>${n[0].d < 3.5 ? 'El primero es muy parecido.' : 'Ninguno es igual: el primero es solo el más cercano.'}</p>
+        ${CO.list.length > 1 ? `<label class="hint">Comparar con<select data-cmp="1"><option value="">—</option>${CO.list.filter(x => x !== c).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label><div data-out="1"></div>` : ''}
+        <div class="hm-cap"><button class="btn" data-full="mis">⛶ Pantalla completa</button><button class="btn" data-pal="1">🎨 Paleta</button><button class="btn danger" data-del="1">✕ Borrar</button></div></details>`; }).join('') : '<div class="empty">Aún no has guardado colores.</div>';
+  } else if (CO.tab === 'pal') {
+    const h = okHex(CO.base) ? CO.base : CO.list[0]?.hex || '#C8B89A';
+    B.innerHTML = `<div class="hm-cap"><input type="color" id="coBase" value="${h.toLowerCase()}">${CO.list.length ? `<select id="coFrom"><option value="">Elegir de mis colores…</option>${CO.list.map(c => `<option value="${c.hex}">${esc(c.name)}</option>`).join('')}</select>` : '<span class="hint">Toca el recuadro para cambiar el color de partida.</span>'}</div>${coRoom(h)}
+      ${coPal(h).map(([t, a]) => `<div class="co-pt">${t}</div><div class="co-row">${a.map(x => sw(x, `data-hex="${x}"`)).join('')}</div>`).join('')}<div class="hint">Toca un color para verlo a pantalla completa, afinarlo y guardarlo. Regla fácil: 60 % paredes, 30 % muebles y 10 % detalles.</div>`;
+  } else { B.innerHTML = `<input id="coQ" class="hm-note" placeholder="Busca por número o nombre: 9010, azul, gris…"><div class="co-gr" id="coRl">${coGrid(RAL)}</div><div class="hint">Colores en pantalla aproximados: para decidir, mira la carta RAL de papel en la tienda.</div>`; }
+}
+$('#coTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CO.tab = b.dataset.t; saveCO(); coRender(); $('#coBody').scrollTop = 0; });
+const coOf = e => CO.list.find(c => c.id === e.closest('.co-c')?.dataset.id);
+$('#coBody').addEventListener('click', async e => {
+  if (e.target.id === 'cfCv') { const r = e.target.getBoundingClientRect(), k = CF.img.width / r.width, first = !CF.p[CF.step]; CF.p[CF.step] = cfSample((e.clientX - r.left) * k, (e.clientY - r.top) * k, CF.r); if (first && CF.step !== 'c') CF.step = { w: 'g', g: 'k', k: 'c' }[CF.step]; cfDraw(); cfPanel(); return; }
+  const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  if (d.cam !== undefined) $(d.cam === '1' ? '#coCam' : '#coGal').click(); else if (d.hand) cvOpen({ hex: $('#coPick').value.toUpperCase(), name: '' });
+  else if (d.s) { CF.step = d.s; cfDraw(); cfPanel(); } else if (d.z) { const b = $('.co-ph'), fx = (b.scrollLeft + b.clientWidth / 2) / b.scrollWidth, fy = (b.scrollTop + b.clientHeight / 2) / b.scrollHeight; CF.z = { 1: 2, 2: 4, 4: 1 }[CF.z]; cfDraw(); b.scrollLeft = fx * b.scrollWidth - b.clientWidth / 2; b.scrollTop = fy * b.scrollHeight - b.clientHeight / 2; cfPanel(); }
+  else if (d.r) { CF.r = Math.max(3, Math.min(CF.img.width * .05, Math.round(CF.r * (d.r === '1' ? 1.4 : 1 / 1.4)))); for (const [s] of STEPS) if (CF.p[s]) CF.p[s] = cfSample(CF.p[s].x, CF.p[s].y, CF.r); cfDraw(); cfPanel(); }
+  else if (d.new) { CF.img = null; coRender(); } else if (d.savec) { await coSave(CF.res, '', cfTex()); }
+  else if (d.full === 'res') cvOpen({ hex: CF.res, name: '', tex: cfTex() }); else if (d.full) { const c = coOf(t); cvOpen({ hex: c.hex, name: c.name, tex: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.tex || '') ? c.tex : '' }); }
+  else if (d.pal) { CO.base = coOf(t).hex; CO.tab = 'pal'; saveCO(); coRender(); } else if (d.hex) cvOpen({ hex: d.hex, name: '' }); else if (d.ral) { const r = RAL.find(x => x.n === d.ral); cvOpen({ hex: r.hex, name: `RAL ${r.n} ${r.t}` }); }
+  else if (d.del) { const c = coOf(t); if (!await ask('Borrar color', `¿Borrar «${esc(c.name)}»?`, [{ label: 'Cancelar', value: false }, { label: 'Borrar', value: true, danger: true }])) return; CO.list = CO.list.filter(x => x !== c); await saveCO(); changed(); coRender(); }
+});
+$('#coBody').addEventListener('input', e => { if (e.target.id === 'coQ') { const n = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = n(e.target.value).replace(/ral\s*/, '').trim(); $('#coRl').innerHTML = coGrid(RAL.filter(r => n(r.n + ' ' + r.t).includes(q))); } });
+$('#coBody').addEventListener('change', e => { const t = e.target; if (t.id === 'coBase' || (t.id === 'coFrom' && t.value)) { CO.base = t.value.toUpperCase(); saveCO(); coRender(); } else if (t.dataset.n) { const c = coOf(t); c[t.dataset.n] = t.value.trim() || (t.dataset.n === 'name' ? c.name : ''); saveCO(); const s = t.closest('.co-c').querySelector('summary span'); s.innerHTML = `${esc(c.name)}<small>${esc(c.note || nowStr(c.ts))}</small>`; } else if (t.dataset.cmp) { const c = coOf(t), o = CO.list.find(x => x.id === t.value), out = t.closest('.co-c').querySelector('[data-out]'); if (!o) { out.innerHTML = ''; return; } const v = dE(hexLab(c.hex), hexLab(o.hex)); out.innerHTML = `<div class="co-cmp"><i style="background:${c.hex}"></i><i style="background:${o.hex}"></i></div><div class="hint">Diferencia ${fmt(v, 1)}: ${dTxt(v)}.</div>`; } });
+for (const i of ['#coCam', '#coGal']) $(i).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) cfLoad(f); });
+function coLoad(v){ CO = { ...DEF_CO, ...v, list: (Array.isArray(v.list) ? v.list : []).filter(c => c && okHex(c.hex)) }; }
+
 // ---------- NIVEL CON SONIDO ----------
 const SND = { on: false, ctx: null, osc: null, gain: null, next: 0 };
 $('#lvSound').addEventListener('click', () => {
@@ -2012,7 +2708,7 @@ const MANUAL_HTML = `
 <div class="idx" id="m-inicio">
   <a href="#m-primeros">Primeros pasos</a><a href="#m-regla">Regla</a><a href="#m-calregla">Calibrar la regla</a><a href="#m-escala">Escalímetro</a>
   <a href="#m-nivel">Nivel</a><a href="#m-calnivel">Calibrar el nivel</a><a href="#m-angulos">Ángulos</a><a href="#m-foto">Medir con foto</a><a href="#m-fotoarea">Áreas y ángulos con foto</a>
-  <a href="#m-utilidades">Utilidades</a><a href="#m-plomada">Plomada</a><a href="#m-brujula">Brújula</a><a href="#m-pintura">Pintura</a><a href="#m-sonometro">Sonómetro</a><a href="#m-conversor">Conversor</a><a href="#m-tablas">Tablas</a>
+  <a href="#m-utilidades">Utilidades</a><a href="#m-plomada">Plomada</a><a href="#m-brujula">Brújula</a><a href="#m-pintura">Pintura</a><a href="#m-sonometro">Sonómetro</a><a href="#m-conversor">Conversor</a><a href="#m-tablas">Tablas</a><a href="#m-electricidad">Electricidad</a><a href="#m-calculadoras">Calculadoras</a><a href="#m-zumbidos">Zumbidos</a><a href="#m-colores">Colores</a>
   <a href="#m-guardadas">Guardadas</a><a href="#m-copia">Copia de seguridad</a><a href="#m-ideas">Ideas</a><a href="#m-permisos">Permisos</a><a href="#m-precision">Precisión</a><a href="#m-tarjeta">Tarjeta de referencia</a>
 </div>
 
@@ -2175,7 +2871,7 @@ const MANUAL_HTML = `
 <div class="tip">Las mismas reglas de precisión: todo en el plano de la tarjeta y la foto de frente. En áreas el error relativo es aproximadamente el doble que en distancias.</div>
 
 <h3 id="m-utilidades">🧰 Utilidades</h3>
-<p>La pestaña <b>Utilidades</b> agrupa herramientas que se usan menos: Plomada, Brújula, Pintura, Sonómetro, Conversor y Tablas. Toca una para abrirla y «←» para volver.</p>
+<p>La pestaña <b>Utilidades</b> agrupa herramientas que se usan menos: Plomada, Brújula, Pintura, Sonómetro, Zumbidos, Colores, Calculadoras, Conversor, Tablas y Electricidad. Toca una para abrirla y «←» para volver.</p>
 
 <h3 id="m-plomada">⟂ Plomada</h3>
 <ul>
@@ -2227,6 +2923,63 @@ const MANUAL_HTML = `
 <h3 id="m-tablas">📋 Tablas de consulta</h3>
 <p>Tablas rápidas para la obra: qué taco y broca usar según la pared, la relación taco-broca-tornillo, medidas de tornillos métricos (broca para roscar, llave, Allen), tiempos de secado, granos de lija y roscas de fontanería. Son <b>orientativas</b>: manda siempre el fabricante.</p>
 
+<h3 id="m-electricidad">⚡ Electricidad</h3>
+<p><b>Calculadoras</b></p>
+<ul>
+  <li><b>Vatios y amperios:</b> escribe uno de los dos y sale el otro, con el circuito que necesita ese aparato.</li>
+  <li><b>¿Puedo enchufarlo todo aquí?</b> Añade los aparatos que quieres conectar a la vez y el máximo que pone la etiqueta de la regleta o el alargador. Marca la casilla si el cable está enrollado: aguanta mucho menos.</li>
+  <li><b>Lo que gasta y lo que cuesta:</b> pon el precio del kWh de tu factura (el que viene puesto es solo un ejemplo).</li>
+  <li><b>Largo máximo de un cable:</b> hasta dónde llega sin perder más del 3 % de tensión, el límite en viviendas.</li>
+</ul>
+<p><b>En casa:</b> pasos de seguridad, colores de los cables, circuitos, cuadro eléctrico y qué hacer si salta, zonas del baño y alargadores.</p>
+<p><b>Bombillas, pilas, IP:</b> elige un casquillo o una pila y se dibuja <b>a tamaño real</b> si la regla está calibrada: apoya la pieza encima para identificarla.</p>
+<div class="tip"><b>Ejemplo (caso inventado):</b> en una regleta de 3500 W quieres un radiador de 2000 W, un hervidor de 2200 W y una lámpara de 10 W: suman 4210 W, así que la app dice que no. Sin el hervidor, 2010 W, sí.</div>
+<div class="tip"><b>Importante:</b> los datos resumen el Reglamento electrotécnico para baja tensión y son orientativos. No sustituyen a un instalador autorizado.</div>
+
+<h3 id="m-calculadoras">🧮 Calculadoras</h3>
+<ul>
+  <li><b>Estándar:</b> el resultado va saliendo mientras escribes. Con «%» funciona como las de mano: 200 + 10 % = 220. Debajo quedan las últimas operaciones: tócalas para reutilizar el resultado.</li>
+  <li><b>Científica:</b> añade trigonometría, logaritmos, potencias, raíces, factorial y memoria. El botón <b>GRAD/RAD</b> cambia entre grados y radianes. «Ans» es el último resultado.</li>
+  <li><b>Económica:</b> elige en «Quiero saber» el dato que te falta y rellena los demás.
+    <ul>
+      <li><b>Préstamo o compra a plazos:</b> el tipo de interés que te cobran, la cuota, los meses o cuánto puedes pedir. Si pones los gastos y el seguro, calcula también la <b>TAE</b>, que es la cifra para comparar ofertas.</li>
+      <li><b>Ahorro e inversión:</b> cuánto tendrás, qué interés te ha dado, cuánto aportar o cuánto tardarás.</li>
+      <li><b>TIN y TAE</b>, <b>IVA y descuentos</b>.</li>
+    </ul></li>
+</ul>
+<div class="tip"><b>Ejemplo (caso inventado):</b> te ofrecen un mueble de 1200 € en 12 cuotas de 110 €, con 30 € de gastos. Pones importe 1200, cuota 110, 12 meses y gastos 30: sale un 17,97 % de interés y un 25,44 % de TAE. Pagas 150 € más.</div>
+
+<h3 id="m-zumbidos">〰️ Zumbidos</h3>
+<p>Encuentra la <b>frecuencia</b> de un ruido grave (un motor, una bomba, un extractor) y apunta <b>a qué horas se enciende y se apaga</b>.</p>
+<h4>1. Buscar</h4>
+<ul>
+  <li>Pon el móvil <b>sobre el suelo o contra la pared</b> donde más se note, sin ruido alrededor, y pulsa <b>Escuchar</b>. A los pocos segundos sale la frecuencia que más sobresale.</li>
+  <li><b>¿Cuál es el que notas?</b> En una casa suelen sonar varias cosas a la vez. Toma una muestra de 15 segundos cuando lo notes y otra cuando no: la app compara y te dice cuál cambia. Pueden pasar horas entre una y otra.</li>
+  <li><b>🎧</b> reproduce ese tono para comprobar si es el mismo. Usa <b>auriculares</b>: el altavoz del móvil no llega a sonidos tan graves.</li>
+  <li><b>Filtro:</b> limita la escucha a los tonos graves y descarta voces, tele o tráfico.</li>
+</ul>
+<h4>2. Vigilar</h4>
+<ul>
+  <li>Elige una frecuencia concreta (o «Cualquier zumbido») y pulsa <b>Empezar a vigilar</b>.</li>
+  <li>Déjalo enchufado y pulsa <b>🌙 Pantalla negra</b>. <b>No apagues la pantalla ni cambies de app</b>: el móvil cortaría el micrófono. Si pasa, el registro lo indica como «Sin escuchar».</li>
+  <li>Si se apunta de más, baja la sensibilidad; si se le escapa, súbela.</li>
+</ul>
+<h4>3. Registro</h4>
+<p>Muestra las horas de cada encendido, lo que dura, cada cuánto arranca y un dibujo de todo lo que ha sonado. <b>CSV</b> lo descarga para abrirlo en una hoja de cálculo.</p>
+<div class="tip"><b>Cómo funciona:</b> usa sobre todo el micrófono. El sensor de vibración ayuda a confirmar, pero el navegador solo le deja ver vibraciones fuertes y hasta unos 30 Hz. Por debajo de unos 40 Hz el micrófono de muchos móviles también oye peor. <b>No se graba sonido:</b> solo se guardan frecuencias, niveles y horas.</div>
+<div class="tip"><b>Ejemplo (caso inventado):</b> una vigilancia de noche apunta 48,6 Hz con 14 encendidos de 4 minutos, uno cada media hora. Encaja con una bomba de presión: se comprueba mirando si coincide con el cuarto de bombas.</div>
+
+<h3 id="m-colores">🖌️ Colores</h3>
+<ul>
+  <li><b>Captar:</b> foto de la superficie con la <a href="#m-tarjeta">tarjeta de referencia</a> al lado. Toca un cuadro blanco, el parche gris, un cuadro negro y luego el color. La app corrige con ellos el tono de la luz. <b>🔍</b> amplía la foto y <b>Zona ±</b> cambia el tamaño de la muestra: en una superficie rugosa, mejor grande.</li>
+  <li><b>Pantalla completa:</b> la pantalla se pone de ese color para compararla con telas, muebles o botes. Con los botones lo afinas a ojo hasta que coincida. «Textura» enseña un trozo de la foto ya corregido.</li>
+  <li><b>Mis colores:</b> los guardados, con nota, sus tres RAL más parecidos y la diferencia con otro color.</li>
+  <li><b>Paleta:</b> colores que combinan con el elegido y un ejemplo de habitación.</li>
+  <li><b>RAL:</b> la carta RAL clásica, con buscador.</li>
+</ul>
+<div class="tip"><b>Precisión:</b> con luz de día y la tarjeta bien puesta te acercas bastante, pero <b>no es exacto</b>: cambian la cámara, la pantalla y la tinta de la impresora. Pon el brillo al máximo, quita el filtro nocturno y elige el modo de pantalla «natural» si tu móvil lo tiene. Para comprar pintura, lleva una muestra física o pide un bote de prueba.</div>
+<div class="tip"><b>Ejemplo (caso inventado):</b> captas la pared de un pasillo, sale parecido a RAL 1013 y lo guardas con la nota «pasillo». En la tienda abres ese color a pantalla completa junto a la carta para elegir el más cercano.</div>
+
 <h3 id="m-guardadas">💾 Medidas guardadas</h3>
 <ul>
   <li>Aquí aparecen las medidas guardadas desde la regla, el escalímetro y el nivel, con fecha y hora.</li>
@@ -2236,7 +2989,7 @@ const MANUAL_HTML = `
 
 <h3 id="m-copia">Copia de seguridad</h3>
 <ul>
-  <li>Los datos (medidas, notas, calibraciones, ajustes e ideas) se guardan solo en este dispositivo, en una base de datos propia de la app.</li>
+  <li>Los datos (medidas, notas, colores, vigilancias, calibraciones, ajustes e ideas) se guardan solo en este dispositivo, en una base de datos propia de la app.</li>
   <li><b>Más → Hacer copia</b> descarga un archivo <i>caja-herramientas-fecha.json</i>. Guárdalo donde guardes tus copias.</li>
   <li><b>Restaurar copia</b> carga ese archivo y <b>sustituye</b> los datos actuales.</li>
   <li>Al abrir la app, te propone hacer copia si ha pasado <b>1 mes</b> o hay <b>1 dato nuevo</b> desde la última. Ambos valores se cambian en Más.</li>
@@ -2250,6 +3003,7 @@ const MANUAL_HTML = `
 <ul>
   <li><b>Nivel y plomada:</b> necesitan los sensores de movimiento. Si el nivel dice que no llegan datos: candado de la barra de direcciones → Permisos → <b>Sensores de movimiento</b> → Permitir, y recarga.</li>
   <li><b>Plomada:</b> la primera vez el navegador pide permiso para la <b>cámara</b>. Si lo denegaste: candado → Permisos → Cámara.</li>
+  <li><b>Sonómetro y Zumbidos:</b> piden permiso para el <b>micrófono</b>. No se graba ni se envía ningún sonido.</li>
   <li>Mientras usas la regla, el nivel o la plomada, la pantalla no se apaga sola.</li>
 </ul>
 
@@ -2269,18 +3023,16 @@ const MANUAL_HTML = `
 </ul>
 
 <h3 id="m-tarjeta">Tarjeta de referencia</h3>
-<p>La tarjeta a cuadros (PDF aparte) tiene el tamaño de una tarjeta bancaria para llevarla en la funda o en la cartera:</p>
+<p>La tarjeta a cuadros se descarga desde <b>Más → Tarjeta de referencia para imprimir</b> (también sin conexión). Tiene el tamaño de una tarjeta bancaria para llevarla en la funda o en la cartera:</p>
 <ul>
   <li>Imprímela <b>a tamaño real</b> (100 %, sin «ajustar a página») y comprueba con una regla la barra de 10 cm del PDF.</li>
   <li>El dibujo a cuadros mide exactamente <b>70 × 40 mm</b> (cuadros de 10 mm).</li>
   <li>Sirve para <a href="#m-foto">Medir con foto</a> (se marcan las esquinas del tablero) y para calibrar la regla con la opción «Con una tarjeta» (su tamaño exterior es el de una tarjeta bancaria si la recortas bien por la línea; con regla es más preciso).</li>
-  <li>Los parches blanco, gris y negro (B, G, N) servirán para la futura función de colores.</li>
+  <li>Los parches blanco, gris y negro (B, G, N) sirven para corregir la luz en <a href="#m-colores">Colores</a>.</li>
   <li>Si al imprimir la barra de 10 cm no mide 100 mm, ajusta el porcentaje de impresión (por ejemplo, si mide 99 mm, imprime al 101 %).</li>
   <li>Plastificada aguanta mucho mejor. Usa plástico <b>mate</b> si puedes: el brillo dificulta las fotos.</li>
 </ul>
 
-<h3>Próximamente</h3>
-<ul><li>🎨 Colores y muestrarios.</li></ul>
 <p style="color:var(--muted);font-size:.8rem">Caja de herramientas v${VERSION}</p>`;
 function openManual(sec){
   show('vManual');
@@ -2308,8 +3060,11 @@ $('#manBack').addEventListener('click', () => show(MAN.prev || 'vMas'));
     if (m) MEAS = m; if (i) IDEAS = i; if (me) META = me;
   } catch (e) { console.warn('IndexedDB no disponible', e); }
   STARTED_WITH_DATA = !!(MEAS.length || IDEAS.length || CAL.ruler || CAL.level.done);
+  try { const v = await kvGet('elec'); if (v) EL = { ...DEF_EL, ...v, items: Array.isArray(v.items) ? v.items : [] }; } catch (e) {}
+  try { const [c, h, o] = await Promise.all(['calc', 'hum', 'colors'].map(kvGet)); if (c) CA = { ...DEF_CA, ...c, hist: Array.isArray(c.hist) ? c.hist : [] }; if (h) hmLoad(h); if (o) coLoad(o); } catch (e) {}
+  STARTED_WITH_DATA = STARTED_WITH_DATA || !!(CO.list.length || HM.ses.length);
   applyTheme(); syncPm(); fillScales();
-  show(['vRegla', 'vNivel', 'vFoto', 'vHerr', 'vPlomada', 'vBrujula', 'vPintura', 'vSono', 'vConv', 'vTablas', 'vGuardadas', 'vMas'].includes(S.lastTab) ? S.lastTab : 'vRegla');
+  show(['vRegla', 'vNivel', 'vFoto', 'vHerr', 'vPlomada', 'vBrujula', 'vPintura', 'vSono', 'vConv', 'vTablas', 'vElec', 'vCalc', 'vHum', 'vCol', 'vGuardadas', 'vMas'].includes(S.lastTab) ? S.lastTab : 'vRegla');
   if (!CAL.ruler && current === 'vRegla') setTimeout(openCalib, 300);
   fpRestoreSession();
   kvGet('paint').then(v => { if (v) PT = { ...JSON.parse(JSON.stringify(DEF_PT)), ...v }; }).catch(() => {});
