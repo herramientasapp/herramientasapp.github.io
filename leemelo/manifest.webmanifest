@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Te lo leo",
+  "short_name": "Te lo leo",
+  "description": "Lectura rápida y por voz de documentos y páginas web.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#33297f",
+  "theme_color": "#33297f",
+  "lang": "es",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
