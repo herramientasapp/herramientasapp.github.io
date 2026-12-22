@@ -13,62 +13,67 @@
 <title>¿Dónde vamos?</title>
 <style>
 :root{--bg:#eef3f1;--card:#fff;--ink:#17302b;--mut:#566b66;--pri:#0c5c52;--on:#fff;--soft:#d9ebe6;--go:#ffc83d;--goi:#2b2100;--line:#cfdcd8;--warn:#fff2cc;--bad:#b3261e;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1a18;--card:#172623;--ink:#e6f0ed;--mut:#9db3ad;--pri:#7fd1bf;--on:#06241f;--soft:#21403a;--go:#ffc83d;--goi:#2b2100;--line:#2c423d;--warn:#3b3214;--bad:#ff9c93;color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root:not([data-t=claro]){--bg:#0e1a18;--card:#172623;--ink:#e6f0ed;--mut:#9db3ad;--pri:#7fd1bf;--on:#06241f;--soft:#21403a;--line:#2c423d;--warn:#3b3214;--bad:#ff9c93;color-scheme:dark}}
+:root[data-t=oscuro]{--bg:#0e1a18;--card:#172623;--ink:#e6f0ed;--mut:#9db3ad;--pri:#7fd1bf;--on:#06241f;--soft:#21403a;--line:#2c423d;--warn:#3b3214;--bad:#ff9c93;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(62px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
 button,input,select,textarea{font:inherit;color:inherit}button,summary,.b{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-header{background:#0c5c52;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;justify-content:space-between;align-items:center}
-header h1{margin:0;font-size:20px;font-weight:700}
-header button{background:none;border:0;color:#fff;font-size:20px;min-width:44px;min-height:44px}
-main{max-width:680px;margin:0 auto;padding:12px 14px}
-h2{font-size:23px;line-height:1.2;margin:8px 0}h3{font-size:18px;margin:0 0 10px}p{margin:8px 0}
-small,.mut{color:var(--mut)}small{display:block;font-size:14px;margin:6px 0}.s{font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-.find{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin:-6px 0 0}
+:focus-visible{outline:2px solid var(--go);outline-offset:1px}
+header{background:#0c5c52;color:#fff;padding:env(safe-area-inset-top,0px) 12px 0;display:flex;justify-content:space-between;align-items:center;min-height:calc(42px + env(safe-area-inset-top,0px))}
+header h1{margin:0;font-size:17px;font-weight:700}
+header button{background:none;border:0;color:#fff;font-size:16px;width:42px;height:42px;margin-right:-8px}
+main{max-width:680px;margin:0 auto;padding:8px 10px}
+h2{font-size:18px;line-height:1.2;margin:4px 0 6px}h3{font-size:15px;margin:0 0 6px}p{margin:6px 0}
+small,.mut{color:var(--mut)}small{display:block;font-size:13px;line-height:1.35;margin:4px 0}.s{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin:8px 0}
+.find{position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0;margin:-4px 0 0}
 .find div{position:relative}
-.find input{width:100%;padding:14px 48px 14px 16px;border:2px solid var(--pri);border-radius:14px;background:var(--card);font-size:17px}
-.find button{position:absolute;right:2px;top:2px;bottom:2px;width:48px;border:0;background:none;font-size:20px;color:var(--mut)}
+.find input{width:100%;height:40px;padding:0 40px 0 12px;border:1.5px solid var(--pri);border-radius:11px;background:var(--card);font-size:15px}
+.find button{position:absolute;right:0;top:0;width:40px;height:40px;border:0;background:none;font-size:16px;color:var(--mut)}
 input[type=search]::-webkit-search-cancel-button{display:none}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:5px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips.w{flex-wrap:wrap}
-.chips button,.chip{flex:none;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:21px;background:var(--card);font-size:15px;white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:3px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips.w{flex-wrap:wrap}
+.chips button{flex:none;height:33px;padding:0 10px;border:1px solid var(--line);border-radius:17px;background:var(--card);font-size:13.5px;white-space:nowrap}
 .chips .on{background:var(--pri);border-color:var(--pri);color:var(--on);font-weight:600}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;font-size:14px;color:var(--mut)}
-.bar select{padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;color:var(--ink)}
-.it{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0;overflow:hidden}
-.it .o{flex:1;min-width:0;display:flex;gap:12px;align-items:center;padding:11px 8px 11px 12px;border:0;background:none;text-align:left}
-.it .ic{font-size:25px;width:32px;text-align:center;flex:none}
-.it .n{display:block;font-weight:650;line-height:1.25}.it .m{display:block;font-size:14px;color:var(--mut);line-height:1.35;margin-top:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0;font-size:13px;color:var(--mut);min-height:30px}
+.bar select{height:30px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;color:var(--ink)}
+.its{background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.it{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}.it:last-child{border:0}
+.it .o{flex:1;min-width:0;display:flex;gap:9px;align-items:center;min-height:46px;padding:5px 6px 5px 10px;border:0;background:none;text-align:left}
+.it .o>span:last-child{flex:1}
+.it .ic{font-size:18px;width:22px;text-align:center;flex:none}
+.it .n,.it .m{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .n{font-weight:620;line-height:1.3}.it .m{font-size:13px;color:var(--mut);line-height:1.3}
 .go{background:var(--go);color:var(--goi);font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center}
-.it .go{width:66px;flex:none;font-size:17px}
-.bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.b{flex:1 1 140px;min-height:48px;padding:11px 14px;border:0;border-radius:12px;background:var(--pri);color:var(--on);font-weight:650;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}
-.b.alt{background:var(--soft);color:var(--ink)}.b.bad{background:none;border:1px solid var(--bad);color:var(--bad)}.b.go{background:var(--go);color:var(--goi);font-size:19px;min-height:58px;flex-basis:100%}
-.b.sm{flex:none;min-height:42px;padding:8px 13px;font-size:14px}
-.lk{border:0;background:none;color:var(--pri);padding:10px 0;font-weight:600;min-height:44px}
-label{display:block;margin:12px 0;font-size:14px;font-weight:600}
-label input,label select,label textarea,.in{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:16px;font-weight:400}
+.it .go{width:42px;height:32px;border-radius:9px;margin:auto 8px auto 2px;flex:none;font-size:14px}
+.bt{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+.b{flex:1 1 100px;min-height:38px;padding:6px 10px;border:0;border-radius:10px;background:var(--pri);color:var(--on);font-size:14.5px;font-weight:620;line-height:1.2;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px}
+.b.alt{background:var(--soft);color:var(--ink)}.b.bad{background:none;border:1px solid var(--bad);color:var(--bad)}.b.go{background:var(--go);color:var(--goi);font-size:16px;min-height:44px;flex-basis:100%}
+.two .b{flex-basis:45%}.b.sm{flex:none;min-height:34px;padding:4px 10px;font-size:13.5px}.fl{flex:1 1 120px!important}
+.lk{border:0;background:none;color:var(--pri);padding:4px 0;font-size:14.5px;font-weight:600;min-height:34px}
+label{display:block;margin:8px 0;font-size:13px;font-weight:600}
+label input,label select,label textarea,.in{display:block;width:100%;margin-top:3px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:15px;font-weight:400;min-height:38px}
 .card label input,.card label select,.card label textarea,.card .in,.modal .in,.modal label input{background:var(--bg)}
-textarea{resize:vertical;min-height:52px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 label{margin:0;min-width:0}
-.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400;margin:4px 0}.ck input{width:22px;height:22px;margin:0;flex:none}
-.pt{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border-radius:11px;padding:4px 4px 4px 12px;margin:8px 0;font-size:15px}
-.pt button{border:0;background:none;min-width:44px;min-height:44px;font-size:18px}
-.note{background:var(--warn);border-radius:12px;padding:12px 14px;margin:10px 0}.note .bt{margin-bottom:0}
-.kv{padding:10px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}.kv b{display:block;font-size:13px;color:var(--mut);font-weight:600}.pre{white-space:pre-wrap}
-.row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row>span,.row>.f{flex:1;min-width:0}.row .in{margin:0}
+textarea{resize:vertical;min-height:40px;line-height:1.35}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.g2 label{margin:0;min-width:0}
+.ck{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14.5px;font-weight:400;margin:0}.ck input{width:19px;height:19px;min-height:0;margin:0;flex:none}
+.pt{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--soft);border-radius:9px;padding:0 0 0 10px;margin:6px 0;font-size:14px}
+.pt button{border:0;background:none;width:38px;height:36px;font-size:15px}
+.note{background:var(--warn);border-radius:10px;padding:8px 11px;margin:6px 0;font-size:14px}.note .bt{margin:6px 0 0}
+.kv{padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}.kv:first-child{padding-top:0}.kv:last-child{border:0;padding-bottom:0}.kv b{display:block;font-size:12.5px;color:var(--mut);font-weight:600}.kv .chips{padding-bottom:0}.kv .l{display:flex;gap:8px;align-items:center;justify-content:space-between}.kv .bt{margin:5px 0 0}.pre{white-space:pre-wrap}
+.row{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row>span,.row>.f{flex:1;min-width:0}.row .in{margin:0;min-height:34px;padding:4px 8px}
 .done .pre{text-decoration:line-through;color:var(--mut)}
-details.card>summary{font-weight:650;min-height:28px}
-.save{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;background:var(--bg);padding:8px 0;z-index:4}
+details.card>summary{font-weight:620;min-height:24px}
+.mn{padding:0;overflow:hidden}.mn button{display:flex;width:100%;gap:10px;align-items:center;min-height:42px;padding:4px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}.mn button:last-child{border:0}.mn button::after{content:"›";margin-left:auto;color:var(--mut);font-size:18px}
+.seg{display:flex;background:var(--soft);border-radius:9px;padding:2px;margin-top:5px}.seg button{flex:1;border:0;background:none;border-radius:8px;min-height:32px;font-size:13.5px}.seg .on{background:var(--pri);color:var(--on);font-weight:600}
+.save{position:sticky;bottom:calc(52px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;background:var(--bg);padding:6px 0;z-index:4}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
-nav button{flex:1;border:0;background:none;color:var(--mut);min-height:64px;font-size:13px}nav button span{display:block;font-size:23px;line-height:1.2}nav button.on{color:var(--pri);font-weight:700}
-.empty{text-align:center;padding:34px 16px;color:var(--mut)}.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+nav button{flex:1;border:0;background:none;color:var(--mut);min-height:52px;font-size:12px}nav button span{display:block;font-size:18px;line-height:1.25}nav button.on{color:var(--pri);font-weight:700}
+.empty{text-align:center;padding:22px 14px;color:var(--mut);font-size:14px}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .mbg{position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px}
-.modal{background:var(--card);border-radius:16px;padding:18px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto}
-#lk{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding:24px;display:flex}
-#lk>div{width:100%;max-width:380px;margin:auto;text-align:center}#lk label{text-align:left}#lk img{width:84px;height:84px}
-.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:15px;z-index:80;max-width:92%;width:max-content;text-align:center;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .2s}
-.toast.on{visibility:visible;opacity:1}.fm .toast{bottom:156px}.toast button{pointer-events:auto;margin-left:12px;border:0;border-radius:9px;background:var(--go);color:var(--goi);font-weight:700;padding:8px 12px}
+.modal{background:var(--card);border-radius:13px;padding:14px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto}
+#lk{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding:20px;display:flex}
+#lk>div{width:100%;max-width:330px;margin:auto;text-align:center}#lk label{text-align:left}#lk img{width:64px;height:64px}
+.toast{position:fixed;bottom:66px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:11px;font-size:14px;z-index:80;max-width:92%;width:max-content;text-align:center;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .2s}
+.toast.on{visibility:visible;opacity:1}.fm .toast{bottom:112px}.toast button{pointer-events:auto;margin-left:10px;border:0;border-radius:8px;background:var(--go);color:var(--goi);font-weight:700;padding:6px 10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><h1>¿Dónde vamos?</h1><button id="lkb" hidden onclick="lockUI()" aria-label="Bloquear ahora">🔒</button></header>
@@ -78,7 +83,7 @@ nav button{flex:1;border:0;background:none;color:var(--mut);min-height:64px;font
 <script>
 'use strict';
 /* ================= BASE: constantes y utilidades ================= */
-const APP='¿Dónde vamos?',VER='1.0.0',FN='DondeVamos',DBN='dondevamosDB',DAPP='dondevamos',SNK=8;
+const APP='¿Dónde vamos?',VER='1.1.0',FN='DondeVamos',DBN='dondevamosDB',DAPP='dondevamos',SNK=8;
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
@@ -131,7 +136,9 @@ async function put(st,recs,dels=[]){const t=DB.transaction(st,'readwrite'),f=tdo
 const get=(st,k)=>rq(DB.transaction(st).objectStore(st).get(k));
 async function segSave(o){const n={...SEG,...o};await put('cfg',[{k:'seg',v:n}]);SEG=n;say({cfg:1})}
 async function pteSave(o){const n=o?{...PTE,...o}:null;await put('cfg',n?[{k:'pte',v:n}]:[],n?[]:['pte']);PTE=n;say({cfg:1})}
-async function cfgLoad(){const a=await get('cfg','seg'),b=await get('cfg','pte');SEG=a?a.v:null;PTE=b?b.v:null}
+async function cfgLoad(){const a=await get('cfg','seg'),b=await get('cfg','pte');SEG=a?a.v:null;PTE=b?b.v:null;const c=await get('cfg','tema');temaOn(c?c.v:'')}
+/* aspecto: '' automático · claro · oscuro. Es de cada dispositivo y se aplica también en la pantalla de entrada */
+let TEMA='';function temaOn(t){TEMA=t==='claro'||t==='oscuro'?t:'';if(TEMA)document.documentElement.dataset.t=TEMA;else delete document.documentElement.dataset.t}
 async function seal(id,t,rev,o,k=DEK){if(!k)throw'La app está bloqueada';const iv=rnd(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:AD(t,id)},k,te.encode(JSON.stringify(o))));return{id,t,rev,iv,ct}}
 async function unseal(x,k=DEK){if(!k)throw'La app está bloqueada';return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:x.iv,additionalData:AD(x.t,x.id)},k,x.ct)))}
 const inQ=fn=>{const p=QP.then(fn);QP=p.catch(()=>{});return p};
@@ -278,8 +285,8 @@ function drawL(){const o=$('#list');if(!o)return;$('#qx').hidden=!Q;const L=find
 if(!S.sitios.length){o.innerHTML='<div class="empty"><b>Aún no hay sitios</b>Guarda el primero: dónde estás ahora, una ubicación copiada de Maps o una dirección.<div class="bt"><button class="b" onclick="openForm()">Añadir un sitio</button></div></div>';return}
 if(!L.length){o.innerHTML=`<div class="empty"><b>No encuentro nada con eso</b>Prueba con menos palabras o quita los filtros.<div class="bt"><button class="b alt" onclick="Q=FC=FX=FT='';render()">Quitar filtros</button></div></div>`;return}
 const no=ME?L.filter(p=>!hasLL(p)).length:0;
-o.innerHTML=`<div class="bar"><span>${L.length} ${L.length===1?'sitio':'sitios'}${fil&&L.length!==S.sitios.length?' de '+S.sitios.length:''}</span>${ME?'<span>De más cerca a más lejos</span>':`<select aria-label="Orden" onchange="S.orden=this.value;save();drawL()">${[['nombre','Por nombre'],['rec','Más recientes'],['pob','Por población']].map(([k,l])=>`<option value="${k}" ${S.orden===k?'selected':''}>${l}</option>`).join('')}</select>`}</div>`+L.map(p=>{const c=getC(p.cat),m=[ME&&hasLL(p)?dTxt(dist(ME,p)):'',p.pob,p.quien?'con '+p.quien:'',p.pend?'por visitar':p.visita?p.visita.slice(0,4):''].filter(Boolean).join(' · ');
-return`<div class="it"><button class="o" onclick="go('ficha','','${p.id}')"><span class="ic" aria-hidden="true">${esc(c.i)}</span><span style="min-width:0"><span class="n">${esc(p.nombre)}${p.fav?' ⭐':''}</span><span class="m">${esc(m||c.n)}</span></span></button><a class="go" href="${esc(goUrl(p))}" target="_blank" rel="noopener" aria-label="Ir a ${esc(p.nombre)} con Google Maps">Ir</a></div>`}).join('')+(no?`<small>${no===1?'1 sitio no tiene':no+' sitios no tienen'} coordenadas y ${no===1?'va':'van'} al final, sin distancia.</small>`:'')}
+o.innerHTML=`<div class="bar"><span>${L.length} ${L.length===1?'sitio':'sitios'}${fil&&L.length!==S.sitios.length?' de '+S.sitios.length:''}</span>${ME?'<span>De más cerca a más lejos</span>':`<select aria-label="Orden" onchange="S.orden=this.value;save();drawL()">${[['nombre','Por nombre'],['rec','Más recientes'],['pob','Por población']].map(([k,l])=>`<option value="${k}" ${S.orden===k?'selected':''}>${l}</option>`).join('')}</select>`}</div><div class="its">`+L.map(p=>{const c=getC(p.cat),m=[ME&&hasLL(p)?dTxt(dist(ME,p)):'',p.pob,p.quien?'con '+p.quien:'',p.pend?'por visitar':p.visita?p.visita.slice(0,4):''].filter(Boolean).join(' · ');
+return`<div class="it"><button class="o" onclick="go('ficha','','${p.id}')"><span class="ic" aria-hidden="true">${esc(c.i)}</span><span style="min-width:0"><span class="n">${esc(p.nombre)}${p.fav?' ⭐':''}</span><span class="m">${esc(m||c.n)}</span></span></button><a class="go" href="${esc(goUrl(p))}" target="_blank" rel="noopener" aria-label="Ir a ${esc(p.nombre)} con Google Maps">Ir</a></div>`}).join('')+'</div>'+(no?`<small>${no===1?'1 sitio no tiene':no+' sitios no tienen'} coordenadas y ${no===1?'va':'van'} al final, sin distancia.</small>`:'')}
 async function near(){if(ME){ME=null;return render()}toast('Buscando tu posición…',16000);try{ME=await getPos(null,150);toast('');if(tab==='sitios')render()}catch(e){toast('');alert(e)}}
 
 /* ---- ficha ---- */
@@ -287,12 +294,12 @@ function vFicha(){const p=getP(cur);if(!p){tab='sitios';return vSitios()}const c
 return`<button class="lk" onclick="back()">‹ Volver</button><h2>${esc(p.nombre)}</h2><p class="mut">${esc(c.i)} ${esc(c.n)}${p.pob?' · '+esc(p.pob):''}${p.pend?' · Por visitar':''}</p>
 <div class="bt"><a class="b go" href="${esc(goUrl(p))}" target="_blank" rel="noopener">Ir a este sitio</a><button class="b" onclick="shLoc('${p.id}')">Compartir ubicación</button><a class="b alt" href="${esc(seeUrl(p))}" target="_blank" rel="noopener">Ver en el mapa</a></div>
 ${p.llegar?`<div class="note"><b>Al llegar</b><div class="pre">${esc(p.llegar)}</div></div>`:''}
-${p.tel?`<div class="card"><b>${esc(p.tel)}</b><div class="bt" style="margin-bottom:0"><a class="b" href="tel:${esc(telN(p.tel))}">Llamar</a><a class="b alt" href="https://wa.me/${esc(waN(p.tel))}" target="_blank" rel="noopener">WhatsApp</a><button class="b alt" onclick="shTel('${p.id}')">Compartir teléfono</button></div></div>`:''}
-<div class="card">${a?`<div class="kv"><b>Dirección</b>${esc(a)}<div class="bt"><button class="b alt sm" onclick="copy(addr(getP('${p.id}')),'Dirección copiada')">Copiar dirección</button></div></div>`:''}
-<div class="kv"><b>Punto en el mapa</b>${hasLL(p)?`${p.lat}, ${p.lng}${p.acc?` (±${p.acc} m)`:''}<div class="bt"><button class="b alt sm" onclick="copy('${p.lat}, ${p.lng}','Coordenadas copiadas')">Copiar coordenadas</button></div>`:`${p.url?'Enlace de Google Maps':'Maps lo buscará por '+(p.dir?'la dirección':'el nombre')}<div class="bt"><button class="b alt sm" onclick="openForm('${p.id}');here()">📍 Estoy aquí: guardar el punto exacto</button></div>`}</div>
+${p.tel?`<div class="card"><b>${esc(p.tel)}</b><div class="bt" style="margin:5px 0 0"><a class="b" href="tel:${esc(telN(p.tel))}">Llamar</a><a class="b alt" href="https://wa.me/${esc(waN(p.tel))}" target="_blank" rel="noopener">WhatsApp</a><button class="b alt" onclick="shTel('${p.id}')">Compartir teléfono</button></div></div>`:''}
+<div class="card">${a?`<div class="kv"><b>Dirección</b><div class="l"><span>${esc(a)}</span><button class="b alt sm" onclick="copy(addr(getP('${p.id}')),'Dirección copiada')" aria-label="Copiar dirección">Copiar</button></div></div>`:''}
+<div class="kv"><b>Punto en el mapa</b>${hasLL(p)?`<div class="l"><span>${p.lat}, ${p.lng}${p.acc?` (±${p.acc} m)`:''}</span><button class="b alt sm" onclick="copy('${p.lat}, ${p.lng}','Coordenadas copiadas')" aria-label="Copiar coordenadas">Copiar</button></div>`:`${p.url?'Enlace de Google Maps':'Maps lo buscará por '+(p.dir?'la dirección':'el nombre')}<div class="bt"><button class="b alt sm" onclick="openForm('${p.id}');here()">📍 Estoy aquí: guardar el punto exacto</button></div>`}</div>
 ${kv('Última visita',[p.visita?fd(p.visita):'',p.quien?'con '+esc(p.quien):''].filter(Boolean).join(' '))}${kv('¿Volverías?',p.volver==='si'?'Sí':p.volver==='no'?'No':'')}
 ${p.tags.length?`<div class="kv"><b>Etiquetas</b><div class="chips w">${p.tags.map((t,i)=>`<button onclick="tagGo('${p.id}',${i})">${esc(t)}</button>`).join('')}</div></div>`:''}${kv('Notas',esc(p.notas))}</div>
-<div class="bt"><button class="b alt" onclick="visited('${p.id}')">✓ He estado hoy</button><button class="b alt" onclick="favT('${p.id}')">${p.fav?'★ Quitar de favoritos':'☆ Favorito'}</button><button class="b alt" onclick="openForm('${p.id}')">Editar</button><button class="b bad" onclick="delP('${p.id}')">Borrar</button></div>`}
+<div class="bt two"><button class="b alt" onclick="visited('${p.id}')">✓ He estado hoy</button><button class="b alt" onclick="favT('${p.id}')">${p.fav?'★ Quitar de favoritos':'☆ Favorito'}</button><button class="b alt" onclick="openForm('${p.id}')">Editar</button><button class="b bad" onclick="delP('${p.id}')">Borrar</button></div>`}
 function tagGo(id,i){const t=getP(id).tags[i];Q=FC=FX='';FT=t;go('sitios')}
 function visited(id){const p=getP(id),prev=JSON.stringify(S);HAY.delete(p);p.visita=today();p.pend=false;p.up=Date.now();save(1);render();undoable('Visita de hoy apuntada',prev)}
 function favT(id){const p=getP(id);HAY.delete(p);p.fav=!p.fav;p.up=Date.now();save(1);render()}
@@ -307,12 +314,12 @@ const fs=(k,v)=>{F[k]=v;DIRTY=true};
 const uniq=k=>[...new Set(S.sitios.map(p=>p[k]).filter(Boolean))].sort(cmp),allTags=()=>{const m=new Map();S.sitios.forEach(p=>p.tags.forEach(t=>{const k=norm(t),o=m.get(k)||{t,n:0};o.n++;m.set(k,o)}));return[...m.values()].sort((a,b)=>cmp(a.t,b.t))};
 function vForm(){const f=F,dl=(id,a)=>`<datalist id="${id}">${a.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 return`<button class="lk" onclick="back()">‹ Volver</button><h2>${f.id?'Editar sitio':'Nuevo sitio'}</h2>
-<div class="card"><div class="bt" style="margin-top:0"><button class="b go" style="flex:1 1 130px;font-size:17px" onclick="here()">📍 Estoy aquí</button><button class="b" style="min-height:58px" onclick="paste_()">📋 Pegar ubicación</button></div><div id="pts"></div>
+<div class="card"><div class="bt" style="margin-top:0"><button class="b go fl" onclick="here()">📍 Estoy aquí</button><button class="b fl" onclick="paste_()">📋 Pegar ubicación</button></div><div id="pts"></div>
 <label style="margin-bottom:0">Dirección, coordenadas o enlace<textarea id="f_dir" rows="2" oninput="fs('dir',this.value)" onchange="dirIn()" onpaste="setTimeout(dirIn,0)" placeholder="Calle y número, 40.4168, -3.7038 o un enlace">${esc(f.dir)}</textarea></label></div>
 <label>Nombre<input id="f_nombre" value="${esc(f.nombre)}" oninput="fs('nombre',this.value)" autocomplete="off" placeholder="De la persona, el restaurante, la ruta…"></label>
-<label>Población<input id="f_pob" value="${esc(f.pob)}" oninput="fs('pob',this.value)" list="l_pob" autocomplete="off"></label>
+<div class="g2"><label>Población<input id="f_pob" value="${esc(f.pob)}" oninput="fs('pob',this.value)" list="l_pob" autocomplete="off"></label><label>Teléfono<input id="f_tel" type="tel" value="${esc(f.tel)}" oninput="fs('tel',this.value)" autocomplete="off" placeholder="Opcional"></label></div>
 <label style="margin-bottom:4px">Categoría</label><div class="chips w" id="fcat">${S.cats.map(c=>`<button class="${f.cat===c.id?'on':''}" data-c="${c.id}" onclick="fcat('${c.id}')">${esc(c.i)} ${esc(c.n)}</button>`).join('')}</div>
-${dt('mf','Más datos (opcional)',`<label>Teléfono<input id="f_tel" type="tel" value="${esc(f.tel)}" oninput="fs('tel',this.value)" autocomplete="off"></label><div class="g2"><label>Con quién fuimos<input value="${esc(f.quien)}" oninput="fs('quien',this.value)" list="l_quien" autocomplete="off"></label><label>Última visita<input type="date" id="f_visita" value="${esc(f.visita)}" oninput="fs('visita',this.value)"></label></div>
+${dt('mf','Más datos (opcional)',`<div class="g2"><label>Con quién fuimos<input value="${esc(f.quien)}" oninput="fs('quien',this.value)" list="l_quien" autocomplete="off"></label><label>Última visita<input type="date" id="f_visita" value="${esc(f.visita)}" oninput="fs('visita',this.value)"></label></div>
 <label>Cómo llegar: portal, piso, dónde aparcar…<textarea oninput="fs('llegar',this.value)">${esc(f.llegar)}</textarea></label><label>Etiquetas, separadas por comas<input id="f_tags" value="${esc(f.tagsT)}" oninput="fs('tagsT',this.value)" autocomplete="off" placeholder="arroces, terraza, perros"></label>${allTags().length?`<div class="chips">${allTags().map((x,i)=>`<button onclick="addTag(${i})">+ ${esc(x.t)}</button>`).join('')}</div>`:''}
 <label>Notas<textarea rows="3" oninput="fs('notas',this.value)">${esc(f.notas)}</textarea></label><label>¿Volverías?<select onchange="fs('volver',this.value)">${[['','Sin indicar'],['si','Sí'],['no','No']].map(([k,l])=>`<option value="${k}" ${f.volver===k?'selected':''}>${l}</option>`).join('')}</select></label>
 <label class="ck"><input type="checkbox" ${f.pend?'checked':''} onchange="fs('pend',this.checked)">Aún no he ido (por visitar)</label><label class="ck"><input type="checkbox" ${f.fav?'checked':''} onchange="fs('fav',this.checked)">Favorito</label>`)}
@@ -339,12 +346,14 @@ if(old)S.sitios[S.sitios.indexOf(old)]=o;else S.sitios.push(o);F=null;DIRTY=fals
 
 /* ================= MÁS ================= */
 function vMas(){const V={cats:vCats,tags:vTags,ideas:vIdeas,copias:vCopias,seg:vSeg,ayuda:vAyuda}[sub];if(V)return`<button class="lk" onclick="go('mas')">‹ Más</button>`+V();
-const b=(k,t)=>`<button class="b alt" style="flex-basis:100%;justify-content:flex-start" onclick="go('mas','${k}')">${t}</button>`;
+const b=(k,i,t)=>`<button onclick="go('mas','${k}')"><span aria-hidden="true">${i}</span>${t}</button>`;
 return`<h2>Más</h2><div class="card"><b>Copia de seguridad</b><small>Última copia: ${fdt(S.bk)}${S.ch?` · ${S.ch} ${S.ch===1?'cambio':'cambios'} sin copia`:''}</small><div class="bt" style="margin-bottom:0"><button class="b" onclick="bkNow()">${pteOn()?'Subir copia a Drive':'Descargar copia cifrada'}</button></div></div>
-<div class="bt">${b('copias','☁️ Copias, Drive y restaurar')}${b('cats','📁 Categorías')}${b('tags','🏷️ Etiquetas')}${b('seg','🔐 Seguridad y huella')}${b('ideas','💡 Ideas de mejora')}${b('ayuda','❓ Ayuda')}</div>
+<div class="card mn">${b('copias','☁️','Copias, Drive y restaurar')}${b('cats','📁','Categorías')}${b('tags','🏷️','Etiquetas')}${b('seg','🔐','Seguridad y huella')}${b('ideas','💡','Ideas de mejora')}${b('ayuda','❓','Ayuda')}</div>
+<div class="card"><b>Aspecto</b><div class="seg">${[['','Automático'],['claro','Claro'],['oscuro','Oscuro']].map(([k,l])=>`<button class="${TEMA===k?'on':''}" aria-pressed="${TEMA===k}" onclick="setTema('${k}')">${l}</button>`).join('')}</div></div>
 <small>${APP} v${VER} · ${S.sitios.length} ${S.sitios.length===1?'sitio':'sitios'}, cifrados en este dispositivo.</small>`}
-function vCats(){return`<h2>Categorías</h2><small>Cambia el icono o el nombre directamente.</small><div class="card">${S.cats.map((c,i)=>`<div class="row"><input class="in" style="width:58px;text-align:center" value="${esc(c.i)}" aria-label="Icono" onchange="catE(${i},'i',this.value)"><input class="in f" value="${esc(c.n)}" aria-label="Nombre" onchange="catE(${i},'n',this.value)"><span class="mut s" style="flex:none">${S.sitios.filter(p=>p.cat===c.id).length}</span>${c.id==='otros'?'<span style="flex:none;width:52px"></span>':`<button class="b bad sm" onclick="catD(${i})" aria-label="Borrar ${esc(c.n)}">✕</button>`}</div>`).join('')}</div>
-<div class="card"><b>Nueva categoría</b><div class="row"><input class="in" id="nc_i" style="width:58px;text-align:center" placeholder="📌" aria-label="Icono"><input class="in f" id="nc_n" placeholder="Nombre" aria-label="Nombre"><button class="b sm" onclick="catA()">Añadir</button></div></div>`}
+async function setTema(t){temaOn(t);render();try{await put('cfg',[{k:'tema',v:t}]);say({cfg:1})}catch(e){}}
+function vCats(){return`<h2>Categorías</h2><small>Cambia el icono o el nombre directamente.</small><div class="card">${S.cats.map((c,i)=>`<div class="row"><input class="in" style="width:46px;text-align:center;flex:none" value="${esc(c.i)}" aria-label="Icono" onchange="catE(${i},'i',this.value)"><input class="in f" value="${esc(c.n)}" aria-label="Nombre" onchange="catE(${i},'n',this.value)"><span class="mut s" style="flex:none">${S.sitios.filter(p=>p.cat===c.id).length}</span>${c.id==='otros'?'<span style="flex:none;width:36px"></span>':`<button class="b bad sm" onclick="catD(${i})" aria-label="Borrar ${esc(c.n)}">✕</button>`}</div>`).join('')}</div>
+<div class="card"><b>Nueva categoría</b><div class="row"><input class="in" id="nc_i" style="width:46px;text-align:center;flex:none" placeholder="📌" aria-label="Icono"><input class="in f" id="nc_n" placeholder="Nombre" aria-label="Nombre"><button class="b sm" onclick="catA()">Añadir</button></div></div>`}
 function catE(i,k,v){v=v.trim();if(v){S.cats[i][k]=v;S.sitios.forEach(p=>HAY.delete(p));save(1);toast('Guardado')}render()}
 function catA(){const n=$('#nc_n').value.trim();if(!n)return toast('Escribe el nombre');if(S.cats.some(c=>norm(c.n)===norm(n)))return toast('Esa categoría ya existe');S.cats.splice(S.cats.findIndex(c=>c.id==='otros'),0,{id:uid(),i:$('#nc_i').value.trim()||'📌',n});save(1);render();toast('Categoría añadida')}
 function catD(i){const c=S.cats[i],u=S.sitios.filter(p=>p.cat===c.id);if(!u.length)return catX(c.id,'otros');show(`<h3>Borrar «${esc(c.n)}»</h3><p>Tiene ${u.length} ${u.length===1?'sitio':'sitios'}. ¿A qué categoría ${u.length===1?'lo paso':'los paso'}?</p><select class="in" id="cd">${S.cats.filter(x=>x!==c).map(x=>`<option value="${x.id}" ${x.id==='otros'?'selected':''}>${esc(x.i)} ${esc(x.n)}</option>`).join('')}</select><div class="bt"><button class="b" onclick="catX('${c.id}',$('#cd').value)">Pasar y borrar</button><button class="b alt" onclick="closeM()">Cancelar</button></div>`)}
@@ -397,7 +406,7 @@ async function snRest(i){const x=SNL&&SNL[i];if(!x||!confirm(`¿Volver a los dat
 function vCopias(){const nf=(k,t)=>`<label>${t}<input type="number" min="1" inputmode="numeric" value="${S[k]}" onchange="S.${k}=Math.max(1,Math.floor(+this.value)||1);save();render();toast('Guardado')"></label>`;
 return`<h2>Copias de seguridad</h2><small>Última copia: ${fdt(S.bk)}. Incluye sitios, categorías, etiquetas, ideas y ajustes.</small>
 <div class="card"><h3>Google Drive</h3>${pteOn()?`<small>Carpeta Apps/Backups/${DAPP} · última subida desde aquí: ${fdt(PTE.last)}</small><div class="bt"><button class="b" onclick="drvUp()">Subir copia ahora</button><button class="b alt" onclick="drvList()">Ver copias y restaurar</button></div><label>Copias que se conservan en Drive<input type="number" min="2" max="50" inputmode="numeric" value="${PTE.keep||30}" onchange="pteSave({keep:Math.max(2,Math.min(50,Math.floor(+this.value)||30))}).then(()=>{render();toast('Guardado')})"></label><div class="bt" style="margin-bottom:0"><button class="b alt sm" onclick="drvTest()">Probar conexión</button><button class="b alt sm" onclick="drvConn()">Cambiar datos</button><button class="b bad sm" onclick="drvOff()">Desconectar</button></div>`:`<small>Usa el mismo puente que tus otras apps. Las copias salen de aquí ya cifradas y solo se suben cuando tú lo pides.</small><div class="bt" style="margin-bottom:0"><button class="b" onclick="drvConn()">Conectar con Drive</button></div>`}</div>
-<div class="card"><h3>Archivo</h3><div class="bt" style="margin-bottom:0"><button class="b" onclick="exp(0)">Descargar copia cifrada</button><label class="b alt" style="margin:0">Restaurar un archivo<input type="file" hidden onchange="impSel(this)"></label><button class="b alt" onclick="exp(1)">Copia sin cifrar…</button><button class="b alt" onclick="snShow()">Puntos de restauración</button></div></div>
+<div class="card"><h3>Archivo</h3><div class="bt two" style="margin-bottom:0"><button class="b" onclick="exp(0)">Descargar copia cifrada</button><label class="b alt" style="margin:0">Restaurar un archivo<input type="file" hidden onchange="impSel(this)"></label><button class="b alt" onclick="exp(1)">Copia sin cifrar…</button><button class="b alt" onclick="snShow()">Puntos de restauración</button></div></div>
 <div class="card"><h3>Avisar al entrar</h3><div class="g2">${nf('bkD','Si han pasado (días)')}${nf('bkN','O si hay (cambios)')}</div></div>`}
 
 /* ================= PUENTE DE DRIVE (protocolo v1: POST firmado con HMAC; nada secreto viaja) ================= */
