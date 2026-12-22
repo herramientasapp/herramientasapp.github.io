@@ -1,7 +1,7 @@
-/* ¿Dónde vamos? · service worker 1.1.0
+/* ¿Dónde vamos? · service worker 1.2.0
    Solo toca SUS cachés (prefijo dondevamos-): nunca borra las de otras apps del mismo sitio.
    Red primero; si la red tarda más de 2,5 s o no hay, sirve lo guardado (útil con mala cobertura). */
-const P='dondevamos-',V=P+'1.1.0',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+const P='dondevamos-',V=P+'1.2.0',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
