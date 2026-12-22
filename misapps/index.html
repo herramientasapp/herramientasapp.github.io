@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e9edf5">
+<!-- Solo se ejecuta lo de esta carpeta. Las conexiones son únicamente a mis tres sitios, para leer el nombre y el icono de una app nueva. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://herramientasapp.github.io https://guitarraapp.github.io https://misaludapp.github.io; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mis Apps</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#e9edf5;--card:#fff;--ink:#182038;--mut:#5a6480;--line:#cfd6e4;--acc:#3d56c5;--acct:#fff;--bad:#c0322b;--mix:#fff;--tint:13%;--sh:0 1px 2px rgba(24,32,56,.12),0 4px 12px rgba(24,32,56,.07);color-scheme:light}
+[data-theme=dark]{--bg:#0f1320;--card:#1a2033;--ink:#eaeefb;--mut:#9aa5c2;--line:#2d3650;--acc:#8ea2ff;--acct:#0f1320;--bad:#ff8a80;--mix:#141a2b;--tint:20%;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{min-height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 8px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+h1{font-size:1.3rem;font-weight:800;letter-spacing:-.025em;white-space:nowrap}
+.q{flex:1;min-width:0;max-width:340px;margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:.84rem}
+.ib{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:1rem;padding:0}
+.ib svg{width:19px;height:19px}
+.last{display:flex;gap:5px;overflow-x:auto;margin:0 2px 8px;scrollbar-width:none}
+.last::-webkit-scrollbar{display:none}
+.last a{display:flex;align-items:center;gap:6px;flex:none;background:var(--card);border-radius:99px;padding:3px 11px 3px 4px;font-size:.76rem;font-weight:600;color:inherit;text-decoration:none;box-shadow:var(--sh)}
+.last .i{width:22px;height:22px;font-size:.7rem;border-radius:99px}
+[data-theme=dark] .dw:not(.cl)>button{color:color-mix(in srgb,var(--c) 45%,var(--ink))}
+/* cajones */
+#main{columns:1;column-gap:10px}
+.dw{--c:#3d56c5;break-inside:avoid;margin-bottom:6px;border-radius:13px;background:color-mix(in srgb,var(--c) var(--tint),var(--mix));overflow:hidden}
+.dw>button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:5px 11px 0;text-align:left;font-weight:750;font-size:.8rem;color:color-mix(in srgb,var(--c) 72%,var(--ink));border-radius:13px}
+.dw .kn{margin-left:auto;width:26px;height:6px;border-radius:9px;background:var(--c);opacity:.45;transition:width .2s}
+.dw small{font-weight:500;opacity:.8;font-size:.74rem}
+.dw.cl{background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.dw.cl>button{color:#fff;padding:8px 11px 9px}
+.dw.cl .kn{background:#fff;opacity:.85;width:44px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:1px;padding:2px 5px 4px;list-style:none}
+.ap{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 1px 2px;border-radius:10px;color:inherit;text-decoration:none;text-align:center;font-size:.68rem;line-height:1.16;font-weight:550;hyphens:auto;overflow-wrap:anywhere;transition:transform .12s}
+.ap:active{transform:scale(.93)}
+@media(hover:hover){.ap:hover{background:color-mix(in srgb,var(--c) 16%,transparent)}}
+.i{width:47px;height:47px;border-radius:24%;object-fit:cover;display:grid;place-items:center;font-weight:800;font-size:1.35rem;color:#fff;flex:none;box-shadow:var(--sh);line-height:1}
+.big .i{width:62px;height:62px}.big .gr{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.big .ap{font-size:.78rem}
+.last .i,.rw .i{box-shadow:none}
+.none{text-align:center;color:var(--mut);padding:26px 10px;font-size:.88rem}
+footer{text-align:center;color:var(--mut);font-size:.7rem;margin-top:6px}
+.note{display:flex;gap:7px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 2px 8px;font-size:.8rem}.note p{flex:1;min-width:11em}
+@media(min-width:700px){#main{columns:2}.i{width:56px;height:56px}.gr{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}.ap{font-size:.74rem}}
+@media(min-width:1050px){#main{columns:3}.gr{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}.ap{font-size:.7rem}}
+/* configurar */
+#cfg{max-width:640px;margin:0 auto}
+#cfg h2{font-size:.84rem;color:var(--acc);margin:14px 2px 5px}
+.tabs{display:flex;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:8px}
+.tabs button{flex:1;border:0;background:none;border-radius:7px;padding:5px 3px;font-size:.8rem;font-weight:650;color:var(--mut)}
+.tabs .on{background:var(--acc);color:var(--acct)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:600}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--acct)}.btn.d{color:var(--bad)}
+.rw{display:flex;align-items:center;gap:7px;background:var(--card);border-radius:9px;padding:4px 6px;margin-bottom:3px;font-size:.84rem}
+.rw .i{width:28px;height:28px;font-size:.85rem}.rw .n{flex:1;min-width:0;border:0;background:none;text-align:left;font-weight:600;padding:4px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rw.off .i,.rw.off .n{opacity:.42}
+.rw .s{border:0;background:none;padding:4px 6px;border-radius:7px;font-size:.92rem;line-height:1.2;color:var(--mut)}.rw .s:disabled{opacity:.2}
+.ct{display:flex;align-items:center;gap:7px;font-weight:750;font-size:.78rem;margin:10px 4px 4px}.ct i{width:11px;height:11px;border-radius:4px;background:var(--c)}
+.op{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:9px;padding:6px 10px;margin-bottom:3px;font-size:.84rem;min-height:36px;width:100%;border:0;text-align:left}
+.op select,.f input,.f select,.f textarea,textarea{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 7px;font-size:.84rem}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.h{color:var(--mut);font-size:.76rem;margin:3px 3px 6px}
+.r{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:7px 0}
+textarea{width:100%;min-height:62px;resize:vertical}
+.id{background:var(--card);border-radius:9px;padding:7px 10px;margin-bottom:4px;font-size:.84rem}.id p{white-space:pre-wrap;overflow-wrap:anywhere}.id.ok p{text-decoration:line-through;color:var(--mut)}
+.help{font-size:.83rem}.help li{margin:4px 0}.help ul{padding-left:18px}
+dialog{border:0;border-radius:15px;background:var(--bg);color:var(--ink);padding:13px;width:min(440px,calc(100vw - 20px));max-height:92dvh;overflow:auto;margin:auto}
+dialog::backdrop{background:rgba(10,14,28,.55)}
+dialog h3{font-size:1rem;margin-bottom:7px}
+.f{display:grid;gap:7px}.f label{display:grid;gap:2px;font-size:.74rem;color:var(--mut)}.f input:not([type=checkbox]):not([type=color]),.f select{width:100%;color:var(--ink);background:var(--card);padding:6px 8px}.f input[type=color]{width:44px;height:32px;padding:2px}.f .g{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:end}
+.f .ck{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink)}
+#toast{border:0;margin:0;inset:auto;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 14px;font-size:.82rem;font-weight:600;z-index:9;max-width:90vw;text-align:center;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="home">
+  <header><h1>Mis Apps</h1><input class="q" id="q" type="search" placeholder="Buscar" aria-label="Buscar una app" autocomplete="off">
+    <button class="ib" id="goCfg" aria-label="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
+  <div class="note" id="note" hidden><p id="noteT"></p><button class="btn" id="noteN">Ahora no</button><button class="btn p" id="noteY">Descargar copia</button></div>
+  <nav class="last" id="last" aria-label="Últimas usadas" hidden></nav>
+  <main id="main"></main>
+  <footer id="ft"></footer>
+</div>
+<div id="cfg" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="fJson" accept=".json,application/json" hidden><input type="file" id="fImg" accept="image/*" hidden>
+<script>
+'use strict';
+const VERSION = '1.0.0', APP = 'mis-apps';
+/* ===== LO QUE VIENE DE FÁBRICA =====
+   Si algún día se pierden los datos y no hay copia, la página vuelve a quedar así.
+   Una app añadida aquí en una versión futura aparece sola, sin tocar lo que hayas configurado. */
+const S = 'https://misaludapp.github.io/', G = 'https://guitarraapp.github.io/';
+const D_CATS = [['casa', 'Casa', '#2b8a63'], ['cuentas', 'Cuentas', '#b8741a'], ['salir', 'Gente, salidas y deporte', '#2c6fd1'], ['leer', 'Leer y apuntar', '#7a52c7'], ['ver', 'Ver y escuchar', '#c43f74'], ['taller', 'Taller de apps', '#566582'], ['salud', 'Salud', '#0e8487', 1]].map(([id, n, c, cl]) => ({ id, n, c, cl: !!cl }));
+const D_APPS = [
+  ['limpieza', 'Tareas del hogar', 'casa', 'Qué toca hoy, quién lo hizo y qué viene'], ['supermercados', 'Supermercados', 'casa', 'Gasto, precios y lista de la compra'], ['cajaherramientas', 'Caja de herramientas', 'casa', 'Regla, nivel, electricidad, colores, calculadoras'], ['gestiondocumental', 'Gestión documental', 'casa', 'Dónde está cada documento y cada cosa'], ['controldesoportes', 'Control de soportes', 'casa', 'CDs, USB, discos y nube'],
+  ['misgastos', 'Mis servicios', 'cuentas', 'Contratos, facturas y gastos del hogar'], ['quienpaga', 'Quién paga', 'cuentas', 'Gastos de salidas y quién debe a quién'], ['devoluciones', 'Devoluciones', 'cuentas', 'Devoluciones, reembolsos y bonos'], ['garajes', 'Garajes', 'cuentas', 'Alquiler de plazas: cobros, inquilinos y llaves'],
+  ['migente', 'Mi gente', 'salir', 'Familia, amigos y contactos'], ['dondevamos', '¿Dónde vamos?', 'salir', 'Sitios guardados y cómo llegar'], ['viajes', 'Viajes', 'salir', 'Itinerario, gastos, listas y notas'], ['deporte', 'Clases y Deporte', 'salir', 'Agenda de clases, deberes y condición física'], ['wod', 'Temporizador WOD', 'salir', 'CrossFit, HIIT, Tabata y cronómetro'],
+  ['notasylistas', 'Gestor de notas', 'leer', 'Notas y listas sincronizadas'], ['enlaces', 'Mis enlaces', 'leer', 'Enlaces, prompts y bucles'], ['leemelo', 'Te lo leo', 'leer', 'Lectura rápida y por voz de documentos y webs'], ['lectorrss', 'Mi Lector RSS', 'leer', 'Noticias y blogs, también sin conexión'],
+  ['musica', 'Mi música', 'ver', 'YouTube, MP3, listas y modo conducción'], ['carteleratv', 'Cartelera TV', 'ver', 'Películas y series en la TDT'], ['guitarra', 'Mi guitarra', 'ver', 'Portada de todas las apps de guitarra', G + 'home/'],
+  ['controlapps', 'Apps status', 'taller', 'Estado y requisitos de mis aplicaciones'], ['cursoapps', 'Crea tus apps con IA', 'taller', 'Curso desde cero'], ['almacenamiento', 'Almacena\u00admiento', 'taller', 'Espacio que ocupa cada app en el navegador'],
+  ['botiquin', 'Botiquín', 'salud', 'Medicamentos, caducidades y qué reponer', S + 'botiquin/'], ['medicamentos', 'Medicación', 'salud', 'Tomas del día y avisos', S + 'medicamentos/'], ['diariosalud', 'Diario de salud', 'salud', 'Cómo te encuentras, medidas y visitas', S + 'diariosalud/'], ['misalud', 'Mi salud', 'salud', 'Seguimiento de salud', S + 'hashimoto/']
+].map(([id, n, cat, d, u]) => ({ id, n: n.replace('\u00ad', ''), cat, d, u: u || `../${id}/`, ic: `icons/${id}.png` }));
+const PAL = ['#2b8a63', '#b8741a', '#2c6fd1', '#7a52c7', '#c43f74', '#566582', '#0e8487', '#c4512d', '#4d7c0f', '#8a5a44'];
+
+/* ===== DATOS: IndexedDB propia. No abre ni borra ninguna otra ===== */
+const DBN = 'misAppsDB'; let dbp;
+const db = () => dbp ||= new Promise((ok, no) => { const q = indexedDB.open(DBN, 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const kvGet = async k => { const d = await db(); return new Promise((ok, no) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); };
+const kvSet = async (k, v) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); }); };
+const clone = o => JSON.parse(JSON.stringify(o)), D_PREF = { theme: 'auto', size: 'n', last: true, win: 'misma', bkM: 1, bkC: 1 };
+const factory = () => ({ cats: clone(D_CATS), apps: clone(D_APPS), seen: D_APPS.map(a => a.id) });
+let C = factory(), P = { ...D_PREF }, IDEAS = [], BK = { t: 0, n: 0 }, LAST = [], TAB = 'apps';
+const save = async (k, v) => { try { await kvSet(k, v); return true; } catch (e) { toast('No se ha podido guardar en este navegador', 4000); return false; } };
+const touch = () => { BK.n++; save('bk', BK); };
+const saveC = () => { save('conf', C); touch(); };
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let tt; const toast = (m, ms = 2400) => { const t = $('#toast'); t.textContent = m; t.hidden = false; if (t.showPopover) { t.popover = 'manual'; try { t.hidePopover(); t.showPopover(); } catch (e) {} } clearTimeout(tt); tt = setTimeout(() => t.hidden = true, ms); };
+const okC = c => /^#[0-9a-f]{6}$/i.test(c), okIc = i => typeof i === 'string' && (/^icons\/[a-z]+\.png$/.test(i) || /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(i));
+// Enlace seguro: carpeta («nueva»), dirección sin https o dirección completa. Solo http y https
+function normU(s){ s = String(s || '').trim(); if (!s) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(s) && !s.startsWith('.')) s = /^[^/]+\.[a-z]{2,}(\/|$|\?)/i.test(s) ? 'https://' + s : '/' + s.replace(/^\/+|\/+$/g, '') + '/'; try { const u = new URL(s, location.href); return /^https?:$/.test(u.protocol) ? (u.origin === location.origin ? u.pathname + u.search + u.hash : u.href) : ''; } catch (e) { return ''; } }
+const href = a => normU(a.u) || '#';
+function clean(c){   // valida lo que venga de una copia o de una versión anterior
+  if (!c || !Array.isArray(c.cats) || !Array.isArray(c.apps)) return null; const ids = new Set();
+  const cats = c.cats.filter(x => x && typeof x.id === 'string' && typeof x.n === 'string' && !ids.has(x.id) && ids.add(x.id)).map(x => ({ id: x.id, n: x.n.slice(0, 40) || 'Sin nombre', c: okC(x.c) ? x.c : PAL[0], cl: !!x.cl })); if (!cats.length) return null; const as = new Set();
+  const apps = c.apps.filter(a => a && typeof a.id === 'string' && typeof a.n === 'string' && normU(a.u) && !as.has(a.id) && as.add(a.id)).map(a => ({ id: a.id, n: a.n.slice(0, 60) || 'Sin nombre', d: String(a.d || '').slice(0, 160), u: String(a.u), cat: ids.has(a.cat) ? a.cat : cats[0].id, ...(okIc(a.ic) ? { ic: a.ic } : {}), ...(okC(a.c) ? { c: a.c } : {}), ...(a.l ? { l: String(a.l).slice(0, 8) } : {}), ...(a.hid ? { hid: true } : {}), ...(a.own ? { own: true } : {}) }));
+  const seen = Array.isArray(c.seen) ? c.seen.filter(x => typeof x === 'string') : []; for (const d of D_APPS) if (!seen.includes(d.id)) { if (!as.has(d.id)) apps.push({ ...clone(d), cat: ids.has(d.cat) ? d.cat : cats[0].id }); seen.push(d.id); }
+  return { cats, apps, seen };
+}
+const icon = a => a.ic ? `<img class="i" src="${esc(a.ic)}" alt="" loading="lazy">` : `<span class="i" style="background:${okC(a.c) ? a.c : PAL[5]}" aria-hidden="true">${esc(a.l || [...a.n.replace(/[^\p{L}\p{N}]/gu, '')][0]?.toUpperCase() || '•')}</span>`;
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* ===== PORTADA ===== */
+function theme(){ const d = P.theme === 'dark' || (P.theme === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches); document.documentElement.dataset.theme = d ? 'dark' : 'light'; $('meta[name=theme-color]').content = d ? '#0f1320' : '#e9edf5'; }
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
+function render(){
+  const q = plain($('#q').value.trim()), tg = P.win === 'nueva' ? ' target="_blank" rel="noopener"' : '', vis = C.apps.filter(a => !a.hid && C.cats.some(c => c.id === a.cat));
+  const link = (a, x) => `<a class="${x}" href="${esc(href(a))}" data-id="${esc(a.id)}" title="${esc(a.d || a.n)}"${tg}>${icon(a)}<span>${esc(a.n)}</span></a>`;
+  $('#home').classList.toggle('big', P.size === 'g');
+  const out = C.cats.map(c => { const l = vis.filter(a => a.cat === c.id && (!q || plain(a.n + ' ' + a.d + ' ' + c.n).includes(q))); if (!l.length) return ''; const cl = c.cl && !q; return `<section class="dw ${cl ? 'cl' : ''}" style="--c:${c.c}"><button data-cat="${esc(c.id)}" aria-expanded="${!cl}">${esc(c.n)}${cl ? ` <small>${l.length} ${l.length === 1 ? 'app' : 'apps'}</small>` : ''}<span class="kn"></span></button>${cl ? '' : `<ul class="gr">${l.map(a => `<li>${link(a, 'ap')}</li>`).join('')}</ul>`}</section>`; }).join('');
+  $('#main').innerHTML = out || `<div class="none">${q ? 'Ninguna app coincide.' : 'No hay apps a la vista. Ábrelas desde Configurar.'}</div>`;
+  const L = P.last && !q ? LAST.map(id => vis.find(a => a.id === id)).filter(Boolean).slice(0, 4) : []; $('#last').hidden = !L.length; $('#last').innerHTML = L.map(a => link(a, '')).join(''); $('#ft').textContent = 'v' + VERSION;
+}
+$('#q').addEventListener('input', render);
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') $('#main .ap')?.click(); });
+$('#home').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cat]'); if (b) { if ($('#q').value.trim()) return; const c = C.cats.find(x => x.id === b.dataset.cat); c.cl = !c.cl; save('conf', C); render(); $(`[data-cat="${CSS.escape(c.id)}"]`)?.focus({ preventScroll: true }); return; }
+  const a = e.target.closest('a[data-id]'); if (!a) return; LAST = [a.dataset.id, ...LAST.filter(x => x !== a.dataset.id)].slice(0, 8); const w = kvSet('last', LAST).catch(() => {});
+  if (a.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey) { setTimeout(render, 300); return; } e.preventDefault(); await Promise.race([w, new Promise(r => setTimeout(r, 250))]); location.href = a.href;
+});
+addEventListener('pageshow', e => { if (e.persisted) { $('#q').value = ''; render(); } });
+
+/* ===== CONFIGURAR ===== */
+$('#goCfg').onclick = () => { history.pushState({ cfg: 1 }, ''); cfgOpen(); };
+function cfgOpen(){ $('#home').hidden = true; $('#cfg').hidden = false; cfg(); scrollTo(0, 0); }
+addEventListener('popstate', () => { if ($('#dlg').open) $('#dlg').close(); if (!$('#cfg').hidden) { $('#cfg').hidden = true; $('#home').hidden = false; $('#q').value = ''; render(); scrollTo(0, 0); } });
+const opt = (k, l, o) => `<label class="op">${l}<select data-p="${k}">${o.map(([v, t]) => `<option value="${v}" ${String(P[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`, chk = (k, l) => `<label class="op">${l}<input type="checkbox" data-p="${k}" ${P[k] ? 'checked' : ''}></label>`;
+const when = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+function cfg(){
+  const T = [['apps', 'Apps'], ['cats', 'Categorías'], ['mas', 'Más'], ['ideas', 'Ideas']]; let h = '';
+  if (TAB === 'apps') h = `<div class="r"><button class="btn p" data-a="new">＋ Añadir app</button><span class="h" style="margin:0">Toca una app para editarla o cambiarla de categoría.</span></div>` + C.cats.map(c => { const l = C.apps.filter(a => a.cat === c.id); return `<div class="ct" style="--c:${c.c}"><i></i>${esc(c.n)}</div>${l.length ? l.map((a, i) => `<div class="rw ${a.hid ? 'off' : ''}" data-id="${esc(a.id)}">${icon(a)}<button class="n" data-a="edit">${esc(a.n)}</button><button class="s" data-a="up" ${i ? '' : 'disabled'} aria-label="Subir ${esc(a.n)}">↑</button><button class="s" data-a="dn" ${i < l.length - 1 ? '' : 'disabled'} aria-label="Bajar ${esc(a.n)}">↓</button><button class="btn" data-a="hide">${a.hid ? 'Mostrar' : 'Ocultar'}</button></div>`).join('') : '<div class="h">Vacía: no sale en la portada.</div>'}`; }).join('');
+  if (TAB === 'cats') h = `<div class="r"><button class="btn p" data-a="cnew">＋ Crear categoría</button></div>` + C.cats.map((c, i) => `<div class="rw" data-id="${esc(c.id)}"><span class="i" style="background:${c.c}">${C.apps.filter(a => a.cat === c.id).length}</span><button class="n" data-a="cedit">${esc(c.n)}</button><button class="s" data-a="cup" ${i ? '' : 'disabled'} aria-label="Subir ${esc(c.n)}">↑</button><button class="s" data-a="cdn" ${i < C.cats.length - 1 ? '' : 'disabled'} aria-label="Bajar ${esc(c.n)}">↓</button><button class="btn" data-a="cedit">Editar</button></div>`).join('') + '<p class="h">El número es cuántas apps tiene. En la portada, toca el nombre de una categoría para abrirla o cerrarla como un cajón.</p>';
+  if (TAB === 'mas') h = `<h2 style="margin-top:4px">Aspecto</h2>${opt('theme', 'Tema', [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']])}${opt('size', 'Iconos', [['n', 'Pequeños'], ['g', 'Grandes']])}${chk('last', 'Mostrar las últimas usadas')}${opt('win', 'Abrir las apps', [['misma', 'Aquí mismo'], ['nueva', 'En otra pestaña']])}
+    <h2>Copia de seguridad</h2><p class="h">Última copia: ${BK.t ? when(BK.t) : 'ninguna'} · cambios desde entonces: ${BK.n}</p><div class="r"><button class="btn p" data-a="exp">⬇ Descargar copia</button><button class="btn" data-a="imp">⬆ Restaurar copia</button><button class="btn d" data-a="reset">Volver al original</button></div>
+    ${opt('bkM', 'Proponer copia si pasan (meses)', [1, 2, 3, 6, 12].map(x => [x, x]))}${opt('bkC', '… o si hay cambios (cantidad)', [1, 3, 5, 10, 20].map(x => [x, x]))}
+    <h2>Otros</h2>${BIP ? '<button class="op" data-a="inst">📲 Instalar como app</button>' : ''}<button class="op" data-a="upd">🔄 Buscar versión nueva <span class="h" style="margin:0">v${VERSION}</span></button>
+    <h2>Cómo funciona</h2><div class="help"><ul><li><b>Añadir una app:</b> pega su enlace, o solo el nombre de su carpeta, y pulsa «Rellenar»: coge sola el nombre y el icono si está en uno de tus tres sitios.</li><li><b>Ocultar</b> quita la app de la portada, pero no borra nada: ni la app ni sus datos.</li><li><b>Borrar una categoría</b> no borra sus apps: eliges a cuál pasan.</li><li><b>Volver al original</b> recupera las categorías y apps iniciales. Tus ideas se conservan.</li><li>Los datos están en la base «${DBN}» de este navegador, aparte de los de tus otras apps. En otro dispositivo, restaura ahí la copia.</li><li>No uses «Borrar datos del sitio» del navegador: borraría también los de tus otras apps.</li></ul></div>`;
+  if (TAB === 'ideas') h = `<textarea id="idT" placeholder="Escribe una idea de mejora… (admite varias líneas)"></textarea><div class="r"><button class="btn p" data-a="iadd">Añadir idea</button></div>` + ([...IDEAS].sort((a, b) => a.ok - b.ok || b.t - a.t).map(i => `<div class="id ${i.ok ? 'ok' : ''}" data-id="${esc(i.id)}"><p>${esc(i.x)}</p><div class="r" style="margin-bottom:0"><span class="h" style="flex:1;margin:0">${when(i.t)}</span><button class="btn" data-a="iok">${i.ok ? '↺ Pendiente' : '✓ Implementada'}</button><button class="btn" data-a="ied">Editar</button><button class="btn d" data-a="idel">Borrar</button></div></div>`).join('') || '<div class="none">Sin ideas todavía.</div>');
+  $('#cfg').innerHTML = `<header><button class="ib" data-a="back" aria-label="Volver">←</button><h1 style="font-size:1.1rem">Configurar</h1></header><div class="tabs">${T.map(([k, l]) => `<button data-t="${k}" class="${TAB === k ? 'on' : ''}">${l}</button>`).join('')}</div>${h}`;
+}
+// Mueve dentro de su categoría (el orden general se conserva)
+function move(id, d){ const a = C.apps.find(x => x.id === id), l = C.apps.filter(x => x.cat === a.cat), o = l[l.indexOf(a) + d]; if (!o) return; const i = C.apps.indexOf(a), j = C.apps.indexOf(o); C.apps[i] = o; C.apps[j] = a; }
+$('#cfg').addEventListener('change', e => { const k = e.target.dataset.p; if (!k) return; P[k] = e.target.type === 'checkbox' ? e.target.checked : typeof D_PREF[k] === 'number' ? +e.target.value : e.target.value; save('pref', P); theme(); });
+$('#cfg').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return; if (t.dataset.t) { TAB = t.dataset.t; cfg(); return; }
+  const a = t.dataset.a, id = t.closest('[data-id]')?.dataset.id, ap = C.apps.find(x => x.id === id), ct = C.cats.findIndex(x => x.id === id), im = IDEAS.find(x => x.id === id), y = scrollY, re = () => { cfg(); scrollTo(0, y); };
+  if (a === 'back') history.back(); else if (a === 'new') appDlg(null); else if (a === 'edit') appDlg(ap);
+  else if (a === 'hide') { if (ap.hid) delete ap.hid; else ap.hid = true; saveC(); re(); } else if (a === 'up' || a === 'dn') { move(id, a === 'up' ? -1 : 1); saveC(); re(); }
+  else if (a === 'cnew') catDlg(null); else if (a === 'cedit') catDlg(C.cats[ct]); else if (a === 'cup' || a === 'cdn') { const j = ct + (a === 'cup' ? -1 : 1);[C.cats[ct], C.cats[j]] = [C.cats[j], C.cats[ct]]; saveC(); re(); }
+  else if (a === 'exp') { await exp(); cfg(); } else if (a === 'imp') $('#fJson').click(); else if (a === 'upd') upd(true); else if (a === 'inst') { BIP.prompt(); BIP = null; cfg(); }
+  else if (a === 'reset') { if (await ask('Volver al original', 'Se recuperan las categorías y apps iniciales. Perderás las que hayas añadido y tus cambios. Las ideas se conservan.', 'Volver al original', 1)) { C = factory(); saveC(); cfg(); toast('Recuperado el original'); } }
+  else if (a === 'iadd') { const x = $('#idT').value.trim(); if (!x) return; IDEAS.push({ id: uid(), x, t: Date.now(), ok: 0 }); save('ideas', IDEAS); touch(); cfg(); } else if (a === 'iok') { im.ok = im.ok ? 0 : 1; save('ideas', IDEAS); touch(); re(); }
+  else if (a === 'idel') { if (await ask('Borrar idea', '¿Seguro?', 'Borrar', 1)) { IDEAS = IDEAS.filter(x => x !== im); save('ideas', IDEAS); touch(); re(); } }
+  else if (a === 'ied') { const b = t.closest('.id'); b.querySelector('p').outerHTML = `<textarea>${esc(im.x)}</textarea>`; t.dataset.a = 'isv'; t.textContent = 'Guardar'; b.querySelector('textarea').focus(); } else if (a === 'isv') { const x = t.closest('.id').querySelector('textarea').value.trim(); if (x) im.x = x; save('ideas', IDEAS); touch(); re(); }
+});
+/* ventanas */
+function ask(ti, tx, si, bad){ return new Promise(r => { const d = $('#dlg'); d.innerHTML = `<h3>${esc(ti)}</h3><p style="font-size:.86rem">${esc(tx)}</p><div class="r" style="justify-content:flex-end"><button class="btn" value="">Cancelar</button><button class="btn ${bad ? 'd' : 'p'}" value="1">${esc(si)}</button></div>`; let v = false; d.querySelectorAll('button').forEach(b => b.onclick = () => { v = !!b.value; d.close(); }); d.onclose = () => { d.onclose = null; r(v); }; d.showModal(); }); }
+let ED = null;
+function appDlg(a){
+  ED = a ? clone(a) : { id: uid(), n: '', u: '', d: '', cat: C.cats[0].id, c: PAL[C.apps.length % PAL.length], own: true }; const nw = !a, d = $('#dlg'), loc = ED.u.startsWith('../') ? new URL(ED.u, location.href).href : ED.u;
+  d.innerHTML = `<h3>${nw ? 'Añadir app' : 'Editar app'}</h3><div class="f"><div class="g"><label>Enlace o nombre de la carpeta<input id="eU" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(loc)}" placeholder="p. ej. nuevaapp"></label><button class="btn" id="eF">Rellenar</button></div>
+    <label>Nombre<input id="eN" maxlength="60" value="${esc(ED.n)}"></label><label>Categoría<select id="eC">${C.cats.map(c => `<option value="${esc(c.id)}" ${c.id === ED.cat ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}<option value="+">＋ Categoría nueva…</option></select></label><label id="eCN" hidden>Nombre de la categoría nueva<input id="eCn" maxlength="40"></label><label>Descripción (sirve para buscarla)<input id="eD" maxlength="160" value="${esc(ED.d)}"></label>
+    <div class="r" style="margin:0"><span id="eI">${icon(ED)}</span><button class="btn" id="eP">Elegir imagen</button><button class="btn" id="eL">Letra o emoji</button><input type="color" id="eK" value="${okC(ED.c) ? ED.c : PAL[0]}" aria-label="Color del icono" ${ED.ic ? 'hidden' : ''}></div><label class="ck"><input type="checkbox" id="eH" ${ED.hid ? 'checked' : ''}>Oculta en la portada</label></div>
+    <div class="r" style="margin-bottom:0">${!nw && ED.own ? '<button class="btn d" id="eX">Quitar</button>' : ''}<span style="flex:1"></span><button class="btn" id="e0">Cancelar</button><button class="btn p" id="e1">Guardar</button></div>`;
+  const ic = () => { ED.n = $('#eN').value; $('#eI').innerHTML = icon(ED); $('#eK').hidden = !!ED.ic; };
+  $('#eC').onchange = () => { $('#eCN').hidden = $('#eC').value !== '+'; }; $('#eN').oninput = ic; $('#eK').oninput = e => { ED.c = e.target.value; ic(); }; $('#eP').onclick = () => $('#fImg').click(); $('#fImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { ED.ic = await shrink(f); ic(); } catch (x) { toast('No se puede leer esa imagen'); } };
+  $('#eL').onclick = () => { const v = prompt('Una letra o un emoji:', ED.l || ''); if (v === null) return; delete ED.ic; const g = [...new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(v.trim())].slice(0, 2).map(s => s.segment).join(''); if (g) ED.l = g; else delete ED.l; if (!okC(ED.c)) ED.c = PAL[5]; ic(); };
+  $('#eF').onclick = async () => { const b = $('#eF'); b.disabled = true; b.textContent = '…'; const r = await probe($('#eU').value); b.disabled = false; b.textContent = 'Rellenar'; if (r.err) return toast(r.err, 4200); if (r.n) $('#eN').value = r.n; if (r.d) $('#eD').value = r.d; if (r.ic) ED.ic = r.ic; if (r.c) ED.c = r.c; ic(); toast(r.ic ? 'Datos encontrados' : 'Encontrada, pero sin icono'); };
+  $('#e0').onclick = () => d.close(); if ($('#eX')) $('#eX').onclick = () => { C.apps = C.apps.filter(x => x.id !== ED.id); saveC(); d.close(); cfg(); toast('Quitada de Mis Apps. La app y sus datos siguen donde estaban.', 3500); };
+  $('#e1').onclick = () => { const raw = $('#eU').value.trim(), u = raw === loc && !nw ? ED.u : normU(raw), n = $('#eN').value.trim(); if (!u) return toast('Escribe un enlace válido'); if (!n) return toast('Falta el nombre'); let cat = $('#eC').value; if (cat === '+') { const cn = $('#eCn').value.trim(); if (!cn) return toast('Falta el nombre de la categoría'); cat = uid(); C.cats.push({ id: cat, n: cn, c: PAL[C.cats.length % PAL.length], cl: false }); }
+    Object.assign(ED, { u, n, d: $('#eD').value.trim() }); if ($('#eH').checked) ED.hid = true; else delete ED.hid; const i = C.apps.findIndex(x => x.id === ED.id), was = i >= 0 ? C.apps[i].cat : null; ED.cat = cat; if (i < 0) C.apps.push(ED); else if (was === cat) C.apps[i] = ED; else { C.apps.splice(i, 1); C.apps.push(ED); } saveC(); d.close(); const y = scrollY; cfg(); scrollTo(0, y); toast('Guardada'); };
+  d.showModal();
+}
+function catDlg(c){
+  const nw = !c, n = nw ? 0 : C.apps.filter(a => a.cat === c.id).length, ot = C.cats.filter(x => x !== c), d = $('#dlg');
+  d.innerHTML = `<h3>${nw ? 'Crear categoría' : 'Editar categoría'}</h3><div class="f"><div class="g"><label>Nombre<input id="cN" maxlength="40" value="${esc(c?.n)}"></label><input type="color" id="cC" aria-label="Color" value="${c?.c || PAL[C.cats.length % PAL.length]}"></div><label class="ck"><input type="checkbox" id="cL" ${c?.cl ? 'checked' : ''}>Cerrada en la portada</label>${!nw && ot.length && n ? `<label>Si la borras, sus ${n === 1 ? 'app pasa' : n + ' apps pasan'} a<select id="cM">${ot.map(x => `<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')}</select></label>` : ''}</div>
+    <div class="r" style="margin-bottom:0">${!nw && ot.length ? '<button class="btn d" id="cX">Borrar categoría</button>' : ''}<span style="flex:1"></span><button class="btn" id="c0">Cancelar</button><button class="btn p" id="c1">Guardar</button></div>`;
+  $('#c0').onclick = () => d.close(); $('#c1').onclick = () => { const v = $('#cN').value.trim(); if (!v) return toast('Falta el nombre'); const o = { n: v, c: $('#cC').value, cl: $('#cL').checked }; if (nw) C.cats.push({ id: uid(), ...o }); else Object.assign(c, o); saveC(); d.close(); cfg(); };
+  if ($('#cX')) $('#cX').onclick = () => { const to = $('#cM')?.value; C.apps.forEach(a => { if (a.cat === c.id) a.cat = to; }); C.cats = C.cats.filter(x => x !== c); saveC(); d.close(); cfg(); toast('Categoría borrada'); }; d.showModal();
+}
+async function shrink(b){ const u = URL.createObjectURL(b), im = new Image(); try { await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = u; }); } finally { URL.revokeObjectURL(u); } const c = document.createElement('canvas'); c.width = c.height = 144; const w = im.naturalWidth || 144, h = im.naturalHeight || 144, s = Math.min(w, h); c.getContext('2d').drawImage(im, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 144, 144); return c.toDataURL('image/png'); }
+// Lee la página de la app nueva y su manifiesto (solo en mis sitios)
+async function probe(raw){
+  const u = normU(raw); if (!u) return { err: 'Escribe un enlace o el nombre de una carpeta' }; let base = new URL(u, location.href), r;
+  try { r = await fetch(base.href, { cache: 'no-cache' }); } catch (e) { return { err: 'Ese sitio no deja leer sus datos (o no hay conexión): rellena el nombre a mano' }; } if (!r.ok) return { err: 'No encuentro ninguna app en esa dirección' };
+  base = new URL(r.url); const p = new DOMParser().parseFromString(await r.text(), 'text/html'), at = (s, k) => p.querySelector(s)?.getAttribute(k), o = { n: (p.title || '').trim().slice(0, 60), d: (at('meta[name=description]', 'content') || '').slice(0, 160) }; let ics = [];
+  try { const m = at('link[rel~=manifest]', 'href'); if (m) { const mu = new URL(m, base), j = await (await fetch(mu)).json(); o.n = String(j.short_name || j.name || o.n).slice(0, 60); o.d = String(j.description || o.d).slice(0, 160); if (okC(j.theme_color)) o.c = j.theme_color; ics = (j.icons || []).filter(i => !/^maskable$/.test(i.purpose || '')).sort((a, b) => Math.abs(parseInt(a.sizes) - 192 || 0) - Math.abs(parseInt(b.sizes) - 192 || 0)).map(i => new URL(i.src, mu).href); } } catch (e) {}
+  const l = at('link[rel=apple-touch-icon]', 'href') || at('link[rel~=icon]', 'href'); if (l) ics.push(new URL(l, base).href); for (const i of ics) try { const q = await fetch(i); if (!q.ok) continue; o.ic = await shrink(await q.blob()); break; } catch (e) {} return o;
+}
+/* ===== COPIA LOCAL ===== */
+function dl(name, o){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+const pack = () => ({ app: APP, version: VERSION, fecha: new Date().toISOString(), conf: C, pref: P, ideas: IDEAS });
+async function exp(){ dl(`mis-apps-${new Date().toISOString().slice(0, 10)}.json`, pack()); BK = { t: Date.now(), n: 0 }; await save('bk', BK); $('#note').hidden = true; toast('Copia descargada'); }
+$('#fJson').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let o, c; try { o = JSON.parse(await f.text()); c = o.app === APP && clean(o.conf); } catch (x) {} if (!c) return toast('Ese archivo no es una copia de Mis Apps. No se ha tocado nada.', 4000);
+  if (!await ask('Restaurar copia', `Copia del ${o.fecha ? when(o.fecha) : '—'} con ${c.apps.length} apps y ${c.cats.length} categorías. Sustituirá lo que tienes ahora.`, 'Restaurar')) return; C = c; P = { ...D_PREF }; for (const k in D_PREF) if (o.pref && typeof o.pref[k] === typeof D_PREF[k]) P[k] = o.pref[k]; IDEAS = (Array.isArray(o.ideas) ? o.ideas : []).filter(i => i && typeof i.x === 'string').map(i => ({ id: String(i.id || uid()), x: i.x, t: +i.t || Date.now(), ok: i.ok ? 1 : 0 })); BK = { t: BK.t, n: 0 }; await Promise.all([save('conf', C), save('pref', P), save('ideas', IDEAS), save('bk', BK)]); theme(); cfg(); toast('Copia restaurada'); };
+function bkAsk(){ if (!BK.n && !BK.t) return; const m = BK.t ? (Date.now() - BK.t) / 2.63e9 : 0; if (BK.n < P.bkC && !(BK.t && m >= P.bkM && BK.n)) return; $('#noteT').textContent = BK.n === 1 ? 'Hay 1 cambio sin copia.' : `Hay ${BK.n} cambios sin copia.`; $('#note').hidden = false; }
+$('#noteN').onclick = () => $('#note').hidden = true; $('#noteY').onclick = exp;
+/* ===== VERSIÓN NUEVA E INSTALACIÓN ===== */
+let BIP = null, UT = 0, NO = ''; addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; if (!$('#cfg').hidden && TAB === 'mas') cfg(); });
+async function upd(hand){ if (!hand && Date.now() - UT < 6e5) return; UT = Date.now(); let v = ''; try { const r = await fetch('sw.js?t=' + UT, { cache: 'no-store' }); v = r.ok ? ((await r.text()).match(/VERSION = '([\w.]+)'/) || [])[1] : ''; } catch (e) {} if (!v) { if (hand) toast('No se puede comprobar: ¿hay conexión?'); return; } if (v === VERSION) { if (hand) toast('Tienes la última versión'); return; } if (!hand && (NO === v || $('#dlg').open)) return;
+  if (!await ask('Hay una versión nueva', `Tienes la ${VERSION} y ya está la ${v}. Tus datos no se tocan.`, 'Actualizar')) { NO = v; return; } try { await (await navigator.serviceWorker.getRegistration())?.update(); await fetch('./', { cache: 'reload' }); } catch (e) {} location.reload(); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); });
+/* ===== ARRANQUE ===== */
+(async () => {
+  try { const [c, p, i, b, l] = await Promise.all(['conf', 'pref', 'ideas', 'bk', 'last'].map(kvGet)); if (c) C = clean(c) || C; if (p) P = { ...D_PREF, ...p }; if (Array.isArray(i)) IDEAS = i; if (b) BK = b; if (Array.isArray(l)) LAST = l; } catch (e) {}
+  if (history.state?.cfg) history.replaceState(null, ''); theme(); render(); bkAsk(); if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}); setTimeout(upd, 4000);
+})();
+</script>
+</body>
+</html>
